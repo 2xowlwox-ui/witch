@@ -2,287 +2,465 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050507">
 <title>Ведьмин Шабаш</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
     --bg:#050507;
-    --blood:#b3121b; --blood2:#ff2b38;
+    --glass1:rgba(34,34,46,.65);
+    --glass2:rgba(10,10,14,.80);
+    --stroke:rgba(255,255,255,.16);
+    --blood:#b3121b; --blood2:#ff2b38; --blood3:#ff8a92;
     --silver:#e6e9ef; --silver2:#8d93a0;
-    --gold:#f0c95e; --ok:#3ddc84;
-    --violet:#8a5cff; --crystal:#7fe6ff;
+    --gold:#f0c95e; --crystal:#7fe6ff; --ok:#3ddc84;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--silver);
-    font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;overflow:hidden;user-select:none;}
+    font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;overflow:hidden;}
   body{background:
     radial-gradient(circle at 20% 0%, rgba(179,18,27,.4), transparent 45%),
     radial-gradient(circle at 80% 100%, rgba(138,92,255,.22), transparent 45%),
     radial-gradient(circle at 50% 50%, rgba(255,43,56,.06), transparent 60%),#050507;}
-  #app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding:10px;gap:8px;}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;}
 
+  /* GLASS */
   .glass{
-    background:linear-gradient(145deg, rgba(40,40,50,.55), rgba(10,10,14,.55));
-    backdrop-filter: blur(18px) saturate(140%);-webkit-backdrop-filter: blur(18px) saturate(140%);
-    border:1px solid rgba(255,255,255,.10);border-radius:22px;
-    box-shadow:0 10px 40px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+    position:relative;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 20%, rgba(255,255,255,0) 45%),
+      linear-gradient(0deg, rgba(255,43,56,.10) 0%, rgba(255,43,56,0) 40%),
+      linear-gradient(145deg, rgba(34,34,46,.65), rgba(10,10,14,.80));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border:1px solid var(--stroke);
+    border-radius:22px;
+    box-shadow:
+      0 12px 40px rgba(0,0,0,.7),
+      0 0 0 1px rgba(255,43,56,.10),
+      inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 -1px 0 rgba(0,0,0,.7),
+      inset 0 -12px 30px rgba(255,43,56,.06);
+    overflow:hidden;
+  }
+
+  /* КНОПКИ — овальные глянцевые (iOS-стиль) */
+  button{
+    font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.2px;
+    cursor:pointer;border-radius:999px;color:var(--silver);
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 22%, rgba(255,255,255,0) 45%),
+      linear-gradient(180deg, rgba(70,70,86,.85) 0%, rgba(16,16,22,.95) 100%);
+    border:1px solid rgba(255,255,255,.20);
+    padding:12px 18px;transition:transform .1s ease, box-shadow .15s ease, filter .15s;width:100%;margin:0;
+    box-shadow:
+      0 3px 0 rgba(0,0,0,.6),
+      0 8px 22px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.35),
+      inset 0 -2px 6px rgba(0,0,0,.5);
     position:relative;overflow:hidden;
   }
-  .glass::before{
-    content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;
-    background:linear-gradient(120deg, rgba(255,255,255,.08), transparent 35%, transparent 65%, rgba(255,43,56,.08));
-    mix-blend-mode:screen;
+  button::before{
+    content:'';position:absolute;top:6%;left:10%;right:10%;height:36%;
+    border-radius:999px;pointer-events:none;
+    background:linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0));
+    filter:blur(1px);
   }
-  button{
-    font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;
-    border-radius:999px;border:1px solid rgba(255,255,255,.15);color:var(--silver);
-    background:linear-gradient(180deg, rgba(60,60,72,.7), rgba(18,18,24,.85));
-    padding:12px 18px;transition:.12s;width:100%;margin:0;
-    box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15);
+  button:active{transform:translateY(2px) scale(.98);}
+  button.primary{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.10) 20%, rgba(255,255,255,0) 45%),
+      linear-gradient(180deg, #ff3b47 0%, #c2171f 45%, #6a0a10 100%);
+    border:1px solid rgba(255,160,168,.7);color:#fff;
+    box-shadow:
+      0 0 26px rgba(255,43,56,.6), 0 4px 0 rgba(0,0,0,.6),
+      0 10px 30px rgba(255,43,56,.25),
+      inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 10px rgba(0,0,0,.5);
+    text-shadow:0 1px 0 rgba(0,0,0,.5), 0 0 10px rgba(255,255,255,.25);
   }
-  button:active{transform:translateY(2px);}
-  button.primary{background:linear-gradient(180deg,#e21f2b,#7a0c12);border-color:#ff5a66;color:#fff;
-    box-shadow:0 0 22px rgba(255,43,56,.55), 0 3px 0 rgba(0,0,0,.5);}
-  button.gold{background:linear-gradient(180deg,#f0c95e,#8a6a1f);color:#1a1206;border-color:#ffe9a6;}
-  button.ghost{background:rgba(255,255,255,.05);}
-  button:disabled{opacity:.45;cursor:not-allowed;}
-  input{width:100%;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
-    background:rgba(10,10,14,.7);color:var(--silver);font-size:15px;outline:none;}
-  input:focus{border-color:var(--blood2);box-shadow:0 0 0 3px rgba(255,43,56,.2);}
-  .muted{color:var(--silver2);font-size:12px;}
-  .center{text-align:center;}
-  .hidden{display:none !important;}
-  .row{display:flex;gap:8px;} .row>*{flex:1;}
+  button.gold{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.12) 20%, rgba(255,255,255,0) 45%),
+      linear-gradient(180deg, #ffe9a6 0%, #f0c95e 45%, #8a6a1f 100%);
+    border:1px solid #fff5c2;color:#1a1206;
+    box-shadow:
+      0 0 24px rgba(240,201,94,.55), 0 4px 0 rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.8), inset 0 -3px 10px rgba(0,0,0,.25);
+  }
+  button.ghost{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%),
+      rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.2);
+  }
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none;}
 
-  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px;gap:8px;overflow:hidden;}
-  .screen.active{display:flex;animation:fade .3s ease;}
-  @keyframes fade{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+  input{
+    width:100%;padding:12px 16px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%),
+      rgba(8,8,12,.75);
+    color:var(--silver);font-size:15px;outline:none;
+    box-shadow:inset 0 2px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.10);
+    backdrop-filter:blur(10px);
+  }
+  input:focus{border-color:rgba(255,43,56,.85);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(255,43,56,.22),0 0 22px rgba(255,43,56,.35);}
 
-  .logo-wrap{display:flex;justify-content:center;margin:6px 0;}
-  .logo-img{max-width:55%;width:260px;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
-  .logo-svg{width:min(55vw,220px);height:auto;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
+  /* ЛОГОТИП */
+  .logo-wrap{display:flex;justify-content:center;margin:6px 0 4px;flex-shrink:0;}
+  .logo-img{max-width:55%;width:240px;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
+  .logo-svg{width:min(55vw,210px);height:auto;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
 
-  /* SETUP */
-  #screen-setup{justify-content:center;}
-  #screen-setup .glass{padding:18px;}
-  .avatar-upload{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0;}
-  .avatar-preview{width:110px;height:110px;border-radius:50%;overflow:hidden;
-    background:linear-gradient(145deg,#2a2a36,#0a0a10);border:2px solid var(--blood2);
-    box-shadow:0 0 30px rgba(255,43,56,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;}
-  .avatar-preview img{width:100%;height:100%;object-fit:cover;display:none;}
-  .avatar-preview.has-img img{display:block;}
-  .avatar-preview.has-img .ph{display:none;}
-  .avatar-preview .ph{font-size:42px;color:var(--silver2);}
-  .upload-btn{width:auto;padding:8px 16px;font-size:13px;}
-
-  /* MAIN */
-  .top-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-shrink:0;}
-  .top-avatar{width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;
-    border:2px solid var(--blood2);background:#111;}
-  .top-avatar img{width:100%;height:100%;object-fit:cover;}
-  .top-info{flex:1;min-width:0;}
-  .top-info .nick{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .top-info .lvlname{font-size:11px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* ШАПКА */
+  .header{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+  .header .left{display:flex;align-items:center;gap:10px;min-width:0;}
+  .hdr-avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0;
+    border:2px solid var(--blood2);background:#111;position:relative;cursor:pointer;
+    box-shadow:0 0 16px rgba(255,43,56,.5);}
+  .hdr-avatar img{width:100%;height:100%;object-fit:cover;}
+  .hdr-info{min-width:0;}
+  .hdr-info .nick{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+  .hdr-info .taps-info{font-size:11px;color:var(--silver2);}
   .coins{display:flex;flex-direction:column;gap:2px;align-items:flex-end;}
-  .coins .line{display:flex;align-items:center;gap:4px;font-family:Georgia,serif;font-weight:900;font-size:14px;}
-  .coins .line .ic{font-size:14px;}
+  .coins .line{display:flex;align-items:center;gap:4px;font-family:Georgia,serif;font-weight:900;font-size:15px;}
   .coins .line.blood{color:#ff6b73;text-shadow:0 0 8px rgba(255,43,56,.5);}
   .coins .line.shard{color:var(--crystal);text-shadow:0 0 8px rgba(127,230,255,.5);}
+  .coins .cps{font-size:10px;color:var(--silver2);}
 
-  .level-bar{padding:8px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;}
-  .level-bar .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--silver2);}
-  .progress{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.1);}
-  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#7a0c12,#ff2b38,#ff8a92);
-    transition:width .2s;box-shadow:0 0 12px rgba(255,43,56,.6);}
+  /* ПРОГРЕСС */
+  .progress-box{padding:8px 14px;margin:0 10px 8px;flex-shrink:0;}
+  .title-display{text-align:center;font-family:Georgia,serif;font-size:16px;font-weight:700;
+    color:var(--gold);text-shadow:0 0 12px rgba(240,201,94,.35);margin-bottom:6px;}
+  .bar-bg{height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);}
+  .bar-fill{height:100%;width:0%;border-radius:999px;transition:width .2s;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.05) 45%, rgba(255,255,255,0) 100%),
+      linear-gradient(90deg, #7a0c12 0%, #ff2b38 60%, #ff8a92 100%);
+    box-shadow:0 0 18px rgba(255,43,56,.75), inset 0 1px 0 rgba(255,255,255,.5);}
+  .progress-txt{text-align:center;font-size:11px;color:var(--silver2);margin-top:4px;}
 
-  .click-zone{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:160px;}
-  .witch-btn{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;position:relative;cursor:pointer;
-    background:radial-gradient(circle at 35% 30%, #2a1a20, #0a0508 70%);
-    border:2px solid rgba(255,43,56,.5);
-    box-shadow:0 0 60px rgba(255,43,56,.45), inset 0 -10px 30px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.15);
-    display:flex;align-items:center;justify-content:center;
-    transition:transform .07s;touch-action:manipulation;}
-  .witch-btn:active{transform:scale(.94);}
-  .witch-btn .aura{position:absolute;inset:-18px;border-radius:50%;pointer-events:none;
+  /* ИГРОВАЯ ЗОНА */
+  .game-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;min-height:0;}
+  .char-btn{width:min(62vw,260px);height:min(62vw,260px);border-radius:50%;position:relative;cursor:pointer;
+    background:
+      radial-gradient(circle at 35% 28%, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 25%, rgba(255,255,255,0) 50%),
+      radial-gradient(circle at 70% 80%, rgba(255,43,56,.45) 0%, rgba(138,92,255,.18) 40%, transparent 70%),
+      radial-gradient(circle at 50% 50%, #2a1a20 0%, #0a0508 75%);
+    border:2px solid rgba(255,120,130,.65);
+    box-shadow:
+      0 0 70px rgba(255,43,56,.55),
+      0 0 140px rgba(138,92,255,.25),
+      inset 0 3px 0 rgba(255,255,255,.35),
+      inset 0 -14px 40px rgba(0,0,0,.75);
+    display:flex;justify-content:center;align-items:center;
+    transition:transform .09s cubic-bezier(.34,1.56,.64,1);
+    overflow:visible;touch-action:manipulation;
+    will-change:transform;
+  }
+  .char-btn .aura{position:absolute;inset:-18px;border-radius:50%;pointer-events:none;
     background:conic-gradient(from 0deg, rgba(255,43,56,.35), transparent 25%, rgba(138,92,255,.35), transparent 60%, rgba(255,43,56,.35));
-    animation:spin 9s linear infinite;filter:blur(9px);z-index:0;}
+    animation:spin 9s linear infinite;filter:blur(10px);z-index:0;}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .witch-btn svg{width:90%;height:90%;position:relative;z-index:1;pointer-events:none;
-    filter:drop-shadow(0 0 16px rgba(255,43,56,.55));}
-  .tap-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:11px;
-    color:var(--silver2);letter-spacing:1px;pointer-events:none;animation:pulseHint 1.6s infinite;}
-  @keyframes pulseHint{0%,100%{opacity:.5}50%{opacity:1}}
-  .float-coin{position:absolute;font-family:Georgia,serif;font-weight:900;color:#ff6b73;
-    pointer-events:none;z-index:5;text-shadow:0 0 10px rgba(255,43,56,.8);
-    animation:floatUp 1s ease-out forwards;font-size:16px;}
-  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1.4)}}
+  .char-btn .art{width:92%;height:92%;position:relative;z-index:1;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 0 20px rgba(255,43,56,.6)) drop-shadow(0 0 40px rgba(138,92,255,.25));}
+  .char-btn .art svg{width:100%;height:100%;}
+  .char-btn:active{transform:scale(.92);}
+  .char-btn.pressed{animation:witchPress .28s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes witchPress{
+    0%{transform:scale(.90);filter:brightness(1.3);}
+    55%{transform:scale(1.05);filter:brightness(1);}
+    100%{transform:scale(1);}
+  }
+  .char-btn::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;
+    pointer-events:none;z-index:3;transform:translate(-50%,-50%);opacity:0;
+    background:radial-gradient(circle, rgba(255,255,255,.5), rgba(255,43,56,.3) 40%, transparent 70%);}
+  .char-btn.tap-wave::after{animation:tapWave .45s ease-out;}
+  @keyframes tapWave{0%{width:0;height:0;opacity:.8;}100%{width:360px;height:360px;opacity:0;}}
 
-  .bottom-nav{display:flex;gap:6px;flex-shrink:0;}
-  .nav-btn{flex:1;padding:8px 4px;font-size:10px;border-radius:16px;background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;}
-  .nav-btn.active{background:linear-gradient(180deg,#3a0e12,#150607);border-color:var(--blood2);}
+  .hint{margin-top:12px;font-size:12px;color:var(--silver2);letter-spacing:.5px;}
+  .hint b{color:var(--gold);}
+
+  .float-txt{position:absolute;font-weight:900;font-size:20px;pointer-events:none;
+    animation:up .8s ease-out forwards;z-index:10;
+    text-shadow:0 0 10px rgba(255,43,56,.9), 0 2px 0 #000;font-family:Georgia,serif;}
+  @keyframes up{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-80px) scale(1.2);}}
+
+  /* НИЖНЯЯ НАВИГАЦИЯ */
+  .nav{display:flex;gap:8px;padding:8px 10px 10px;flex-shrink:0;position:relative;}
+  .nav-btn{flex:1;padding:9px 4px;font-size:11px;font-weight:700;border-radius:18px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;color:#fff;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 25%, rgba(255,255,255,0) 50%),
+      linear-gradient(180deg, #d61b26 0%, #8e0f16 55%, #4a060a 100%);
+    border:1px solid rgba(255,150,158,.55);
+    box-shadow:0 4px 0 rgba(0,0,0,.6), 0 8px 22px rgba(255,43,56,.25),
+      inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 10px rgba(0,0,0,.45);
+    transition:transform .1s ease, filter .15s;
+    overflow:hidden;
+  }
+  .nav-btn::before{content:'';position:absolute;top:8%;left:12%;right:12%;height:34%;border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));pointer-events:none;filter:blur(1px);}
   .nav-btn .ic{font-size:18px;}
-  .notif-dot{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;
-    background:linear-gradient(180deg,#ff2b38,#b3121b);color:#fff;font-size:9px;font-weight:800;
-    border-radius:999px;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 0 10px rgba(255,43,56,.9), 0 0 0 2px #050507;}
+  .nav-btn.active{filter:brightness(1.25) saturate(1.2);
+    box-shadow:0 0 26px rgba(255,43,56,.65),0 4px 0 rgba(0,0,0,.6),
+      inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 10px rgba(0,0,0,.45);}
+  .nav-btn:active{transform:translateY(3px) scale(.97);}
+  .notif-dot{position:absolute;top:-4px;right:4px;min-width:16px;height:16px;padding:0 4px;
+    background:linear-gradient(160deg,#fff 0%,rgba(255,255,255,0) 40%),linear-gradient(180deg,#ff5a66,#b3121b);
+    color:#fff;font-size:9px;font-weight:800;border-radius:999px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 14px rgba(255,43,56,.95), 0 0 0 2px rgba(5,5,7,.95), inset 0 1px 0 rgba(255,255,255,.6);
+    animation:pulseGlass 1.2s ease-in-out infinite;}
+  @keyframes pulseGlass{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
 
-  /* ПАНЕЛИ */
-  .panel-screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:20;background:rgba(5,5,7,.85);backdrop-filter:blur(6px);}
-  .panel-screen.active{display:flex;animation:slideUp .25s ease;}
-  @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;flex-shrink:0;}
-  .panel-head h2{margin:0;font-family:Georgia,serif;font-size:18px;color:var(--gold);}
-  .close-btn{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;width:40px;}
-  .panel-body{flex:1;overflow-y:auto;padding:0 10px 10px;}
+  /* ТАБЫ */
+  .tab{display:none;flex:1;overflow-y:auto;padding:10px 12px 12px;min-height:0;}
+  .tab.active{display:block;}
+  .tab h3{font-family:Georgia,serif;color:var(--gold);margin:0 0 10px;font-size:16px;text-align:center;
+    text-shadow:0 0 12px rgba(240,201,94,.35);}
 
-  /* КВЕСТЫ */
-  .quest{background:rgba(15,15,20,.65);border:1px solid rgba(255,255,255,.08);border-radius:16px;
-    padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
-  .quest.done{border-color:var(--ok);opacity:.85;}
-  .quest .t{font-weight:700;font-size:13px;}
-  .quest .d{font-size:11px;color:var(--silver2);margin-top:2px;}
-  .quest .r{font-size:11px;color:var(--gold);margin-top:2px;}
+  /* КАРТОЧКИ */
+  .card{background:
+      linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 25%, rgba(255,255,255,0) 50%),
+      rgba(15,15,20,.7);
+    border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:10px 12px;margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.20), inset 0 -3px 8px rgba(0,0,0,.4);
+    backdrop-filter:blur(12px);
+  }
+  .card .info{flex:1;min-width:0;}
+  .card .info b{font-size:13px;}
+  .card .info small{font-size:11px;color:var(--silver2);}
+  .card button{width:auto;padding:8px 14px;font-size:12px;margin:0;flex-shrink:0;}
+  .rank{font-weight:900;font-size:16px;width:32px;color:var(--gold);font-family:Georgia,serif;}
+  .me{border-color:rgba(255,43,56,.55);background:rgba(40,10,14,.75);}
+  .quest.done{border-color:rgba(61,220,132,.6);
+    box-shadow:0 0 18px rgba(61,220,132,.25), inset 0 1px 0 rgba(255,255,255,.20);}
   .quest .pb{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px;}
-  .quest .pf{height:100%;background:linear-gradient(90deg,#7a0c12,#ff2b38);}
-  .quest button{width:auto;padding:8px 14px;font-size:12px;margin:0;}
-
-  /* МАГАЗИН */
-  .shop-item{background:rgba(15,15,20,.65);border:1px solid rgba(255,255,255,.08);border-radius:16px;
-    padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
-  .shop-item .ic{font-size:26px;width:40px;text-align:center;}
-  .shop-item .info{flex:1;}
-  .shop-item .t{font-weight:700;font-size:13px;}
-  .shop-item .d{font-size:11px;color:var(--silver2);}
-  .shop-item button{width:auto;padding:8px 14px;font-size:12px;margin:0;}
+  .quest .pf{height:100%;background:linear-gradient(90deg,#7a0c12,#ff2b38);border-radius:999px;}
+  .quest .r{font-size:11px;color:var(--gold);margin-top:3px;}
 
   /* НАСТРОЙКИ */
-  .set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:16px;
-    background:rgba(15,15,20,.6);border:1px solid rgba(255,255,255,.08);margin-bottom:8px;}
+  .set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:18px;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 25%, rgba(255,255,255,0) 50%),
+      rgba(15,15,20,.7);
+    border:1px solid rgba(255,255,255,.12);margin-bottom:8px;
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.20);}
   .set-row .t{font-weight:700;font-size:13px;}
   .set-row .d{font-size:11px;color:var(--silver2);}
-  .set-row button{width:auto;padding:6px 14px;font-size:12px;}
-  .set-row input[type=range]{width:120px;}
+  .set-row button{width:auto;padding:6px 16px;font-size:12px;}
+  /* КАСТОМНЫЙ ПОЛЗУНОК */
+  #set-vol{
+    -webkit-appearance:none;appearance:none;width:140px;height:26px;
+    background:transparent;border:none;box-shadow:none;padding:0;margin:0;cursor:pointer;
+  }
+  #set-vol::-webkit-slider-runnable-track{
+    height:10px;border-radius:999px;
+    background:linear-gradient(90deg,#ff2b38 0%,#ff2b38 var(--vol,100%),rgba(255,255,255,.12) var(--vol,100%),rgba(255,255,255,.12) 100%);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.15);
+  }
+  #set-vol::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-8px;
+    background:radial-gradient(circle at 35% 30%, #fff 0%, #ff8a92 30%, #ff2b38 60%, #6a0a10 100%);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 0 12px rgba(255,43,56,.8), 0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  #set-vol::-moz-range-track{height:10px;border-radius:999px;background:rgba(255,255,255,.12);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6);}
+  #set-vol::-moz-range-progress{height:10px;border-radius:999px;background:linear-gradient(90deg,#ff2b38,#ff8a92);
+    box-shadow:0 0 10px rgba(255,43,56,.6);}
+  #set-vol::-moz-range-thumb{width:24px;height:24px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff 0%, #ff8a92 30%, #ff2b38 60%, #6a0a10 100%);
+    border:1px solid rgba(255,255,255,.6);box-shadow:0 0 12px rgba(255,43,56,.8);}
+
+  /* МОДАЛКИ */
+  .modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(0,0,0,.85);backdrop-filter:blur(8px);}
+  .modal.show{display:flex;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  .modal-card{max-width:380px;width:100%;padding:18px;border-radius:24px;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 22%, rgba(255,255,255,0) 45%),
+      linear-gradient(180deg, rgba(40,40,52,.92), rgba(10,10,14,.95));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 0 40px rgba(255,43,56,.35), 0 12px 40px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .modal-card h2{font-family:Georgia,serif;margin:0 0 12px;color:var(--gold);text-align:center;font-size:18px;}
+  .modal-card .pm-avatar{width:110px;height:110px;border-radius:50%;margin:0 auto 10px;overflow:hidden;
+    background:#111;border:2px solid var(--blood2);box-shadow:0 0 26px rgba(255,43,56,.5);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;}
+  .modal-card .pm-avatar img{width:100%;height:100%;object-fit:cover;}
+  .modal-card input{margin:8px 0;}
+  .modal-row{display:flex;gap:8px;margin-top:10px;}
+  .modal-row button{flex:1;}
 
   /* ТОСТ */
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);
-    background:rgba(20,20,28,.92);border:1px solid var(--blood2);color:var(--silver);
-    padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.3s;z-index:200;
-    backdrop-filter:blur(10px);max-width:90vw;text-align:center;}
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,0) 40%),
+      rgba(20,20,28,.92);
+    border:1px solid rgba(255,43,56,.65);color:var(--silver);
+    padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.3s;z-index:400;
+    backdrop-filter:blur(14px);box-shadow:0 0 22px rgba(255,43,56,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    max-width:90vw;text-align:center;pointer-events:none;}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* СКРОЛЛБАР */
+  .tab::-webkit-scrollbar{width:8px;}
+  .tab::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff2b38,#6a0a10);border-radius:999px;
+    box-shadow:0 0 10px rgba(255,43,56,.6);}
+  .tab::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:999px;}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- СОЗДАНИЕ ПРОФИЛЯ -->
-  <section id="screen-setup" class="screen active">
-    <div class="logo-wrap" id="setup-logo"></div>
-    <div class="glass" style="padding:18px;">
-      <h1 class="center" style="font-family:Georgia,serif;font-size:20px;margin:0 0 4px;">Ведьмин Шабаш</h1>
-      <p class="muted center" style="margin:0 0 10px;">Создай свою ведьму и начни путь к богатству</p>
-      <input id="setup-nick" placeholder="Твой ник" maxlength="16">
-      <div class="avatar-upload">
-        <div class="avatar-preview" id="avatar-preview"><span class="ph">👤</span><img id="avatar-img" alt=""></div>
-        <button class="upload-btn ghost" id="btn-upload">Загрузить аватарку</button>
-        <input type="file" id="file-input" accept="image/*" style="display:none;">
-      </div>
-      <button class="primary" id="btn-start">Начать путь</button>
-    </div>
-  </section>
+  <!-- ЛОГОТИП -->
+  <div class="logo-wrap" id="logo-wrap"></div>
 
-  <!-- ГЛАВНЫЙ ЭКРАН -->
-  <section id="screen-main" class="screen">
-    <div class="glass top-bar">
-      <div class="top-avatar"><img id="top-avatar-img" alt=""></div>
-      <div class="top-info">
-        <div class="nick" id="top-nick">Ведьма</div>
-        <div class="lvlname" id="top-lvlname">Нищая бомжиха</div>
+  <!-- ШАПКА -->
+  <div class="header glass" style="border-radius:20px;margin:0 10px 6px;">
+    <div class="left">
+      <div class="hdr-avatar" id="hdr-avatar" title="Редактировать профиль">
+        <img id="hdr-avatar-img" alt="">
       </div>
-      <div class="coins">
-        <div class="line blood"><span class="ic">🩸</span><span id="top-blood">0</span></div>
-        <div class="line shard"><span class="ic">💎</span><span id="top-shard">0</span></div>
+      <div class="hdr-info">
+        <div class="nick" id="hdr-nick">Ведьма</div>
+        <div class="taps-info">Тапов: <span id="taps">0</span> · <span id="cps">0</span>/сек</div>
       </div>
     </div>
-
-    <div class="glass level-bar">
-      <div class="lbl"><span id="lvl-num">Ур. 1</span><span id="lvl-taps">0 / 10 тапов</span></div>
-      <div class="progress"><div class="progress-fill" id="lvl-fill"></div></div>
+    <div class="coins">
+      <div class="line blood">🩸 <span id="blood">0</span></div>
+      <div class="line shard">💎 <span id="shard">0</span></div>
     </div>
+  </div>
 
-    <div class="click-zone">
-      <button class="witch-btn" id="witch-btn">
-        <div class="aura"></div>
-        <div id="witch-art"></div>
-        <div class="tap-hint">ТАПАЙ ПО ВЕДЬМЕ</div>
-      </button>
-    </div>
+  <!-- ПРОГРЕСС -->
+  <div class="progress-box glass">
+    <div class="title-display" id="title">Нищая бомжиха</div>
+    <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+    <div class="progress-txt">Ур. <span id="lvl">1</span> / 100 · <span id="prog">0 / 100</span></div>
+  </div>
 
-    <div class="bottom-nav">
-      <div class="nav-btn active" data-panel="quests"><div class="ic">📜</div><span>Квесты</span><div class="notif-dot hidden" id="dot-quests">!</div></div>
-      <div class="nav-btn" data-panel="shop"><div class="ic">🛒</div><span>Магазин</span></div>
-      <div class="nav-btn" data-panel="settings"><div class="ic">⚙</div><span>Настройки</span></div>
-    </div>
-  </section>
+  <!-- ИГРОВАЯ ЗОНА -->
+  <div id="tab-game" class="game-area tab active" style="display:flex">
+    <button class="char-btn" id="tap-btn" style="border-radius:50%;padding:0;">
+      <div class="aura"></div>
+      <div class="art" id="witch-art"></div>
+    </button>
+    <div class="hint">Бонусная капля через: <b><span id="coin-cd">10</span></b> тапов</div>
+  </div>
 
-  <!-- ПАНЕЛЬ: КВЕСТЫ -->
-  <section id="panel-quests" class="screen panel-screen">
-    <div class="glass panel-head">
-      <h2>Квесты</h2>
-      <button class="close-btn glass" data-close="panel-quests">✕</button>
+  <!-- ПРОКАЧКА -->
+  <div id="tab-shop" class="tab">
+    <h3>Прокачка ведьмы</h3>
+    <div class="card">
+      <div class="info"><b>👆 Сила тапа</b> <small>(+1 крови)</small><br><small>Уровень: <span id="u-tap">0</span></small></div>
+      <button class="primary" id="b-tap" onclick="buy('tap')">🩸 15</button>
     </div>
-    <div class="panel-body" id="quest-list"></div>
-  </section>
+    <div class="card">
+      <div class="info"><b>🩸 Кровавый множитель</b> <small>(+10% к тапу)</small><br><small>Уровень: <span id="u-blood">0</span></small></div>
+      <button class="primary" id="b-blood" onclick="buy('blood')">🩸 50</button>
+    </div>
+    <div class="card">
+      <div class="info"><b>🤖 Автоклик</b> <small>(+1 крови/сек)</small><br><small>Уровень: <span id="u-auto">0</span></small></div>
+      <button class="primary" id="b-auto" onclick="buy('auto')">🩸 100</button>
+    </div>
+    <div class="card">
+      <div class="info"><b>💥 Крит</b> <small>(+2% шанс, x5 урон)</small><br><small>Шанс: <span id="u-crit">2</span>%</small></div>
+      <button class="primary" id="b-crit" onclick="buy('crit')">🩸 80</button>
+    </div>
+    <div class="card">
+      <div class="info"><b>💎 Шанс осколка</b> <small>(+0.5% к дропу)</small><br><small>Шанс: <span id="u-shardC">0</span>%</small></div>
+      <button class="primary" id="b-shardC" onclick="buy('shardC')">🩸 800</button>
+    </div>
+    <h3 style="margin-top:14px;">Бусты за осколки</h3>
+    <div class="card">
+      <div class="info"><b>⚡ x2 Крови</b> <small>(5 минут)</small><br><small id="boost-blood-info">Не активно</small></div>
+      <button class="gold" id="b-boost-blood" onclick="buyBoost('x2blood')">💎 5</button>
+    </div>
+    <div class="card">
+      <div class="info"><b>⚡ x2 Тапа</b> <small>(5 минут)</small><br><small id="boost-tap-info">Не активно</small></div>
+      <button class="gold" id="b-boost-tap" onclick="buyBoost('x2tap')">💎 3</button>
+    </div>
+  </div>
 
-  <!-- ПАНЕЛЬ: МАГАЗИН -->
-  <section id="panel-shop" class="screen panel-screen">
-    <div class="glass panel-head">
-      <h2>Магазин бустов</h2>
-      <button class="close-btn glass" data-close="panel-shop">✕</button>
-    </div>
-    <div class="panel-body" id="shop-list"></div>
-  </section>
+  <!-- КВЕСТЫ -->
+  <div id="tab-quests" class="tab">
+    <h3>Квесты ковена</h3>
+    <div id="quest-list"></div>
+  </div>
 
-  <!-- ПАНЕЛЬ: НАСТРОЙКИ -->
-  <section id="panel-settings" class="screen panel-screen">
-    <div class="glass panel-head">
-      <h2>Настройки</h2>
-      <button class="close-btn glass" data-close="panel-settings">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="set-row"><div><div class="t">Музыка</div><div class="d">Мистический эмбиент</div></div><button id="set-music">Вкл</button></div>
-      <div class="set-row"><div><div class="t">Звуки</div><div class="d">Тапы и награды</div></div><button id="set-sfx">Вкл</button></div>
-      <div class="set-row"><div><div class="t">Вибрация</div><div class="d">Отклик на тап</div></div><button id="set-vibro">Вкл</button></div>
-      <div class="set-row"><div><div class="t">Громкость</div><div class="d">0–100%</div></div><input type="range" id="set-vol" min="0" max="100" value="100"></div>
-      <div class="set-row"><div><div class="t">Сбросить прогресс</div><div class="d">Начать заново</div></div><button id="set-reset" style="border-color:#ff6b73;">Сброс</button></div>
-    </div>
-  </section>
+  <!-- НАСТРОЙКИ -->
+  <div id="tab-settings" class="tab">
+    <h3>Настройки</h3>
+    <div class="set-row"><div><div class="t">Музыка</div><div class="d">Тёмный синт-эмбиент</div></div><button id="set-music">Вкл</button></div>
+    <div class="set-row"><div><div class="t">Звуки</div><div class="d">Тапы и награды</div></div><button id="set-sfx">Вкл</button></div>
+    <div class="set-row"><div><div class="t">Вибрация</div><div class="d">Отклик на действия</div></div><button id="set-vibro">Вкл</button></div>
+    <div class="set-row"><div><div class="t">Громкость</div><div class="d">0–100%</div></div><input type="range" id="set-vol" min="0" max="100" value="100"></div>
+    <div class="set-row"><div><div class="t">Профиль</div><div class="d">Ник и аватарка</div></div><button id="set-profile">Изменить</button></div>
+    <div class="set-row"><div><div class="t">Сбросить прогресс</div><div class="d">Начать заново</div></div><button id="set-reset" style="border-color:#ff6b73;">Сброс</button></div>
+  </div>
 
-  <div id="toast"></div>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <div class="nav">
+    <div class="nav-btn active" data-tab="game"><div class="ic">👊</div><span>Тапать</span></div>
+    <div class="nav-btn" data-tab="shop"><div class="ic">🛒</div><span>Прокачка</span></div>
+    <div class="nav-btn" data-tab="quests"><div class="ic">📜</div><span>Квесты</span><div class="notif-dot" id="dot-quests" style="display:none;">!</div></div>
+    <div class="nav-btn" data-tab="settings"><div class="ic">⚙</div><span>Настройки</span></div>
+  </div>
 </div>
+
+<!-- МОДАЛКА ПРОФИЛЯ -->
+<div class="modal" id="profile-modal">
+  <div class="modal-card">
+    <h2>Профиль ведьмы</h2>
+    <div class="pm-avatar" id="pm-avatar"><img id="pm-avatar-img" alt=""></div>
+    <div style="text-align:center;font-size:11px;color:var(--silver2);margin-bottom:6px;">Нажми на аватар, чтобы изменить</div>
+    <input id="pm-nick" placeholder="Ник" maxlength="16">
+    <input type="file" id="pm-file" accept="image/*" style="display:none;">
+    <div class="modal-row">
+      <button class="ghost" id="pm-cancel">Отмена</button>
+      <button class="primary" id="pm-save">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ТОСТ -->
+<div id="toast"></div>
 
 <script>
 /* ============================================================
-   ВЕДЬМИН ШАБАШ — кликер
+   ВЕДЬМИН ШАБАШ — кликер (единый файл)
    ============================================================ */
 const LOGO_SRC='logo.png';
 
+/* ---------- ЛОГОТИП ---------- */
 function logoSVG(){
   return `<svg class="logo-svg" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#c9ced6"/>
-      <stop offset="55%" stop-color="#6e737c"/><stop offset="75%" stop-color="#e8ebf0"/>
-      <stop offset="100%" stop-color="#8b9099"/></linearGradient>
-    <linearGradient id="blood" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ff2b38"/><stop offset="100%" stop-color="#6a0a10"/></linearGradient></defs>
+    <defs>
+      <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fff"/><stop offset="35%" stop-color="#c9ced6"/>
+        <stop offset="55%" stop-color="#6e737c"/><stop offset="75%" stop-color="#e8ebf0"/>
+        <stop offset="100%" stop-color="#8b9099"/>
+      </linearGradient>
+      <linearGradient id="blood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff2b38"/><stop offset="100%" stop-color="#6a0a10"/>
+      </linearGradient>
+    </defs>
     <g font-family="Georgia,serif" font-weight="900" font-size="150" text-anchor="middle">
       <text x="310" y="145" fill="url(#metal)" stroke="#000" stroke-width="4" letter-spacing="8">CHIPS</text>
       <path d="M160 25 C190 45,195 75,185 100 C202 83,210 60,206 33 Z" fill="url(#blood)"/>
       <path d="M330 55 L342 78 L330 96 L318 78 Z" fill="url(#blood)"/>
       <path d="M330 96 L338 108 L330 120 L322 108 Z" fill="url(#blood)" opacity=".9"/>
-    </g></svg>`;
+    </g>
+  </svg>`;
 }
 function injectLogo(el){
   if(!el) return; el.innerHTML='';
@@ -316,184 +494,155 @@ const LEVELS = [
   'Хозяйка Вечной Ночи','Праматерь ведьм','Владычица Шабаша'
 ];
 
-/* ---------- SVG-АРТ ВЕДЬМЫ ПО УРОВНЯМ (детализированный) ---------- */
+/* ---------- SVG-ВЕДЬМЫ ---------- */
 function svgWitch(level){
-  // Палитры по этапам (0-99): от грязных серо-коричневых до золотых и багровых
-  const stages = [
-    {till:9,  cloak:'#5a5040', cloak2:'#2a2018', skin:'#c9a68a', hair:'#3a2a1a', glow:'#ffb347', acc:'rags'},
-    {till:19, cloak:'#4a4a3a', cloak2:'#1a1a10', skin:'#c9a68a', hair:'#2a1a0a', glow:'#ff8a3a', acc:'stick'},
-    {till:29, cloak:'#3a2a4a', cloak2:'#100a1a', skin:'#d0b0a0', hair:'#0a0a0a', glow:'#c08cff', acc:'hat'},
-    {till:39, cloak:'#2a3a5a', cloak2:'#0a1220', skin:'#d0b0a0', hair:'#1a1a2a', glow:'#9fd6ff', acc:'cat'},
-    {till:49, cloak:'#5a2a2a', cloak2:'#200a0a', skin:'#d8b8a8', hair:'#2a0a0a', glow:'#ff5a3a', acc:'flame'},
-    {till:59, cloak:'#3a5a5a', cloak2:'#0a1a1a', skin:'#d8b8a8', hair:'#0a1a1a', glow:'#7dff9e', acc:'poison'},
-    {till:69, cloak:'#2a2a4a', cloak2:'#0a0a1a', skin:'#e0c0b0', hair:'#0a0a0a', glow:'#a0a0ff', acc:'skull'},
-    {till:79, cloak:'#5a2a4a', cloak2:'#200a1a', skin:'#e0c0b0', hair:'#1a0a1a', glow:'#ff5ad0', acc:'crown'},
-    {till:89, cloak:'#6a4a1a', cloak2:'#2a1a06', skin:'#f0d0c0', hair:'#2a1a0a', glow:'#fff07a', acc:'jewels'},
-    {till:99, cloak:'#8a1a1a', cloak2:'#2a0606', skin:'#f0d0c0', hair:'#0a0a0a', glow:'#ff2b38', acc:'throne'}
+  const stage = Math.min(9, Math.floor((level-1)/10));
+  const palettes = [
+    {skin:'#bfa58c', cloak:'#4e4238', cloak2:'#2a2018', hair:'#3a2a1a', glow:'#ff7a3a',
+     hat:false, crown:false, jewels:false, throne:false, rag:true, staff:true, cat:false, skull:false},
+    {skin:'#c9b09a', cloak:'#5a4a3a', cloak2:'#2e2216', hair:'#2a1a0a', glow:'#ff8a3a',
+     hat:false, crown:false, jewels:false, throne:false, rag:true, staff:true, cat:false, skull:false},
+    {skin:'#d0b8a2', cloak:'#3a2a4a', cloak2:'#18102a', hair:'#0e0a12', glow:'#c08cff',
+     hat:true, crown:false, jewels:false, throne:false, rag:false, staff:true, cat:false, skull:false},
+    {skin:'#d4bcae', cloak:'#2f3a5a', cloak2:'#0e1626', hair:'#0e1020', glow:'#9fd6ff',
+     hat:true, crown:false, jewels:false, throne:false, rag:false, staff:true, cat:true, skull:false},
+    {skin:'#dcbcae', cloak:'#6a2a1e', cloak2:'#260a06', hair:'#1a0806', glow:'#ff6a3a',
+     hat:true, crown:false, jewels:false, throne:false, rag:false, staff:false, cat:false, skull:false},
+    {skin:'#d8beb0', cloak:'#2e5a4e', cloak2:'#0a1e18', hair:'#0a1410', glow:'#7dffb0',
+     hat:true, crown:false, jewels:false, throne:false, rag:false, staff:false, cat:false, skull:true},
+    {skin:'#e0c4b6', cloak:'#2a2a5a', cloak2:'#0c0c22', hair:'#0a0a18', glow:'#a0a0ff',
+     hat:true, crown:false, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:true},
+    {skin:'#e8ccbc', cloak:'#6a2e5a', cloak2:'#260a20', hair:'#120616', glow:'#ff8ae0',
+     hat:false, crown:true, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:false},
+    {skin:'#f0d4c4', cloak:'#6a4a1a', cloak2:'#2a1a06', hair:'#2a1a0a', glow:'#ffe07a',
+     hat:false, crown:true, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:false},
+    {skin:'#f4d8c8', cloak:'#8a1a1a', cloak2:'#2a0606', hair:'#0a0404', glow:'#ff2b38',
+     hat:false, crown:true, jewels:true, throne:true, rag:false, staff:false, cat:false, skull:false}
   ];
-  const st = stages.find(s=>level<=s.till) || stages[stages.length-1];
+  const p = palettes[stage];
+  const uid = 'w'+level;
 
-  let accHTML='';
-  if(st.acc==='rags'){
-    accHTML=`
-      <path d="M40 70 L44 88 L48 72 L52 90 L56 72 L60 88 L64 70 Z" fill="#6a6050" stroke="#000" stroke-width="1"/>
-      <path d="M32 95 L38 110 L44 98 L50 112 L56 98 L62 110 L68 95 Z" fill="#4a4030" stroke="#000" stroke-width="1"/>
-    `;
-  } else if(st.acc==='stick'){
-    accHTML=`
-      <path d="M40 70 L44 90 L48 72 Z" fill="#5a5040"/>
-      <line x1="70" y1="30" x2="82" y2="95" stroke="#6a5a3a" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="70" cy="28" r="5" fill="#8a7a4a"/>
-      <path d="M32 95 L38 112 L44 98 L50 112 L56 98 L62 112 L68 95 Z" fill="#4a4030"/>
-    `;
-  } else if(st.acc==='hat'){
-    accHTML=`
-      <path d="M30 40 L50 10 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
-      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
-      <path d="M60 15 L72 8 L66 22 Z" fill="${st.glow}" opacity=".8"/>
-    `;
-  } else if(st.acc==='cat'){
-    accHTML=`
-      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
-      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
-      <g transform="translate(70,78) scale(.5)">
-        <circle cx="0" cy="0" r="10" fill="#1a1a1a"/>
-        <circle cx="-3" cy="-2" r="1.5" fill="${st.glow}"/><circle cx="3" cy="-2" r="1.5" fill="${st.glow}"/>
-        <path d="M-8 -8 L-6 -14 L-2 -8 Z M8 -8 L6 -14 L2 -8 Z" fill="#1a1a1a"/>
-      </g>
-    `;
-  } else if(st.acc==='flame'){
-    accHTML=`
-      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
-      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
-      <path d="M42 60 Q46 50 50 58 Q54 48 58 60 Q54 66 50 64 Q46 66 42 60 Z" fill="${st.glow}" opacity=".9"/>
-      <path d="M44 62 Q48 54 52 62 Q50 68 46 68 Z" fill="#fff07a"/>
-    `;
-  } else if(st.acc==='poison'){
-    accHTML=`
-      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
-      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
-      <path d="M40 60 Q44 52 48 58 Q52 50 56 60 Q52 68 48 64 Q44 68 40 60 Z" fill="${st.glow}"/>
-      <circle cx="44" cy="64" r="2" fill="${st.glow}"/><circle cx="54" cy="66" r="1.5" fill="${st.glow}"/>
-    `;
-  } else if(st.acc==='skull'){
-    accHTML=`
-      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
-      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
-      <g transform="translate(74,80) scale(.5)">
-        <circle cx="0" cy="0" r="11" fill="#e0e0e0" stroke="#000" stroke-width="2"/>
-        <circle cx="-4" cy="-2" r="2.5" fill="#000"/><circle cx="4" cy="-2" r="2.5" fill="#000"/>
-        <path d="M-5 6 L5 6 L3 10 L-3 10 Z" fill="#000"/>
-      </g>
-    `;
-  } else if(st.acc==='crown'){
-    accHTML=`
-      <path d="M30 42 L34 26 L42 36 L50 20 L58 36 L66 26 L70 42 Z" fill="${st.glow}" stroke="#fff" stroke-width="1.5"/>
-      <circle cx="50" cy="24" r="3" fill="#ff2b38"/>
-      <circle cx="37" cy="34" r="2" fill="#7fe6ff"/><circle cx="63" cy="34" r="2" fill="#7fe6ff"/>
-    `;
-  } else if(st.acc==='jewels'){
-    accHTML=`
-      <path d="M30 42 L34 26 L42 36 L50 20 L58 36 L66 26 L70 42 Z" fill="${st.glow}" stroke="#fff" stroke-width="1.5"/>
-      <circle cx="50" cy="24" r="4" fill="#ff2b38"/><circle cx="37" cy="34" r="2.5" fill="#7fe6ff"/><circle cx="63" cy="34" r="2.5" fill="#7fe6ff"/>
-      <path d="M30 70 Q50 78 70 70" stroke="${st.glow}" stroke-width="2" fill="none"/>
-      <circle cx="50" cy="76" r="4" fill="#7fe6ff" stroke="#fff" stroke-width="1"/>
-      <circle cx="38" cy="74" r="3" fill="#ff2b38"/><circle cx="62" cy="74" r="3" fill="#ff2b38"/>
-    `;
-  } else if(st.acc==='throne'){
-    accHTML=`
-      <path d="M20 20 L26 6 L34 18 L42 4 L50 18 L58 4 L66 18 L74 6 L80 20 Z" fill="${st.glow}" stroke="#fff" stroke-width="1.5"/>
-      <circle cx="50" cy="10" r="4" fill="#ff2b38"/>
-      <rect x="16" y="86" width="68" height="6" fill="${st.glow}" opacity=".5"/>
-      <path d="M30 70 Q50 80 70 70" stroke="${st.glow}" stroke-width="3" fill="none"/>
-      <circle cx="50" cy="78" r="5" fill="#ff2b38" stroke="#fff" stroke-width="1.5"/>
-      <path d="M50 88 L46 100 L54 100 Z" fill="${st.glow}"/>
-    `;
+  let acc = '';
+  if(p.rag){
+    acc += `<path d="M26 78 L30 92 L34 78 L38 94 L42 78 L46 94 L50 78 Z" fill="${p.cloak2}" opacity=".8"/>
+            <path d="M74 78 L70 92 L66 78 L62 94 L58 78 L54 94 L50 78 Z" fill="${p.cloak2}" opacity=".8"/>`;
+  }
+  if(p.staff){
+    acc += `<line x1="82" y1="20" x2="86" y2="100" stroke="#6a5436" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="81" cy="18" r="6" fill="${p.glow}" opacity=".9"/>
+            <circle cx="81" cy="18" r="10" fill="${p.glow}" opacity=".25"/>`;
+  }
+  if(p.cat){
+    acc += `<g transform="translate(78,84) scale(.55)">
+      <ellipse cx="0" cy="8" rx="9" ry="7" fill="#1a1a1a"/>
+      <circle cx="0" cy="-2" r="7" fill="#1a1a1a"/>
+      <path d="M-6 -7 L-7 -13 L-2 -9 Z M6 -7 L7 -13 L2 -9 Z" fill="#1a1a1a"/>
+      <circle cx="-2.5" cy="-2" r="1.4" fill="${p.glow}"/>
+      <circle cx="2.5" cy="-2" r="1.4" fill="${p.glow}"/>
+      <path d="M9 6 Q16 2 18 10" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>`;
+  }
+  if(p.skull){
+    acc += `<g transform="translate(20,84) scale(.5)">
+      <circle cx="0" cy="0" r="10" fill="#e8e8e8" stroke="#000" stroke-width="1.5"/>
+      <circle cx="-3.5" cy="-2" r="2.4" fill="#000"/>
+      <circle cx="3.5" cy="-2" r="2.4" fill="#000"/>
+      <path d="M-4 6 L4 6 L2 10 L-2 10 Z" fill="#000"/>
+    </g>`;
+  }
+  if(p.hat){
+    acc += `<path d="M28 36 Q50 24 72 36 Q68 30 50 28 Q32 30 28 36 Z" fill="${p.cloak2}"/>
+            <path d="M32 34 L50 6 L68 34 Q50 30 32 34 Z" fill="${p.cloak2}" stroke="#000" stroke-width="1.5"/>
+            <path d="M56 14 L66 8 L62 20 Z" fill="${p.glow}" opacity=".85"/>`;
+  }
+  if(p.crown){
+    acc += `<path d="M30 34 L34 16 L42 28 L50 10 L58 28 L66 16 L70 34 Q50 30 30 34 Z"
+              fill="${p.glow}" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="50" cy="16" r="3" fill="#ff2b38"/>
+            <circle cx="37" cy="24" r="2" fill="#7fe6ff"/>
+            <circle cx="63" cy="24" r="2" fill="#7fe6ff"/>`;
+  }
+  if(p.jewels && !p.crown){
+    acc += `<path d="M30 34 Q50 28 70 34" stroke="${p.glow}" stroke-width="1.5" fill="none" opacity=".8"/>
+            <circle cx="50" cy="36" r="3" fill="${p.glow}" stroke="#fff" stroke-width="1"/>`;
+  }
+  if(p.jewels && p.crown){
+    acc += `<path d="M32 70 Q50 78 68 70" stroke="${p.glow}" stroke-width="2" fill="none" opacity=".9"/>
+            <circle cx="50" cy="78" r="4" fill="#ff2b38" stroke="#fff" stroke-width="1"/>
+            <circle cx="40" cy="75" r="2.5" fill="#7fe6ff"/>
+            <circle cx="60" cy="75" r="2.5" fill="#7fe6ff"/>`;
+  }
+  if(p.throne){
+    acc += `<path d="M14 98 L14 70 L20 70 L20 60 L26 60 L26 70 L74 70 L74 60 L80 60 L80 70 L86 70 L86 98 Z"
+              fill="${p.cloak2}" stroke="${p.glow}" stroke-width="1.5" opacity=".95"/>
+            <path d="M14 70 L20 60 L26 70 Z M74 70 L80 60 L86 70 Z" fill="${p.glow}" opacity=".7"/>
+            <circle cx="50" cy="14" r="6" fill="${p.glow}" opacity=".8"/>`;
   }
 
-  // Для уровней с шляпой или без
-  const hasHat = ['hat','cat','flame','poison','skull','crown','jewels','throne'].includes(st.acc);
-
-  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <radialGradient id="cloak-${level}" cx="50%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="${st.cloak}"/>
-        <stop offset="100%" stop-color="${st.cloak2}"/>
+      <radialGradient id="cloak-${uid}" cx="50%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="${p.cloak}"/>
+        <stop offset="100%" stop-color="${p.cloak2}"/>
       </radialGradient>
-      <radialGradient id="face-${level}" cx="50%" cy="40%" r="60%">
-        <stop offset="0%" stop-color="${st.skin}"/>
-        <stop offset="100%" stop-color="${st.skin}" stop-opacity=".75"/>
+      <radialGradient id="face-${uid}" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#f5e0d0"/>
+        <stop offset="100%" stop-color="${p.skin}"/>
+      </radialGradient>
+      <radialGradient id="glow-${uid}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${p.glow}" stop-opacity=".85"/>
+        <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <!-- плащ -->
-    <path d="M50 18 C26 18,14 40,14 66 C14 86,24 104,50 108 C76 104,86 86,86 66 C86 40,74 18,50 18 Z"
-      fill="url(#cloak-${level})" stroke="#000" stroke-width="2"/>
-    <!-- капюшон край -->
-    <path d="M50 18 C30 22,20 40,18 60" fill="none" stroke="${st.glow}" stroke-width="1.5" opacity=".6"/>
-    <!-- лицо -->
-    <ellipse cx="50" cy="54" rx="17" ry="19" fill="url(#face-${level})"/>
-    <!-- глаза -->
-    <ellipse cx="42" cy="52" rx="3.6" ry="4" fill="#0a0a0a"/>
-    <ellipse cx="58" cy="52" rx="3.6" ry="4" fill="#0a0a0a"/>
-    <circle cx="42" cy="52" r="2" fill="${st.glow}"/>
-    <circle cx="58" cy="52" r="2" fill="${st.glow}"/>
-    <circle cx="42.6" cy="51.4" r=".8" fill="#fff"/>
-    <circle cx="58.6" cy="51.4" r=".8" fill="#fff"/>
-    <!-- нос -->
-    <path d="M50 56 L48 62 L52 62 Z" fill="${st.skin}" opacity=".6"/>
-    <!-- рот -->
-    <path d="M45 66 Q50 70 55 66" stroke="${st.glow}" stroke-width="1.4" fill="none" opacity=".85"/>
-    <!-- морщины / детали -->
-    <path d="M36 48 Q38 46 40 48" stroke="#000" stroke-width=".8" fill="none" opacity=".4"/>
-    <path d="M60 48 Q62 46 64 48" stroke="#000" stroke-width=".8" fill="none" opacity=".4"/>
-    <!-- волосы (если без шляпы) -->
-    ${hasHat?'':`<path d="M30 44 Q50 32 70 44 Q66 36 50 34 Q34 36 30 44 Z" fill="${st.hair}"/>`}
-    <!-- аксессуары -->
-    ${accHTML}
-    <!-- нижняя часть -->
-    <path d="M28 94 C28 82,38 78,50 78 C62 78,72 82,72 94 Z" fill="${st.cloak2}" opacity=".95"/>
-    <path d="M34 100 L38 108 L44 100 L50 108 L56 100 L62 108 L66 100" fill="none" stroke="${st.glow}" stroke-width="1" opacity=".4"/>
+    <circle cx="50" cy="60" r="48" fill="url(#glow-${uid})" opacity=".55"/>
+    <path d="M50 24 C24 24,12 48,12 78 C12 100,24 116,50 118 C76 116,88 100,88 78 C88 48,76 24,50 24 Z"
+      fill="url(#cloak-${uid})" stroke="#000" stroke-width="2"/>
+    ${p.hat ? '' : `<path d="M28 50 Q50 34 72 50 Q68 40 50 38 Q32 40 28 50 Z" fill="${p.hair}" stroke="#000" stroke-width="1.5"/>`}
+    <ellipse cx="50" cy="62" rx="18" ry="20" fill="url(#face-${uid})" stroke="#000" stroke-width="1.5"/>
+    <ellipse cx="39" cy="68" rx="4" ry="2.4" fill="${p.glow}" opacity=".35"/>
+    <ellipse cx="61" cy="68" rx="4" ry="2.4" fill="${p.glow}" opacity=".35"/>
+    <ellipse cx="42" cy="60" rx="4" ry="4.6" fill="#0a0a0f"/>
+    <ellipse cx="58" cy="60" rx="4" ry="4.6" fill="#0a0a0f"/>
+    <circle cx="42" cy="60" r="2.2" fill="${p.glow}"/>
+    <circle cx="58" cy="60" r="2.2" fill="${p.glow}"/>
+    <circle cx="42.7" cy="59.2" r=".9" fill="#fff"/>
+    <circle cx="58.7" cy="59.2" r=".9" fill="#fff"/>
+    <path d="M37 57 L35 55 M39 56 L38 53 M63 57 L65 55 M61 56 L62 53" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M37 54 Q42 51 47 54" stroke="${p.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M53 54 Q58 51 63 54" stroke="${p.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M50 65 L48 71 Q50 73 52 71 Z" fill="${p.skin}" stroke="#000" stroke-width=".6"/>
+    <path d="M45 76 Q50 80 55 76 Q50 78 45 76 Z" fill="#b3121b"/>
+    <path d="M45 76 Q50 74 55 76" stroke="#6a0a10" stroke-width="1" fill="none"/>
+    <path d="M44 84 Q50 88 56 84" stroke="#000" stroke-width=".8" fill="none" opacity=".25"/>
+    ${acc}
+    <path d="M22 100 C26 88,40 84,50 84 C60 84,74 88,78 100 Z" fill="${p.cloak2}" opacity=".9"/>
+    <path d="M30 112 L34 118 L40 112 L46 118 L52 112 L58 118 L64 112 L70 118" fill="none"
+      stroke="${p.glow}" stroke-width="1" opacity=".5"/>
   </svg>`;
 }
 
-/* ---------- ХРАНИЛИЩЕ ---------- */
-const SAVE_KEY='chips_witch_clicker_v1';
-function loadSave(){
-  try{ return JSON.parse(localStorage.getItem(SAVE_KEY)) || null; }catch(e){ return null; }
-}
-function saveGame(){
-  if(!state) return;
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
-}
-
-const DEFAULT_STATE = {
-  nick:'Ведьма',
-  avatarData:'', // base64
-  level:1,
-  taps:0,           // тапов на текущем уровне
-  blood:0,          // капли крови
-  shard:0,          // осколки (кристаллы)
-  totalBloodEarned:0,
-  totalTaps:0,
-  // магазин (уровни бустов)
-  boosts:{ blood:0, tap:0, auto:0, crit:0, shardChance:0 },
-  // активные временные бусты
+/* ---------- СОХРАНЕНИЕ ---------- */
+const SAVE_KEY='witch_sabbath_clicker_v1';
+const DEFAULT_STATE={
+  nick:'Ведьма', avatarData:'',
+  level:1, taps:0, blood:0, shard:0, totalTaps:0, totalBlood:0,
+  boosts:{ tap:0, blood:0, auto:0, crit:0, shardC:0 },
   activeBoosts:{},
-  // квесты
   quests:{},
-  // настройки
   settings:{ music:true, sfx:true, vibro:true, volume:100 },
-  created:Date.now(),
-  lastSeen:Date.now()
+  costs:{ tap:15, blood:50, auto:100, crit:80, shardC:800 },
+  created:Date.now()
 };
 let state=null;
-
-function applyLoadedState(){
+function loadSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY))||null; }catch(e){ return null; } }
+function saveGame(){ if(!state) return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+function applyLoaded(){
   if(!state) return;
-  state.boosts=Object.assign({ blood:0, tap:0, auto:0, crit:0, shardChance:0 }, state.boosts||{});
+  state.boosts=Object.assign({tap:0,blood:0,auto:0,crit:0,shardC:0}, state.boosts||{});
   state.activeBoosts=state.activeBoosts||{};
   state.quests=state.quests||{};
-  state.settings=Object.assign({ music:true, sfx:true, vibro:true, volume:100 }, state.settings||{});
+  state.settings=Object.assign({music:true,sfx:true,vibro:true,volume:100}, state.settings||{});
+  state.costs=Object.assign({tap:15,blood:50,auto:100,crit:80,shardC:800}, state.costs||{});
 }
 
 /* ---------- ЗВУК ---------- */
@@ -528,59 +677,56 @@ const AudioSys=(()=>{
   };
 })();
 
-/* ---------- МУЗЫКА ---------- */
-let mCtx=null, mGain=null, mNodes=[], mPlaying=false, mBellTimer=null;
-function buildMusic(){
-  if(mCtx) return mCtx;
-  try{ mCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ mCtx=null; return null; }
-  mGain=mCtx.createGain(); mGain.gain.value=0; mGain.connect(mCtx.destination);
-  return mCtx;
+/* ---------- МУЗЫКА (синт-эмбиент) ---------- */
+let synthCtx=null, synthGain=null, synthTimer=null, synthPlaying=false, synthOscs=[];
+function buildSynth(){
+  if(synthCtx) return synthCtx;
+  try{ synthCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ synthCtx=null; return null; }
+  synthGain=synthCtx.createGain(); synthGain.gain.value=0; synthGain.connect(synthCtx.destination);
+  return synthCtx;
 }
-function startMysticMusic(){
+function playChord(freqs, duration, type, gainVal){
+  const c=buildSynth(); if(!c) return;
+  const t0=c.currentTime;
+  freqs.forEach(f=>{
+    const o=c.createOscillator(); o.type=type; o.frequency.value=f;
+    const g=c.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gainVal, t0+0.6);
+    g.gain.linearRampToValueAtTime(gainVal*0.7, t0+duration-1);
+    g.gain.linearRampToValueAtTime(0, t0+duration);
+    o.connect(g); g.connect(synthGain);
+    o.start(t0); o.stop(t0+duration+0.5);
+    synthOscs.push(o);
+  });
+}
+const progression=[[55,82.41,110],[58.27,87.31,116.54],[49,73.42,98],[65.41,98,130.81]];
+let progIdx=0;
+function startMusic(){
   if(!state||!state.settings||!state.settings.music) return;
-  const c=buildMusic(); if(!c) return;
+  if(synthPlaying) return;
+  const c=buildSynth(); if(!c) return;
   if(c.state==='suspended') c.resume().catch(()=>{});
-  if(mPlaying) return;
-  mPlaying=true;
-  const vol=0.10*((state.settings.volume||100)/100);
-  const d1=c.createOscillator(); d1.type='sine'; d1.frequency.value=49;
-  const g1=c.createGain(); g1.gain.value=0.5; d1.connect(g1); g1.connect(mGain);
-  const d2=c.createOscillator(); d2.type='sine'; d2.frequency.value=73.5;
-  const g2=c.createGain(); g2.gain.value=0.28; d2.connect(g2); g2.connect(mGain);
-  const lfo=c.createOscillator(); lfo.frequency.value=0.09;
-  const lg=c.createGain(); lg.gain.value=0.4; lfo.connect(lg); lg.connect(mGain.gain);
-  d1.start(); d2.start(); lfo.start();
-  mNodes.push(d1,d2,lfo,g1,g2,lg);
-  function bell(){
-    if(!mPlaying||!mCtx) return;
-    try{
-      const now=mCtx.currentTime;
-      const notes=[523.25,587.33,659.25,783.99,880];
-      const fr=notes[Math.floor(Math.random()*notes.length)];
-      const o=mCtx.createOscillator(); o.type='triangle'; o.frequency.value=fr;
-      const g=mCtx.createGain(); g.gain.setValueAtTime(0,now);
-      g.gain.linearRampToValueAtTime(0.05*((state.settings.volume||100)/100),now+0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001,now+2.2);
-      o.connect(g); g.connect(mGain); o.start(now); o.stop(now+2.3);
-    }catch(e){}
-    mBellTimer=setTimeout(bell, 2800+Math.random()*3500);
-  }
-  setTimeout(bell,1500);
-  try{ mGain.gain.setValueAtTime(0,c.currentTime);
-    mGain.gain.linearRampToValueAtTime(vol,c.currentTime+1.4); }catch(e){}
+  synthPlaying=true;
+  const vol=0.06*((state.settings.volume||100)/100);
+  synthGain.gain.linearRampToValueAtTime(vol, c.currentTime+1.5);
+  playChord(progression[0], 8, 'sine', 0.9);
+  progIdx=1;
+  clearInterval(synthTimer);
+  synthTimer=setInterval(()=>{
+    if(!synthPlaying) return;
+    if(!state||!state.settings.music){ synthPlaying=false; return; }
+    const chord=progression[progIdx % progression.length]; progIdx++;
+    playChord(chord, 8, 'sine', 0.9);
+    playChord([chord[0]*2], 8, 'triangle', 0.15);
+  }, 8000);
 }
-function stopMysticMusic(){
-  mPlaying=false; clearTimeout(mBellTimer);
-  try{ if(mGain&&mCtx) mGain.gain.linearRampToValueAtTime(0,mCtx.currentTime+0.3); }catch(e){}
-  mNodes.forEach(n=>{ try{ if(n.stop)n.stop(); if(n.disconnect)n.disconnect(); }catch(e){} });
-  mNodes=[];
+function stopMusic(){
+  synthPlaying=false; clearInterval(synthTimer);
+  if(synthGain && synthCtx){ try{ synthGain.gain.linearRampToValueAtTime(0, synthCtx.currentTime+0.4); }catch(e){} }
+  synthOscs.forEach(o=>{ try{ o.stop(); o.disconnect(); }catch(e){} });
+  synthOscs=[];
 }
-['click','touchstart','keydown'].forEach(evt=>{
-  window.addEventListener(evt, ()=>{
-    try{ const c=buildMusic(); if(c&&c.state==='suspended') c.resume().catch(()=>{}); }catch(e){}
-    if(state&&state.settings&&state.settings.music) startMysticMusic();
-  }, {passive:true});
-});
 
 /* ---------- ВИБРАЦИЯ ---------- */
 const Vibro={
@@ -603,7 +749,7 @@ const Vibro={
   error(){ this.buzz([30,60,30]); }
 };
 
-/* ---------- ФОРМАТ ЧИСЕЛ ---------- */
+/* ---------- ФОРМАТ ---------- */
 function fmt(n){
   n=Math.floor(n);
   if(n<1000) return String(n);
@@ -613,74 +759,62 @@ function fmt(n){
   return (n/1e12).toFixed(1).replace(/\.0$/,'')+'T';
 }
 
-/* ---------- УЛУЧШЕНИЯ (магазин) ---------- */
-const UPGRADES = [
-  {key:'tap', name:'Сила тапа', icon:'👆', baseCost:50, costMult:1.35, desc:'+1 кровь за тап', max:200},
-  {key:'blood', name:'Кровавый множитель', icon:'🩸', baseCost:200, costMult:1.5, desc:'+10% к крови за тап', max:100},
-  {key:'auto', name:'Автоклик', icon:'🤖', baseCost:500, costMult:1.45, desc:'+1 крови в секунду', max:100},
-  {key:'crit', name:'Критический тап', icon:'💥', baseCost:300, costMult:1.6, desc:'+2% шанс крита (x5)', max:40},
-  {key:'shardChance', name:'Шанс осколка', icon:'💎', baseCost:800, costMult:1.8, desc:'+0.5% шанс выпадения осколка за тап', max:30}
-];
-function upgradeCost(up){
-  const lvl = state.boosts[up.key]||0;
-  return Math.floor(up.baseCost * Math.pow(up.costMult, lvl));
+/* ---------- УРОВНИ ---------- */
+function tapsForNextLevel(level){
+  return Math.floor(15 * Math.pow(1.32, level-1) + level*3);
 }
+
+/* ---------- СИЛА ТАПА / АВТО ---------- */
 function tapPower(){
   const base = 1 + (state.boosts.tap||0);
   const mult = 1 + (state.boosts.blood||0)*0.1;
   let power = base * mult;
-  // активные временные бусты
   const now = Date.now();
   if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) power *= 2;
   if(state.activeBoosts.x2tap && state.activeBoosts.x2tap > now) power *= 2;
   return power;
 }
 function autoPower(){
-  // автоклик + буст x2
   let p = (state.boosts.auto||0) * tapPower() * 0.5;
+  const now = Date.now();
+  if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) p *= 2;
   return p;
 }
 
 /* ---------- КВЕСТЫ ---------- */
-const QUESTS = [
-  // --- Тапы ---
-  {id:'q1', title:'Первые шаги', desc:'Сделай 10 тапов', type:'taps', target:10, reward:{blood:50}},
-  {id:'q2', title:'Разминка', desc:'Сделай 50 тапов', type:'taps', target:50, reward:{blood:200}},
-  {id:'q3', title:'Усердная работа', desc:'Сделай 200 тапов', type:'taps', target:200, reward:{blood:600, shard:1}},
-  {id:'q4', title:'Мозоли', desc:'Сделай 500 тапов', type:'taps', target:500, reward:{blood:1500}},
-  {id:'q5', title:'Палец-молот', desc:'Сделай 1000 тапов', type:'taps', target:1000, reward:{blood:3000, shard:2}},
-  {id:'q6', title:'Тысяча и одна', desc:'Сделай 2000 тапов', type:'taps', target:2000, reward:{blood:6000, shard:3}},
-  {id:'q7', title:'Безумный ритм', desc:'Сделай 5000 тапов', type:'taps', target:5000, reward:{blood:15000, shard:5}},
-  {id:'q8', title:'Легенда тапов', desc:'Сделай 10000 тапов', type:'taps', target:10000, reward:{blood:40000, shard:10}},
-  // --- Кровь ---
-  {id:'q9', title:'Капля за каплей', desc:'Собери 1 000 капель крови', type:'blood', target:1000, reward:{blood:500, shard:1}},
-  {id:'q10', title:'Кровавый ручей', desc:'Собери 10 000 капель', type:'blood', target:10000, reward:{blood:5000, shard:2}},
-  {id:'q11', title:'Кровавая река', desc:'Собери 100 000 капель', type:'blood', target:100000, reward:{blood:30000, shard:5}},
-  {id:'q12', title:'Кровавое море', desc:'Собери 1 000 000 капель', type:'blood', target:1000000, reward:{blood:200000, shard:15}},
-  {id:'q13', title:'Океан крови', desc:'Собери 10 000 000 капель', type:'blood', target:10000000, reward:{blood:1500000, shard:30}},
-  // --- Уровни ---
-  {id:'q14', title:'Ведьма-новичок', desc:'Достигни 5 уровня', type:'level', target:5, reward:{blood:300}},
-  {id:'q15', title:'Ведьма с опытом', desc:'Достигни 10 уровня', type:'level', target:10, reward:{blood:1000, shard:2}},
-  {id:'q16', title:'Тёмная ведунья', desc:'Достигни 20 уровня', type:'level', target:20, reward:{blood:5000, shard:5}},
-  {id:'q17', title:'Колдунья', desc:'Достигни 30 уровня', type:'level', target:30, reward:{blood:15000, shard:10}},
-  {id:'q18', title:'Ведьма-мастерица', desc:'Достигни 50 уровня', type:'level', target:50, reward:{blood:50000, shard:20}},
-  {id:'q19', title:'Повелительница', desc:'Достигни 70 уровня', type:'level', target:70, reward:{blood:200000, shard:40}},
-  {id:'q20', title:'Владычица Шабаша', desc:'Достигни 100 уровня', type:'level', target:100, reward:{blood:1000000, shard:100}},
-  // --- Улучшения ---
-  {id:'q21', title:'Прокачка силы', desc:'Купи 5 улучшений «Сила тапа»', type:'upgrade:tap', target:5, reward:{blood:500}},
-  {id:'q22', title:'Кровавый мастер', desc:'Купи 10 улучшений «Кровавый множитель»', type:'upgrade:blood', target:10, reward:{blood:3000, shard:2}},
-  {id:'q23', title:'Автоматизация', desc:'Купи 5 улучшений «Автоклик»', type:'upgrade:auto', target:5, reward:{blood:5000, shard:3}},
-  {id:'q24', title:'Критический удар', desc:'Купи 10 улучшений «Крит»', type:'upgrade:crit', target:10, reward:{blood:8000, shard:5}},
-  // --- Осколки ---
-  {id:'q25', title:'Первый осколок', desc:'Собери 5 осколков', type:'shard', target:5, reward:{blood:2000}},
-  {id:'q26', title:'Коллекционер', desc:'Собери 20 осколков', type:'shard', target:20, reward:{blood:10000, shard:5}},
-  {id:'q27', title:'Хранитель кристаллов', desc:'Собери 50 осколков', type:'shard', target:50, reward:{blood:50000, shard:10}},
-  {id:'q28', title:'Богач', desc:'Собери 100 000 крови', type:'blood', target:100000, reward:{blood:20000, shard:10}}
+const QUESTS=[
+  {id:'q1',title:'Первые шаги',desc:'Сделай 100 тапов',type:'taps',target:100,reward:{blood:100}},
+  {id:'q2',title:'Разминка',desc:'Сделай 500 тапов',type:'taps',target:500,reward:{blood:600}},
+  {id:'q3',title:'Усердная работа',desc:'Сделай 2 000 тапов',type:'taps',target:2000,reward:{blood:2500,shard:1}},
+  {id:'q4',title:'Мозоли',desc:'Сделай 5 000 тапов',type:'taps',target:5000,reward:{blood:8000,shard:2}},
+  {id:'q5',title:'Палец-молот',desc:'Сделай 15 000 тапов',type:'taps',target:15000,reward:{blood:25000,shard:5}},
+  {id:'q6',title:'Тысяча и одна',desc:'Сделай 30 000 тапов',type:'taps',target:30000,reward:{blood:60000,shard:10}},
+  {id:'q7',title:'Безумный ритм',desc:'Сделай 60 000 тапов',type:'taps',target:60000,reward:{blood:150000,shard:20}},
+  {id:'q8',title:'Легенда тапов',desc:'Сделай 150 000 тапов',type:'taps',target:150000,reward:{blood:500000,shard:50}},
+  {id:'q9',title:'Капля за каплей',desc:'Собери 10 000 крови',type:'blood',target:10000,reward:{blood:2000,shard:1}},
+  {id:'q10',title:'Кровавый ручей',desc:'Собери 100 000 крови',type:'blood',target:100000,reward:{blood:15000,shard:3}},
+  {id:'q11',title:'Кровавая река',desc:'Собери 1 000 000 крови',type:'blood',target:1000000,reward:{blood:120000,shard:10}},
+  {id:'q12',title:'Кровавое море',desc:'Собери 10 000 000 крови',type:'blood',target:10000000,reward:{blood:1500000,shard:30}},
+  {id:'q13',title:'Океан крови',desc:'Собери 100 000 000 крови',type:'blood',target:100000000,reward:{blood:15000000,shard:80}},
+  {id:'q14',title:'Ведьма-новичок',desc:'Достигни 5 уровня',type:'level',target:5,reward:{blood:300}},
+  {id:'q15',title:'Ведьма с опытом',desc:'Достигни 10 уровня',type:'level',target:10,reward:{blood:1200,shard:2}},
+  {id:'q16',title:'Тёмная ведунья',desc:'Достигни 20 уровня',type:'level',target:20,reward:{blood:6000,shard:5}},
+  {id:'q17',title:'Колдунья',desc:'Достигни 30 уровня',type:'level',target:30,reward:{blood:20000,shard:10}},
+  {id:'q18',title:'Ведьма-мастерица',desc:'Достигни 50 уровня',type:'level',target:50,reward:{blood:100000,shard:25}},
+  {id:'q19',title:'Повелительница',desc:'Достигни 70 уровня',type:'level',target:70,reward:{blood:500000,shard:60}},
+  {id:'q20',title:'Владычица Шабаша',desc:'Достигни 100 уровня',type:'level',target:100,reward:{blood:5000000,shard:200}},
+  {id:'q21',title:'Прокачка силы',desc:'Купи 10 улучшений «Сила тапа»',type:'upgrade:tap',target:10,reward:{blood:1500}},
+  {id:'q22',title:'Кровавый мастер',desc:'Купи 20 улучшений «Кровавый множитель»',type:'upgrade:blood',target:20,reward:{blood:10000,shard:3}},
+  {id:'q23',title:'Автоматизация',desc:'Купи 10 улучшений «Автоклик»',type:'upgrade:auto',target:10,reward:{blood:20000,shard:5}},
+  {id:'q24',title:'Критический удар',desc:'Купи 20 улучшений «Крит»',type:'upgrade:crit',target:20,reward:{blood:30000,shard:8}},
+  {id:'q25',title:'Первый осколок',desc:'Собери 10 осколков',type:'shard',target:10,reward:{blood:5000}},
+  {id:'q26',title:'Коллекционер',desc:'Собери 50 осколков',type:'shard',target:50,reward:{blood:30000,shard:10}},
+  {id:'q27',title:'Хранитель кристаллов',desc:'Собери 150 осколков',type:'shard',target:150,reward:{blood:200000,shard:25}},
+  {id:'q28',title:'Богач',desc:'Собери 1 000 000 крови',type:'blood',target:1000000,reward:{blood:100000,shard:20}}
 ];
-
 function questProgress(q){
   if(q.type==='taps') return state.totalTaps||0;
-  if(q.type==='blood') return state.totalBloodEarned||0;
+  if(q.type==='blood') return state.totalBlood||0;
   if(q.type==='level') return state.level||1;
   if(q.type==='shard') return state.shard||0;
   if(q.type.startsWith('upgrade:')){
@@ -690,291 +824,329 @@ function questProgress(q){
   return 0;
 }
 
-/* ---------- UI ---------- */
+/* ============================================================
+   UI
+   ============================================================ */
 function $(id){return document.getElementById(id);}
-function showScreen(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const el=$(id); if(el) el.classList.add('active');
-}
-function showPanel(id){
-  document.querySelectorAll('.panel-screen').forEach(p=>p.classList.remove('active'));
-  const el=$(id); if(el) el.classList.add('active');
-}
-function closeAllPanels(){
-  document.querySelectorAll('.panel-screen').forEach(p=>p.classList.remove('active'));
-}
 let toastTimer=null;
 function toast(msg){
   const t=$('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 
-/* ---------- ЭКРАН СОЗДАНИЯ ---------- */
-function bindSetup(){
-  injectLogo($('setup-logo'));
-  const preview=$('avatar-preview'), img=$('avatar-img'), file=$('file-input');
-  preview.onclick=()=>file.click();
-  $('btn-upload').onclick=()=>file.click();
-  file.onchange=()=>{
-    const f=file.files[0]; if(!f) return;
-    const reader=new FileReader();
-    reader.onload=()=>{
-      img.src=reader.result;
-      preview.classList.add('has-img');
-    };
-    reader.readAsDataURL(f);
-  };
-  $('btn-start').onclick=()=>{
-    const nick=$('setup-nick').value.trim() || 'Ведьма';
-    if(!img.src || !preview.classList.contains('has-img')){
-      toast('Загрузи аватарку!'); Vibro.error(); return;
-    }
-    state=JSON.parse(JSON.stringify(DEFAULT_STATE));
-    state.nick=nick;
-    state.avatarData=img.src;
-    saveGame();
-    AudioSys.ensureCtx();
-    enterMain();
-  };
+/* ---------- ВКЛАДКИ ---------- */
+function switchTab(name, btn){
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.display='none';
+  });
+  const el=$('tab-'+name);
+  if(el){
+    el.classList.add('active');
+    el.style.display = name==='game'?'flex':'block';
+  }
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(name==='quests') renderQuests();
+  if(name==='shop') renderShop();
+  if(name==='settings') renderSettings();
 }
 
-/* ---------- ГЛАВНЫЙ ЭКРАН ---------- */
-function enterMain(){
-  $('top-avatar-img').src=state.avatarData;
-  $('top-nick').textContent=state.nick;
-  showScreen('screen-main');
-  renderAll();
-  if(state.settings.music) startMysticMusic(); else stopMysticMusic();
-}
-
-function updateTopUI(){
+/* ---------- РЕНДЕР ВЕРХА ---------- */
+function updateTop(){
   if(!state) return;
-  $('top-nick').textContent=state.nick;
-  $('top-blood').textContent=fmt(state.blood);
-  $('top-shard').textContent=fmt(state.shard);
-  const lvlName=LEVELS[Math.min(LEVELS.length-1, state.level-1)] || 'Ведьма';
-  $('top-lvlname').textContent=lvlName;
-  $('lvl-num').textContent='Ур. '+state.level;
-  const need=tapsForNextLevel(state.level);
-  $('lvl-taps').textContent=state.taps+' / '+need+' тапов';
-  const pct=Math.min(100, (state.taps/need)*100);
-  $('lvl-fill').style.width=pct+'%';
+  $('hdr-nick').textContent=state.nick||'Ведьма';
+  if(state.avatarData) $('hdr-avatar-img').src=state.avatarData;
+  $('blood').textContent=fmt(state.blood);
+  $('shard').textContent=fmt(state.shard);
+  $('taps').textContent=fmt(state.totalTaps);
+  $('cps').textContent=fmt(autoPower());
+  const lvl=Math.min(100,state.level);
+  $('lvl').textContent=lvl;
+  $('title').textContent=LEVELS[lvl-1]||'Ведьма';
+  const need=tapsForNextLevel(lvl);
+  $('prog').textContent = lvl>=100 ? 'МАКСИМУМ' : `${fmt(state.taps)} / ${fmt(need)}`;
+  const pct = lvl>=100?100:Math.min(100,(state.taps/need)*100);
+  $('bar').style.width=pct+'%';
+  $('coin-cd').textContent=state.taps%10===0 ? 10 : 10 - (state.taps%10);
 }
-function tapsForNextLevel(level){
-  // растущая сложность
-  return Math.floor(10 * Math.pow(1.18, level-1));
-}
+
+/* ---------- РЕНДЕР ВЕДЬМЫ ---------- */
 function renderWitch(){
-  const lvl=state.level;
-  $('witch-art').innerHTML=svgWitch(lvl);
-}
-function renderAll(){
-  updateTopUI();
-  renderWitch();
-  updateBadge();
+  if(!state) return;
+  const el=$('witch-art');
+  if(el) el.innerHTML=svgWitch(state.level);
 }
 
 /* ---------- ТАП ---------- */
-function handleTap(e){
+let lastTapTime=0;
+function doTap(e){
   if(!state) return;
-  const power=tapPower();
-  let gained=power;
-  // крит
+  const btn=$('tap-btn');
+  btn.classList.remove('pressed','tap-wave');
+  void btn.offsetWidth;
+  btn.classList.add('pressed','tap-wave');
+
+  let power=tapPower();
   const critChance=(state.boosts.crit||0)*0.02;
   const isCrit=Math.random()<critChance;
-  if(isCrit) gained*=5;
-  gained=Math.round(gained);
-  state.blood+=gained;
-  state.totalBloodEarned+=gained;
+  if(isCrit) power*=5;
+  power=Math.round(power);
+  state.blood+=power;
+  state.totalBlood+=power;
   state.totalTaps++;
   state.taps++;
+
   // шанс осколка
-  const shardChance=(state.boosts.shardChance||0)*0.005;
+  const shardChance=(state.boosts.shardC||0)*0.005;
   if(Math.random()<shardChance){
     state.shard++;
     toast('💎 Осколок! +1');
     AudioSys.coin();
   }
-  // проверка уровня
-  const need=tapsForNextLevel(state.level);
-  if(state.taps>=need && state.level<LEVELS.length){
+
+  // бонусная капля каждые 10 тапов
+  if(state.taps%10===0){
+    const bonus=Math.round(tapPower()*3);
+    state.blood+=bonus;
+    state.totalBlood+=bonus;
+    AudioSys.coin();
+    toast('🩸 Бонусная капля +'+fmt(bonus));
+  }
+
+  // повышение уровня
+  let leveled=false;
+  let need=tapsForNextLevel(state.level);
+  while(state.taps>=need && state.level<100){
     state.taps-=need;
     state.level++;
+    leveled=true;
+    need=tapsForNextLevel(state.level);
+  }
+  if(leveled){
     AudioSys.lvl(); Vibro.lvl();
-    toast('🎉 Уровень '+state.level+': '+LEVELS[state.level-1]);
+    toast('🎉 Уровень '+state.level+': '+(LEVELS[state.level-1]||'Ведьма'));
     renderWitch();
   }
-  // анимация
-  spawnFloatText(e, gained, isCrit);
-  AudioSys.tap();
-  if(isCrit){ AudioSys.crit(); Vibro.crit(); toast('💥 КРИТ! x5'); }
-  else Vibro.tap();
-  updateTopUI();
-  checkQuestsAuto();
+
+  // плавающий текст
+  const x = e && e.clientX ? e.clientX : window.innerWidth/2;
+  const y = e && e.clientY ? e.clientY : window.innerHeight/2;
+  floatText(x, y, (isCrit?'💥 КРИТ ':'+')+fmt(power), isCrit?'#fff07a':'#ff6b73');
+
+  AudioSys.tap(); Vibro.tap();
+  if(isCrit){ AudioSys.crit(); Vibro.crit(); }
+
+  updateTop();
+  updateQuestBadge();
   saveGame();
 }
-function spawnFloatText(e, amount, crit){
-  const zone=$('screen-main');
-  const rect=zone.getBoundingClientRect();
-  const x=(e.clientX||rect.width/2)-rect.left;
-  const y=(e.clientY||rect.height/2)-rect.top;
-  const el=document.createElement('div');
-  el.className='float-coin';
-  el.textContent=(crit?'+':'')+amount+(crit?' 💥':'');
-  el.style.left=(x-30)+'px';
-  el.style.top=(y-20)+'px';
-  if(crit){ el.style.color='#fff07a'; el.style.fontSize='20px'; }
-  zone.appendChild(el);
-  setTimeout(()=>el.remove(), 1000);
+function floatText(x,y,txt,color){
+  const d=document.createElement('div');
+  d.className='float-txt';
+  d.textContent=txt; d.style.color=color;
+  d.style.left=(x-30)+'px'; d.style.top=(y-20)+'px';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(), 800);
 }
 
-/* ---------- КВЕСТЫ UI ---------- */
+/* ---------- ПРОКАЧКА ---------- */
+const UPGRADES=[
+  {key:'tap', label:'Сила тапа', desc:'+1 крови за тап', mult:1.5},
+  {key:'blood', label:'Кровавый множитель', desc:'+10% к тапу', mult:1.6},
+  {key:'auto', label:'Автоклик', desc:'+1 крови/сек', mult:1.7},
+  {key:'crit', label:'Крит', desc:'+2% шанс крита (x5)', mult:1.7},
+  {key:'shardC', label:'Шанс осколка', desc:'+0.5% к дропу', mult:1.85}
+];
+function buy(key){
+  if(!state) return;
+  const cost=state.costs[key];
+  if(state.blood<cost){ toast('Мало крови'); AudioSys.error(); Vibro.error(); return; }
+  state.blood-=cost;
+  state.boosts[key]=(state.boosts[key]||0)+1;
+  const up=UPGRADES.find(u=>u.key===key);
+  state.costs[key]=Math.floor(cost*(up?up.mult:1.5));
+  AudioSys.buy(); Vibro.tap();
+  updateTop(); renderShop(); saveGame();
+}
+function renderShop(){
+  if(!state) return;
+  ['tap','blood','auto','crit','shardC'].forEach(k=>{
+    const el=$('u-'+k); if(el) el.textContent=state.boosts[k]||0;
+    const btn=$('b-'+k); if(btn){
+      btn.textContent='🩸 '+fmt(state.costs[k]);
+      btn.disabled=state.blood<state.costs[k];
+    }
+  });
+  // бусты
+  const now=Date.now();
+  const bBlood=state.activeBoosts.x2blood||0;
+  const bTap=state.activeBoosts.x2tap||0;
+  const bBloodInfo=$('boost-blood-info');
+  const bTapInfo=$('boost-tap-info');
+  if(bBloodInfo){
+    if(bBlood>now) bBloodInfo.textContent='Активно: '+Math.ceil((bBlood-now)/1000)+'с';
+    else bBloodInfo.textContent='Не активно';
+  }
+  if(bTapInfo){
+    if(bTap>now) bTapInfo.textContent='Активно: '+Math.ceil((bTap-now)/1000)+'с';
+    else bTapInfo.textContent='Не активно';
+  }
+  const bB=$('b-boost-blood'); if(bB) bB.disabled = bBlood>now || state.shard<5;
+  const bT=$('b-boost-tap'); if(bT) bT.disabled = bTap>now || state.shard<3;
+}
+function buyBoost(key){
+  if(!state) return;
+  const cost=key==='x2blood'?5:3;
+  if(state.shard<cost){ toast('Мало осколков'); AudioSys.error(); Vibro.error(); return; }
+  state.shard-=cost;
+  state.activeBoosts[key]=Date.now()+5*60*1000;
+  AudioSys.coin(); Vibro.lvl();
+  toast('Буст активирован!');
+  updateTop(); renderShop(); saveGame();
+}
+
+/* ---------- КВЕСТЫ ---------- */
 function renderQuests(){
-  const list=$('quest-list'); list.innerHTML='';
-  QUESTS.forEach(q=>{
+  if(!state) return;
+  const list=$('quest-list'); if(!list) return;
+  list.innerHTML='';
+  const sorted=QUESTS.slice().sort((a,b)=>{
+    const ad=state.quests[a.id]==='done'?1:0;
+    const bd=state.quests[b.id]==='done'?1:0;
+    if(ad!==bd) return ad-bd;
+    const ap=questProgress(a)>=a.target?1:0;
+    const bp=questProgress(b)>=b.target?1:0;
+    if(ap!==bp) return bp-ap;
+    return 0;
+  });
+  sorted.forEach(q=>{
     const prog=Math.min(questProgress(q), q.target);
     const done=state.quests[q.id]==='done';
     const can=prog>=q.target && !done;
     const el=document.createElement('div');
-    el.className='quest'+(done?' done':'');
+    el.className='card quest'+(done?' done':'');
     const pct=Math.min(100,(prog/q.target)*100);
     el.innerHTML=`
-      <div style="flex:1;">
-        <div class="t">${q.title}</div>
-        <div class="d">${q.desc}</div>
+      <div class="info">
+        <b>${q.title}</b>
+        <div style="font-size:11px;color:var(--silver2);">${q.desc}</div>
         <div class="r">Награда: 🩸${fmt(q.reward.blood||0)}${q.reward.shard?' 💎'+q.reward.shard:''}</div>
         <div class="pb"><div class="pf" style="width:${pct}%"></div></div>
-        <div class="d" style="margin-top:2px;">${fmt(prog)} / ${fmt(q.target)}</div>
+        <div style="font-size:10px;color:var(--silver2);margin-top:2px;">${fmt(prog)} / ${fmt(q.target)}</div>
       </div>
-      <button ${done?'disabled':''} class="${can?'gold':''}">${done?'Готово':(can?'Забрать':'Ждём')}</button>
+      <button ${done?'disabled':''} class="${can?'gold':'primary'}">${done?'Готово':(can?'Забрать':'Ждём')}</button>
     `;
     el.querySelector('button').onclick=()=>{
       if(!can||done) return;
       state.quests[q.id]='done';
       state.blood+=q.reward.blood||0;
-      state.totalBloodEarned+=q.reward.blood||0;
+      state.totalBlood+=q.reward.blood||0;
       state.shard+=q.reward.shard||0;
       AudioSys.coin(); Vibro.lvl();
-      saveGame(); renderQuests(); updateTopUI(); checkQuestsAuto();
+      saveGame(); renderQuests(); updateTop(); updateQuestBadge();
+      toast('Награда получена!');
     };
     list.appendChild(el);
   });
 }
-function checkQuestsAuto(){
-  // авто-проверка для обновления бейджа
+function updateQuestBadge(){
+  if(!state) return;
   const ready=QUESTS.some(q=>{
     if(state.quests[q.id]==='done') return false;
     return questProgress(q)>=q.target;
   });
   const dot=$('dot-quests');
-  if(dot){ dot.classList.toggle('hidden', !ready); }
-}
-function updateBadge(){ checkQuestsAuto(); }
-
-/* ---------- МАГАЗИН ---------- */
-function renderShop(){
-  const list=$('shop-list'); list.innerHTML='';
-  // Бусты-улучшения
-  UPGRADES.forEach(up=>{
-    const lvl=state.boosts[up.key]||0;
-    const cost=upgradeCost(up);
-    const maxed=lvl>=up.max;
-    const el=document.createElement('div');
-    el.className='shop-item';
-    el.innerHTML=`
-      <div class="ic">${up.icon}</div>
-      <div class="info">
-        <div class="t">${up.name} <span class="muted">ур. ${lvl}/${up.max}</span></div>
-        <div class="d">${up.desc}</div>
-      </div>
-      <button class="${maxed?'':'primary'}" ${maxed?'disabled':''}>${maxed?'Макс':'🩸 '+fmt(cost)}</button>
-    `;
-    if(!maxed){
-      el.querySelector('button').onclick=()=>{
-        if(state.blood<cost){ toast('Мало крови'); AudioSys.error(); Vibro.error(); return; }
-        state.blood-=cost;
-        state.boosts[up.key]=lvl+1;
-        AudioSys.buy(); Vibro.tap();
-        saveGame(); renderShop(); updateTopUI();
-      };
-    }
-    list.appendChild(el);
-  });
-  // Временные бусты за осколки
-  const tempBoosts=[
-    {key:'x2blood', name:'x2 Крови (5 мин)', cost:5, desc:'Удваивает получаемую кровь'},
-    {key:'x2tap', name:'x2 Тапы (5 мин)', cost:3, desc:'Удваивает силу тапа'}
-  ];
-  tempBoosts.forEach(tb=>{
-    const activeUntil=state.activeBoosts[tb.key]||0;
-    const active=activeUntil>Date.now();
-    const rem=active?Math.ceil((activeUntil-Date.now())/1000):0;
-    const el=document.createElement('div');
-    el.className='shop-item';
-    el.innerHTML=`
-      <div class="ic">⚡</div>
-      <div class="info">
-        <div class="t">${tb.name}</div>
-        <div class="d">${tb.desc}${active?' · активно '+rem+'с':''}</div>
-      </div>
-      <button class="gold" ${active?'disabled':''}>${active?'Активно':'💎 '+tb.cost}</button>
-    `;
-    if(!active){
-      el.querySelector('button').onclick=()=>{
-        if(state.shard<tb.cost){ toast('Мало осколков'); AudioSys.error(); Vibro.error(); return; }
-        state.shard-=tb.cost;
-        state.activeBoosts[tb.key]=Date.now()+5*60*1000;
-        AudioSys.coin(); Vibro.lvl();
-        toast('Буст активирован!'); saveGame(); renderShop(); updateTopUI();
-      };
-    }
-    list.appendChild(el);
-  });
+  if(dot) dot.style.display = ready?'flex':'none';
 }
 
 /* ---------- НАСТРОЙКИ ---------- */
 function renderSettings(){
+  if(!state) return;
   $('set-music').textContent=state.settings.music?'Вкл':'Выкл';
   $('set-sfx').textContent=state.settings.sfx?'Вкл':'Выкл';
   $('set-vibro').textContent=state.settings.vibro?'Вкл':'Выкл';
   $('set-vol').value=state.settings.volume;
+  updateVolumeSlider();
+}
+function updateVolumeSlider(){
+  const s=$('set-vol'); if(!s) return;
+  s.style.setProperty('--vol', s.value+'%');
 }
 function applySettings(){
   if(!state) return;
   AudioSys.setSfx(state.settings.sfx);
   AudioSys.setVol((state.settings.volume||0)/100);
-  if(mGain&&mCtx) try{
-    const target=0.10*((state.settings.volume||0)/100);
-    mGain.gain.linearRampToValueAtTime(target, mCtx.currentTime+0.2);
-  }catch(e){}
-  if(state.settings.music) startMysticMusic(); else stopMysticMusic();
+  if(synthGain && synthCtx){
+    try{
+      const v=0.06*((state.settings.volume||0)/100);
+      synthGain.gain.linearRampToValueAtTime(v, synthCtx.currentTime+0.2);
+    }catch(e){}
+  }
+  if(state.settings.music) startMusic(); else stopMusic();
 }
 
-/* ---------- ПРИВЯЗКА СОБЫТИЙ ---------- */
-function bindMainUI(){
-  $('witch-btn').addEventListener('click', (e)=>handleTap(e));
-  $('witch-btn').addEventListener('touchstart', (e)=>{
-    // prevent double firing on mobile
-    e.preventDefault();
-    handleTap(e.touches[0] || e);
-  }, {passive:false});
-  document.querySelectorAll('.nav-btn').forEach(b=>{
-    b.onclick=()=>{
-      const p=b.dataset.panel;
-      if(p==='quests'){ renderQuests(); showPanel('panel-quests'); }
-      if(p==='shop'){ renderShop(); showPanel('panel-shop'); }
-      if(p==='settings'){ renderSettings(); showPanel('panel-settings'); }
-      Vibro.tap(); AudioSys.tap();
+/* ---------- МОДАЛКА ПРОФИЛЯ ---------- */
+function openProfile(){
+  if(!state) return;
+  $('pm-nick').value=state.nick||'';
+  $('pm-avatar-img').src=state.avatarData||'';
+  $('profile-modal').classList.add('show');
+}
+function bindProfileModal(){
+  $('pm-save').onclick=()=>{
+    const nick=$('pm-nick').value.trim()||'Ведьма';
+    state.nick=nick;
+    saveGame();
+    $('hdr-nick').textContent=nick;
+    $('profile-modal').classList.remove('show');
+    Vibro.lvl(); AudioSys.coin();
+    toast('Профиль сохранён');
+  };
+  $('pm-cancel').onclick=()=>{ $('profile-modal').classList.remove('show'); Vibro.tap(); };
+  $('pm-avatar').onclick=()=>{ $('pm-file').click(); };
+  $('pm-file').onchange=(e)=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      state.avatarData=r.result;
+      $('pm-avatar-img').src=r.result;
+      $('hdr-avatar-img').src=r.result;
+      saveGame();
+      Vibro.lvl(); AudioSys.coin();
     };
-  });
-  document.querySelectorAll('[data-close]').forEach(b=>{
-    b.onclick=()=>{ closeAllPanels(); Vibro.tap(); AudioSys.tap(); };
-  });
-  // настройки
+    r.readAsDataURL(f);
+  };
+  $('hdr-avatar').onclick=openProfile;
+  $('set-profile').onclick=openProfile;
+}
+
+/* ---------- АВТОКЛИК ---------- */
+setInterval(()=>{
+  if(!state) return;
+  const p=autoPower();
+  if(p>0){
+    const gained=Math.round(p);
+    state.blood+=gained;
+    state.totalBlood+=gained;
+    updateTop();
+    updateQuestBadge();
+    if($('tab-shop').classList.contains('active')) renderShop();
+  }
+}, 1000);
+
+/* ---------- ОБНОВЛЕНИЕ ТАЙМЕРОВ БУСТОВ ---------- */
+setInterval(()=>{
+  if(!state) return;
+  if($('tab-shop').classList.contains('active')) renderShop();
+}, 1000);
+
+/* ---------- СБРОС ---------- */
+function bindSettings(){
   $('set-music').onclick=()=>{ state.settings.music=!state.settings.music; applySettings(); saveGame(); renderSettings(); };
   $('set-sfx').onclick=()=>{ state.settings.sfx=!state.settings.sfx; applySettings(); saveGame(); renderSettings(); };
   $('set-vibro').onclick=()=>{ state.settings.vibro=!state.settings.vibro; saveGame(); renderSettings(); Vibro.tap(); };
-  $('set-vol').oninput=(e)=>{ state.settings.volume=parseInt(e.target.value,10); applySettings(); saveGame(); };
+  $('set-vol').oninput=(e)=>{ state.settings.volume=parseInt(e.target.value,10); applySettings(); saveGame(); updateVolumeSlider(); };
   $('set-reset').onclick=()=>{
     if(!confirm('Сбросить весь прогресс?')) return;
     localStorage.removeItem(SAVE_KEY);
@@ -982,25 +1154,27 @@ function bindMainUI(){
   };
 }
 
-/* ---------- АВТОКЛИК ---------- */
-setInterval(()=>{
-  if(!state) return;
-  const auto=autoPower();
-  if(auto>0){
-    const gained=Math.round(auto);
-    state.blood+=gained;
-    state.totalBloodEarned+=gained;
-    updateTopUI();
-    checkQuestsAuto();
-  }
-}, 1000);
+/* ---------- ПРИВЯЗКА НАВИГАЦИИ ---------- */
+function bindNav(){
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.onclick=()=>{
+      switchTab(b.dataset.tab, b);
+      Vibro.tap(); AudioSys.tap();
+    };
+  });
+}
 
-/* ---------- АКТИВНЫЕ БУСТЫ (таймер) ---------- */
-setInterval(()=>{
-  if(!state) return;
-  // обновляем отображение, если панель магазина открыта
-  if($('panel-shop').classList.contains('active')) renderShop();
-}, 1000);
+/* ---------- ТАП-СОБЫТИЯ ---------- */
+function bindTap(){
+  const btn=$('tap-btn');
+  // pointerdown чтобы срабатывало быстро и без задержек
+  btn.addEventListener('pointerdown', (e)=>{
+    e.preventDefault();
+    doTap(e);
+  });
+  // Запрет контекстного меню
+  btn.addEventListener('contextmenu', e=>e.preventDefault());
+}
 
 /* ---------- СТАРТ ---------- */
 document.addEventListener('DOMContentLoaded', ()=>{
@@ -1008,1218 +1182,46 @@ document.addEventListener('DOMContentLoaded', ()=>{
     Telegram.WebApp.ready&&Telegram.WebApp.ready();
     Telegram.WebApp.expand&&Telegram.WebApp.expand();
   }}catch(e){}
-  bindSetup();
-  bindMainUI();
-  // проверка сохранения
+
+  injectLogo($('logo-wrap'));
+
+  // Проверка сохранения
   const saved=loadSave();
   if(saved && saved.nick){
-    state=saved; applyLoadedState();
+    state=saved; applyLoaded();
+    if(!state.avatarData){
+      // если нет аватарки — предложим ввести
+      state.avatarData='';
+    }
     applySettings();
-    enterMain();
+    renderAll();
+    bindAll();
+    // если нет аватарки — открываем профиль
+    if(!state.avatarData) setTimeout(openProfile, 300);
   } else {
-    showScreen('screen-setup');
+    // Новая игра — создадим стейт и откроем профиль
+    state=JSON.parse(JSON.stringify(DEFAULT_STATE));
+    saveGame();
+    applySettings();
+    renderAll();
+    bindAll();
+    setTimeout(openProfile, 300);
   }
 });
-/* ============================================================
-   ПАТЧ: логотип CHIPS везде
-   Вставить в самый конец <script>.
-   ============================================================ */
-(function(){
-  // Источник логотипа: файл logo.png рядом с index.html.
-  // Если файла нет — используется SVG-фолбэк с надписью CHIPS.
-  const SRC = 'logo.png';
-
-  function makeLogo(extraClass){
-    const img = new Image();
-    img.src = SRC;
-    img.alt = 'CHIPS';
-    img.className = 'logo-img ' + (extraClass||'');
-    img.onerror = function(){
-      // фолбэк — SVG (если функция logoSVG уже есть в области видимости)
-      try{
-        if(typeof logoSVG === 'function'){
-          const wrap = document.createElement('div');
-          wrap.innerHTML = logoSVG();
-          const svg = wrap.firstElementChild;
-          if(svg){
-            svg.classList.add(extraClass||'');
-            img.replaceWith(svg);
-          }
-        }
-      }catch(e){}
-    };
-    return img;
-  }
-
-  function injectInto(host, extraClass){
-    if(!host) return;
-    host.innerHTML = '';
-    host.appendChild(makeLogo(extraClass));
-  }
-
-  function injectAll(){
-    // 1) Экран создания профиля
-    injectInto(document.getElementById('setup-logo'), 'logo-small');
-
-    // 2) Шапка главного экрана — добавим мини-логотип в top-bar
-    const topBar = document.querySelector('.top-bar');
-    if(topBar && !topBar.querySelector('.logo-top')){
-      const mini = document.createElement('div');
-      mini.className = 'logo-top';
-      mini.style.cssText = 'width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
-      mini.appendChild(makeLogo('logo-mini'));
-      topBar.insertBefore(mini, topBar.firstChild);
-    }
-
-    // 3) Заголовки панелей (Квесты / Магазин / Настройки)
-    document.querySelectorAll('.panel-head').forEach(head=>{
-      if(head.querySelector('.logo-head')) return;
-      const logo = document.createElement('div');
-      logo.className = 'logo-head';
-      logo.style.cssText = 'width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
-      logo.appendChild(makeLogo('logo-mini'));
-      const h2 = head.querySelector('h2');
-      if(h2){
-        // оборачиваем заголовок и лого в flex-контейнер слева
-        const wrap = document.createElement('div');
-        wrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
-        head.insertBefore(wrap, h2);
-        wrap.appendChild(logo);
-        wrap.appendChild(h2);
-      } else {
-        head.insertBefore(logo, head.firstChild);
-      }
-    });
-
-    // 4) Favicon
-    try{
-      let link = document.querySelector("link[rel='icon']");
-      if(!link){
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
-      }
-      link.href = SRC;
-    }catch(e){}
-  }
-
-  // Стили для мини-логотипа
-  const st = document.createElement('style');
-  st.textContent = `
-    .logo-small{max-width:55%;width:220px;}
-    .logo-mini{width:100%;height:100%;object-fit:contain;
-      filter:drop-shadow(0 0 8px rgba(255,43,56,.6));}
-    .logo-head svg{width:100%;height:100%;}
-    .logo-top svg{width:100%;height:100%;}
-  `;
-  document.head.appendChild(st);
-
-  // Инжектим после загрузки DOM (и повторно, когда появляются панели)
-  window.addEventListener('DOMContentLoaded', ()=>{
-    setTimeout(injectAll, 50);
-  });
-  // если DOM уже загружен
-  if(document.readyState !== 'loading'){
-    setTimeout(injectAll, 50);
-  }
-})();
-</script>
-<style id="liquid-glass-patch">
-/* ============================================================
-   LIQUID GLASS PATCH — красно-чёрное глянцевое стекло
-   ============================================================ */
-
-/* --- Базовое стекло: глубокое, с бликом сверху и красным отсветом снизу --- */
-.glass,
-.panel,
-.top-bar,
-.level-bar,
-.bottom-nav,
-.quest,
-.shop-item,
-.set-row,
-.panel-screen .glass{
-  background:
-    /* верхний глянцевый блик */
-    linear-gradient(160deg,
-      rgba(255,255,255,.18) 0%,
-      rgba(255,255,255,.06) 18%,
-      rgba(255,255,255,0) 38%),
-    /* красный отсвет снизу */
-    linear-gradient(0deg,
-      rgba(255,43,56,.14) 0%,
-      rgba(255,43,56,0) 40%),
-    /* тёмное стекло */
-    linear-gradient(145deg, rgba(30,30,40,.65), rgba(8,8,12,.78)) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border:1px solid rgba(255,255,255,.16) !important;
-  border-radius:22px !important;
-  box-shadow:
-    0 12px 40px rgba(0,0,0,.7),
-    0 0 0 1px rgba(255,43,56,.10),
-    inset 0 1px 0 rgba(255,255,255,.28),
-    inset 0 -1px 0 rgba(0,0,0,.7),
-    inset 0 -12px 30px rgba(255,43,56,.06) !important;
-  position:relative;
-  overflow:hidden;
+function renderAll(){
+  updateTop();
+  renderWitch();
+  updateQuestBadge();
+  if($('tab-shop').classList.contains('active')) renderShop();
+  if($('tab-quests').classList.contains('active')) renderQuests();
+  if($('tab-settings').classList.contains('active')) renderSettings();
 }
-
-/* --- Анимированный перелив по поверхности стекла --- */
-.glass::after,
-.panel::after,
-.top-bar::after,
-.level-bar::after,
-.bottom-nav::after,
-.panel-screen .glass::after{
-  content:'';
-  position:absolute;
-  inset:-40%;
-  pointer-events:none;
-  background:linear-gradient(115deg,
-    transparent 0%,
-    transparent 35%,
-    rgba(255,255,255,.14) 45%,
-    rgba(255,255,255,.28) 50%,
-    rgba(255,255,255,.14) 55%,
-    transparent 65%,
-    transparent 100%);
-  transform:translateX(-100%);
-  animation:liquidSweep 6s ease-in-out infinite;
-  mix-blend-mode:screen;
-  z-index:0;
+function bindAll(){
+  bindNav();
+  bindTap();
+  bindSettings();
+  bindProfileModal();
 }
-@keyframes liquidSweep{
-  0%,60%{ transform:translateX(-100%); }
-  100%   { transform:translateX(100%); }
-}
-
-/* --- Кнопки: овальные, глянцевые, с бликом и красным свечением --- */
-button{
-  border-radius:999px !important;
-  background:
-    linear-gradient(160deg,
-      rgba(255,255,255,.22) 0%,
-      rgba(255,255,255,.05) 22%,
-      rgba(255,255,255,0) 45%),
-    linear-gradient(180deg,
-      rgba(70,70,86,.85) 0%,
-      rgba(16,16,22,.95) 100%) !important;
-  border:1px solid rgba(255,255,255,.20) !important;
-  box-shadow:
-    0 3px 0 rgba(0,0,0,.6),
-    0 8px 22px rgba(0,0,0,.5),
-    inset 0 1px 0 rgba(255,255,255,.35),
-    inset 0 -2px 6px rgba(0,0,0,.5) !important;
-  position:relative;
-  overflow:hidden;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  transition: transform .12s ease, box-shadow .15s ease, filter .15s;
-}
-button::before{
-  content:'';
-  position:absolute;
-  top:6%; left:10%; right:10%; height:38%;
-  border-radius:999px;
-  background:linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0));
-  pointer-events:none;
-  filter:blur(1px);
-}
-button:active{
-  transform:translateY(2px) scale(.98);
-  box-shadow:
-    0 1px 0 rgba(0,0,0,.6),
-    inset 0 2px 8px rgba(0,0,0,.6) !important;
-}
-
-/* primary — красное стекло */
-button.primary{
-  background:
-    linear-gradient(160deg,
-      rgba(255,255,255,.35) 0%,
-      rgba(255,255,255,.10) 20%,
-      rgba(255,255,255,0) 45%),
-    linear-gradient(180deg,
-      #ff3b47 0%,
-      #c2171f 45%,
-      #6a0a10 100%) !important;
-  border:1px solid rgba(255,160,168,.7) !important;
-  color:#fff !important;
-  box-shadow:
-    0 0 26px rgba(255,43,56,.6),
-    0 4px 0 rgba(0,0,0,.6),
-    0 10px 30px rgba(255,43,56,.25),
-    inset 0 1px 0 rgba(255,255,255,.6),
-    inset 0 -3px 10px rgba(0,0,0,.5) !important;
-  text-shadow:0 1px 0 rgba(0,0,0,.5), 0 0 10px rgba(255,255,255,.25);
-}
-
-/* gold — золотое стекло */
-button.gold{
-  background:
-    linear-gradient(160deg,
-      rgba(255,255,255,.45) 0%,
-      rgba(255,255,255,.12) 20%,
-      rgba(255,255,255,0) 45%),
-    linear-gradient(180deg,
-      #ffe9a6 0%,
-      #f0c95e 45%,
-      #8a6a1f 100%) !important;
-  border:1px solid #fff5c2 !important;
-  color:#1a1206 !important;
-  box-shadow:
-    0 0 24px rgba(240,201,94,.55),
-    0 4px 0 rgba(0,0,0,.55),
-    inset 0 1px 0 rgba(255,255,255,.8),
-    inset 0 -3px 10px rgba(0,0,0,.25) !important;
-}
-
-/* ghost — прозрачное стекло */
-button.ghost{
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%),
-    rgba(255,255,255,.05) !important;
-  border:1px solid rgba(255,255,255,.2) !important;
-}
-
-/* --- Инпуты: стеклянные овалы --- */
-input[type=text], input[type=password], input:not([type]),
-#setup-nick{
-  border-radius:999px !important;
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%),
-    rgba(8,8,12,.75) !important;
-  border:1px solid rgba(255,255,255,.18) !important;
-  box-shadow:
-    inset 0 2px 8px rgba(0,0,0,.6),
-    inset 0 1px 0 rgba(255,255,255,.10),
-    0 0 0 0 rgba(255,43,56,0) !important;
-  backdrop-filter: blur(10px) !important;
-}
-input:focus{
-  border-color:rgba(255,43,56,.85) !important;
-  box-shadow:
-    inset 0 2px 8px rgba(0,0,0,.6),
-    0 0 0 3px rgba(255,43,56,.22),
-    0 0 22px rgba(255,43,56,.35) !important;
-}
-
-/* --- Круглая кнопка-ведьма: красное стекло + аниме-аура --- */
-.witch-btn{
-  background:
-    radial-gradient(circle at 35% 28%,
-      rgba(255,255,255,.30) 0%,
-      rgba(255,255,255,.06) 25%,
-      rgba(255,255,255,0) 50%),
-    radial-gradient(circle at 70% 80%,
-      rgba(255,43,56,.45) 0%,
-      rgba(138,92,255,.18) 40%,
-      transparent 70%),
-    radial-gradient(circle at 50% 50%, #2a1a20 0%, #0a0508 75%) !important;
-  border:2px solid rgba(255,120,130,.65) !important;
-  box-shadow:
-    0 0 70px rgba(255,43,56,.55),
-    0 0 140px rgba(138,92,255,.25),
-    inset 0 3px 0 rgba(255,255,255,.35),
-    inset 0 -14px 40px rgba(0,0,0,.75) !important;
-  overflow:hidden;
-}
-.witch-btn::before{
-  content:'';
-  position:absolute;
-  top:4%; left:14%; right:14%; height:36%;
-  border-radius:50%;
-  background:linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0));
-  filter:blur(2px);
-  pointer-events:none;
-  z-index:2;
-}
-
-/* --- Верхнее табло и прогресс --- */
-.top-bar{
-  border-radius:24px !important;
-}
-.progress{
-  border-radius:999px !important;
-  background:rgba(255,255,255,.07) !important;
-  box-shadow:
-    inset 0 2px 6px rgba(0,0,0,.6),
-    inset 0 1px 0 rgba(255,255,255,.08) !important;
-  border:1px solid rgba(255,255,255,.12) !important;
-}
-.progress-fill{
-  background:
-    linear-gradient(180deg,
-      rgba(255,255,255,.45) 0%,
-      rgba(255,255,255,.05) 45%,
-      rgba(255,255,255,0) 100%),
-    linear-gradient(90deg,
-      #7a0c12 0%,
-      #ff2b38 60%,
-      #ff8a92 100%) !important;
-  box-shadow:
-    0 0 18px rgba(255,43,56,.75),
-    inset 0 1px 0 rgba(255,255,255,.5) !important;
-  border-radius:999px !important;
-}
-
-/* --- Нижняя навигация: стеклянные овалы --- */
-.bottom-nav{
-  padding:8px !important;
-  gap:8px !important;
-  border-radius:24px !important;
-}
-.nav-btn{
-  border-radius:18px !important;
-  background:
-    linear-gradient(160deg,
-      rgba(255,255,255,.16) 0%,
-      rgba(255,255,255,.04) 25%,
-      rgba(255,255,255,0) 50%),
-    rgba(20,20,28,.65) !important;
-  border:1px solid rgba(255,255,255,.16) !important;
-  box-shadow:
-    0 4px 0 rgba(0,0,0,.5),
-    inset 0 1px 0 rgba(255,255,255,.28),
-    inset 0 -3px 8px rgba(0,0,0,.4) !important;
-  backdrop-filter: blur(14px) !important;
-  transition: transform .12s, border-color .15s;
-}
-.nav-btn:active{ transform:translateY(2px); }
-.nav-btn.active{
-  background:
-    linear-gradient(160deg,
-      rgba(255,255,255,.30) 0%,
-      rgba(255,255,255,.06) 25%,
-      rgba(255,255,255,0) 50%),
-    linear-gradient(180deg,
-      #ff3b47 0%,
-      #a01018 55%,
-      #4a060a 100%) !important;
-  border-color:rgba(255,140,150,.7) !important;
-  box-shadow:
-    0 0 22px rgba(255,43,56,.55),
-    0 4px 0 rgba(0,0,0,.6),
-    inset 0 1px 0 rgba(255,255,255,.5) !important;
-  color:#fff !important;
-}
-
-/* --- Панели (Квесты/Магазин/Настройки) --- */
-.panel-screen{
-  background:
-    radial-gradient(circle at 20% 0%, rgba(179,18,27,.35), transparent 45%),
-    radial-gradient(circle at 80% 100%, rgba(138,92,255,.20), transparent 45%),
-    rgba(5,5,7,.82) !important;
-  backdrop-filter: blur(14px) !important;
-}
-.panel-head h2{
-  background:linear-gradient(180deg, #fff, #ff8a92 60%, #b3121b);
-  -webkit-background-clip:text; background-clip:text;
-  color:transparent;
-  text-shadow:0 0 18px rgba(255,43,56,.45);
-}
-
-/* --- Карточки квестов и магазина: стеклянные --- */
-.quest,
-.shop-item,
-.set-row{
-  border-radius:18px !important;
-  background:
-    linear-gradient(160deg,
-      rgba(255,255,255,.10) 0%,
-      rgba(255,255,255,.02) 25%,
-      rgba(255,255,255,0) 50%),
-    rgba(15,15,20,.7) !important;
-  border:1px solid rgba(255,255,255,.12) !important;
-  box-shadow:
-    0 4px 0 rgba(0,0,0,.4),
-    inset 0 1px 0 rgba(255,255,255,.20),
-    inset 0 -3px 8px rgba(0,0,0,.4) !important;
-  backdrop-filter: blur(12px) !important;
-}
-.quest.done{
-  border-color:rgba(61,220,132,.6) !important;
-  box-shadow:
-    0 0 18px rgba(61,220,132,.25),
-    inset 0 1px 0 rgba(255,255,255,.20) !important;
-}
-
-/* --- Бейдж-уведомление: глянцевый красный шар --- */
-.notif-dot{
-  background:
-    linear-gradient(160deg, #fff 0%, rgba(255,255,255,0) 40%),
-    linear-gradient(180deg, #ff5a66, #b3121b) !important;
-  box-shadow:
-    0 0 14px rgba(255,43,56,.95),
-    0 0 0 2px rgba(5,5,7,.95),
-    inset 0 1px 0 rgba(255,255,255,.6) !important;
-  animation:pulseGlass 1.2s ease-in-out infinite;
-}
-@keyframes pulseGlass{
-  0%,100%{ transform:scale(1); }
-  50%{ transform:scale(1.18); }
-}
-
-/* --- Плавающие цифры при тапе: глянцевые --- */
-.float-coin{
-  text-shadow:
-    0 0 10px rgba(255,43,56,.95),
-    0 0 22px rgba(255,43,56,.6),
-    0 2px 0 #000 !important;
-  font-weight:900 !important;
-}
-
-/* --- Логотипы (если патч логотипа уже вставлен) --- */
-.logo-mini, .logo-img, .logo-svg{
-  filter:drop-shadow(0 0 10px rgba(255,43,56,.65)) drop-shadow(0 0 24px rgba(138,92,255,.25)) !important;
-}
-
-/* --- Тост --- */
-#toast{
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,0) 40%),
-    rgba(20,20,28,.92) !important;
-  border:1px solid rgba(255,43,56,.65) !important;
-  box-shadow:
-    0 0 22px rgba(255,43,56,.45),
-    inset 0 1px 0 rgba(255,255,255,.25) !important;
-  backdrop-filter: blur(14px) !important;
-  border-radius:999px !important;
-}
-
-/* --- Скроллбары (тонкие, красные) --- */
-.panel-body::-webkit-scrollbar{ width:8px; }
-.panel-body::-webkit-scrollbar-thumb{
-  background:linear-gradient(180deg,#ff2b38,#6a0a10);
-  border-radius:999px;
-  box-shadow:0 0 10px rgba(255,43,56,.6);
-}
-.panel-body::-webkit-scrollbar-track{ background:rgba(255,255,255,.04); border-radius:999px; }
-</style>
-<!-- ============================================================
-     ФИНАЛЬНЫЙ ПАТЧ: интерфейс, ведьмы, бусты, профиль, музыка
-     ============================================================ -->
-<style id="final-patch-style">
-/* ---------- 1. Убираем мерцание (перелив) ---------- */
-.glass::after, .panel::after, .top-bar::after, .level-bar::after,
-.bottom-nav::after, .panel-screen .glass::after{
-  animation:none !important;
-  display:none !important;
-}
-#liquid-glass-patch .glass::after{ display:none !important; }
-
-/* ---------- 2. Кнопки навигации — одного красного глянцевого цвета ---------- */
-.nav-btn{
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 25%, rgba(255,255,255,0) 50%),
-    linear-gradient(180deg, #d61b26 0%, #8e0f16 55%, #4a060a 100%) !important;
-  border:1px solid rgba(255,150,158,.55) !important;
-  color:#fff !important;
-  box-shadow:
-    0 4px 0 rgba(0,0,0,.6),
-    0 8px 22px rgba(255,43,56,.25),
-    inset 0 1px 0 rgba(255,255,255,.5),
-    inset 0 -3px 10px rgba(0,0,0,.45) !important;
-  position:relative; overflow:hidden;
-  transition: transform .1s ease, filter .15s;
-}
-.nav-btn::before{
-  content:''; position:absolute; top:8%; left:12%; right:12%; height:34%;
-  border-radius:999px;
-  background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));
-  pointer-events:none; filter:blur(1px);
-}
-.nav-btn.active{
-  filter:brightness(1.25) saturate(1.2);
-  box-shadow:
-    0 0 26px rgba(255,43,56,.65),
-    0 4px 0 rgba(0,0,0,.6),
-    inset 0 1px 0 rgba(255,255,255,.65),
-    inset 0 -3px 10px rgba(0,0,0,.45) !important;
-}
-.nav-btn:active{ transform:translateY(3px) scale(.97); }
-
-/* ---------- 3. Убираем мелкие логотипы ---------- */
-.logo-top, .logo-head{ display:none !important; }
-
-/* ---------- 4. Кнопка-ведьма: реакция на тап ---------- */
-.witch-btn{
-  transition: transform .09s cubic-bezier(.34,1.56,.64,1) !important;
-  overflow:visible !important;
-  will-change: transform;
-}
-.witch-btn:active{
-  transform: scale(.90) !important;
-}
-.witch-btn.pressed{
-  animation: witchPress .28s cubic-bezier(.34,1.56,.64,1);
-}
-@keyframes witchPress{
-  0%   { transform: scale(.90); filter: brightness(1.3); }
-  55%  { transform: scale(1.05); filter: brightness(1); }
-  100% { transform: scale(1); }
-}
-.witch-btn::after{
-  content:'';
-  position:absolute; left:50%; top:50%; width:0; height:0;
-  border-radius:50%; pointer-events:none; z-index:3;
-  background:radial-gradient(circle, rgba(255,255,255,.5), rgba(255,43,56,.3) 40%, transparent 70%);
-  transform:translate(-50%,-50%);
-  opacity:0;
-}
-.witch-btn.tap-wave::after{
-  animation: tapWave .45s ease-out;
-}
-@keyframes tapWave{
-  0%   { width:0; height:0; opacity:.8; }
-  100% { width:340px; height:340px; opacity:0; }
-}
-
-/* Скрыть подсказку «тапай по ведьме» */
-.tap-hint{ display:none !important; }
-
-/* ---------- 5. Профиль: кнопка редактирования ---------- */
-#edit-profile-btn{
-  position:absolute; bottom:8px; right:8px;
-  width:34px; height:34px; padding:0; margin:0;
-  border-radius:50% !important;
-  display:flex; align-items:center; justify-content:center;
-  font-size:14px;
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.05) 25%, rgba(255,255,255,0) 50%),
-    linear-gradient(180deg, #d61b26 0%, #8e0f16 55%, #4a060a 100%) !important;
-  border:1px solid rgba(255,150,158,.7) !important;
-  box-shadow:0 0 16px rgba(255,43,56,.5), 0 2px 0 rgba(0,0,0,.5),
-    inset 0 1px 0 rgba(255,255,255,.5) !important;
-  color:#fff !important; z-index:5;
-}
-#edit-profile-btn:active{ transform:translateY(2px) scale(.95); }
-
-/* ---------- 6. Модалка редактирования профиля ---------- */
-#profile-modal{
-  position:fixed; inset:0; z-index:300; display:none;
-  align-items:center; justify-content:center; padding:18px;
-  background:rgba(0,0,0,.85); backdrop-filter:blur(8px);
-}
-#profile-modal.show{ display:flex; animation:fade .25s ease; }
-#profile-modal .pm-card{
-  max-width:380px; width:100%; padding:18px; border-radius:24px;
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 22%, rgba(255,255,255,0) 45%),
-    linear-gradient(180deg, rgba(40,40,52,.92), rgba(10,10,14,.95));
-  border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 0 40px rgba(255,43,56,.35), 0 12px 40px rgba(0,0,0,.7),
-    inset 0 1px 0 rgba(255,255,255,.28);
-}
-#profile-modal h2{ font-family:Georgia,serif; margin:0 0 12px; color:var(--gold); text-align:center; }
-#profile-modal .pm-avatar{
-  width:110px; height:110px; border-radius:50%; margin:0 auto 10px;
-  overflow:hidden; background:#111; border:2px solid var(--blood2);
-  box-shadow:0 0 26px rgba(255,43,56,.5); cursor:pointer;
-  display:flex; align-items:center; justify-content:center;
-}
-#profile-modal .pm-avatar img{ width:100%; height:100%; object-fit:cover; }
-#profile-modal .pm-avatar .ph{ font-size:40px; color:var(--silver2); }
-#profile-modal input{ width:100%; margin:8px 0; }
-#profile-modal .pm-row{ display:flex; gap:8px; margin-top:10px; }
-#profile-modal .pm-row button{ flex:1; }
-
-/* ---------- 7. Ползунок громкости (кастомный, ходит до 100%) ---------- */
-#set-vol{
-  -webkit-appearance:none; appearance:none;
-  width:140px !important; height:26px;
-  background:transparent !important;
-  border:none !important;
-  box-shadow:none !important;
-  padding:0 !important;
-  margin:0;
-  cursor:pointer;
-}
-#set-vol::-webkit-slider-runnable-track{
-  height:10px; border-radius:999px;
-  background:
-    linear-gradient(90deg, #ff2b38 0%, #ff2b38 var(--vol,100%), rgba(255,255,255,.12) var(--vol,100%), rgba(255,255,255,.12) 100%);
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15);
-  border:1px solid rgba(255,255,255,.15);
-}
-#set-vol::-webkit-slider-thumb{
-  -webkit-appearance:none; appearance:none;
-  width:24px; height:24px; border-radius:50%; margin-top:-8px;
-  background:
-    radial-gradient(circle at 35% 30%, #fff 0%, #ff8a92 30%, #ff2b38 60%, #6a0a10 100%);
-  border:1px solid rgba(255,255,255,.6);
-  box-shadow:0 0 12px rgba(255,43,56,.8), 0 2px 0 rgba(0,0,0,.5),
-    inset 0 1px 0 rgba(255,255,255,.7);
-}
-#set-vol::-moz-range-track{
-  height:10px; border-radius:999px;
-  background:rgba(255,255,255,.12);
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.6);
-}
-#set-vol::-moz-range-progress{
-  height:10px; border-radius:999px;
-  background:linear-gradient(90deg, #ff2b38, #ff8a92);
-  box-shadow:0 0 10px rgba(255,43,56,.6);
-}
-#set-vol::-moz-range-thumb{
-  width:24px; height:24px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #fff 0%, #ff8a92 30%, #ff2b38 60%, #6a0a10 100%);
-  border:1px solid rgba(255,255,255,.6);
-  box-shadow:0 0 12px rgba(255,43,56,.8);
-}
-
-/* ---------- 8. Большие глянцевые овальные кнопки как на iOS ---------- */
-button{
-  border-radius:999px !important;
-  font-weight:700;
-  letter-spacing:.2px;
-  transition: transform .1s ease, box-shadow .15s ease, filter .15s;
-  position:relative; overflow:hidden;
-}
-button::before{
-  content:''; position:absolute; top:6%; left:10%; right:10%; height:36%;
-  border-radius:999px; pointer-events:none;
-  background:linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0));
-  filter:blur(1px);
-}
-button:active{ transform:translateY(2px) scale(.98); }
-
-/* ---------- 9. Ведьмы: улучшенная отрисовка ---------- */
-#witch-art{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-#witch-art svg{
-  width:92%; height:92%;
-  filter:drop-shadow(0 0 20px rgba(255,43,56,.6)) drop-shadow(0 0 40px rgba(138,92,255,.25));
-  transition: filter .25s;
-}
-</style>
-
-<script id="final-patch-script">
-/* ============================================================
-   ФИНАЛЬНЫЙ ПАТЧ (JS)
-   ============================================================ */
-(function(){
-  if(!window.state){ console.warn('state not ready'); }
-
-  /* ---------- 1. SVG-ВЕДЬМЫ (перерисовка, детализированные) ---------- */
-  window.svgWitch = function(level){
-    // Этапы (10 стадий по 10 уровней)
-    const stage = Math.min(9, Math.floor((level-1)/10));
-    const palettes = [
-      // 0–9: нищая, лохмотья, грязь
-      {skin:'#bfa58c', cloak:'#4e4238', cloak2:'#2a2018', hair:'#3a2a1a', glow:'#ff7a3a',
-       hat:false, crown:false, jewels:false, throne:false, rag:true, staff:true, cat:false, skull:false},
-      // 10–19: бродяжка со палкой
-      {skin:'#c9b09a', cloak:'#5a4a3a', cloak2:'#2e2216', hair:'#2a1a0a', glow:'#ff8a3a',
-       hat:false, crown:false, jewels:false, throne:false, rag:true, staff:true, cat:false, skull:false},
-      // 20–29: появляется шляпа
-      {skin:'#d0b8a2', cloak:'#3a2a4a', cloak2:'#18102a', hair:'#0e0a12', glow:'#c08cff',
-       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:true, cat:false, skull:false},
-      // 30–39: ведьма с котом
-      {skin:'#d4bcae', cloak:'#2f3a5a', cloak2:'#0e1626', hair:'#0e1020', glow:'#9fd6ff',
-       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:true, cat:true, skull:false},
-      // 40–49: огненная
-      {skin:'#dcbcae', cloak:'#6a2a1e', cloak2:'#260a06', hair:'#1a0806', glow:'#ff6a3a',
-       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:false, cat:false, skull:false},
-      // 50–59: ядовитая/тёмная
-      {skin:'#d8beb0', cloak:'#2e5a4e', cloak2:'#0a1e18', hair:'#0a1410', glow:'#7dffb0',
-       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:false, cat:false, skull:true},
-      // 60–69: жрица/череп
-      {skin:'#e0c4b6', cloak:'#2a2a5a', cloak2:'#0c0c22', hair:'#0a0a18', glow:'#a0a0ff',
-       hat:true, crown:false, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:true},
-      // 70–79: корона
-      {skin:'#e8ccbc', cloak:'#6a2e5a', cloak2:'#260a20', hair:'#120616', glow:'#ff8ae0',
-       hat:false, crown:true, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:false},
-      // 80–89: драгоценности/знатная
-      {skin:'#f0d4c4', cloak:'#6a4a1a', cloak2:'#2a1a06', hair:'#2a1a0a', glow:'#ffe07a',
-       hat:false, crown:true, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:false},
-      // 90–99: владычица/трон
-      {skin:'#f4d8c8', cloak:'#8a1a1a', cloak2:'#2a0606', hair:'#0a0404', glow:'#ff2b38',
-       hat:false, crown:true, jewels:true, throne:true, rag:false, staff:false, cat:false, skull:false}
-    ];
-    const p = palettes[stage];
-    const uid = 'w'+level;
-
-    // Аксессуары
-    let acc = '';
-    // лохмотья на плечах
-    if(p.rag){
-      acc += `<path d="M26 78 L30 92 L34 78 L38 94 L42 78 L46 94 L50 78 Z" fill="${p.cloak2}" opacity=".8"/>
-              <path d="M74 78 L70 92 L66 78 L62 94 L58 78 L54 94 L50 78 Z" fill="${p.cloak2}" opacity=".8"/>`;
-    }
-    // посох
-    if(p.staff){
-      acc += `<line x1="82" y1="20" x2="86" y2="100" stroke="#6a5436" stroke-width="3.5" stroke-linecap="round"/>
-              <circle cx="81" cy="18" r="6" fill="${p.glow}" opacity=".9"/>
-              <circle cx="81" cy="18" r="10" fill="${p.glow}" opacity=".25"/>`;
-    }
-    // кот
-    if(p.cat){
-      acc += `<g transform="translate(78,84) scale(.55)">
-        <ellipse cx="0" cy="8" rx="9" ry="7" fill="#1a1a1a"/>
-        <circle cx="0" cy="-2" r="7" fill="#1a1a1a"/>
-        <path d="M-6 -7 L-7 -13 L-2 -9 Z M6 -7 L7 -13 L2 -9 Z" fill="#1a1a1a"/>
-        <circle cx="-2.5" cy="-2" r="1.4" fill="${p.glow}"/>
-        <circle cx="2.5" cy="-2" r="1.4" fill="${p.glow}"/>
-        <path d="M9 6 Q16 2 18 10" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      </g>`;
-    }
-    // череп
-    if(p.skull){
-      acc += `<g transform="translate(20,84) scale(.5)">
-        <circle cx="0" cy="0" r="10" fill="#e8e8e8" stroke="#000" stroke-width="1.5"/>
-        <circle cx="-3.5" cy="-2" r="2.4" fill="#000"/>
-        <circle cx="3.5" cy="-2" r="2.4" fill="#000"/>
-        <path d="M-4 6 L4 6 L2 10 L-2 10 Z" fill="#000"/>
-      </g>`;
-    }
-    // шляпа
-    if(p.hat){
-      acc += `<path d="M28 36 Q50 24 72 36 Q68 30 50 28 Q32 30 28 36 Z" fill="${p.cloak2}"/>
-              <path d="M32 34 L50 6 L68 34 Q50 30 32 34 Z" fill="${p.cloak2}" stroke="#000" stroke-width="1.5"/>
-              <path d="M56 14 L66 8 L62 20 Z" fill="${p.glow}" opacity=".85"/>`;
-    }
-    // корона
-    if(p.crown){
-      acc += `<path d="M30 34 L34 16 L42 28 L50 10 L58 28 L66 16 L70 34 Q50 30 30 34 Z"
-                fill="${p.glow}" stroke="#fff" stroke-width="1.5"/>
-              <circle cx="50" cy="16" r="3" fill="#ff2b38"/>
-              <circle cx="37" cy="24" r="2" fill="#7fe6ff"/>
-              <circle cx="63" cy="24" r="2" fill="#7fe6ff"/>`;
-    }
-    // драгоценности/ожерелье
-    if(p.jewels && !p.crown){
-      acc += `<path d="M30 34 Q50 28 70 34" stroke="${p.glow}" stroke-width="1.5" fill="none" opacity=".8"/>
-              <circle cx="50" cy="36" r="3" fill="${p.glow}" stroke="#fff" stroke-width="1"/>`;
-    }
-    // ожерелье для королевы
-    if(p.jewels && p.crown){
-      acc += `<path d="M32 70 Q50 78 68 70" stroke="${p.glow}" stroke-width="2" fill="none" opacity=".9"/>
-              <circle cx="50" cy="78" r="4" fill="#ff2b38" stroke="#fff" stroke-width="1"/>
-              <circle cx="40" cy="75" r="2.5" fill="#7fe6ff"/>
-              <circle cx="60" cy="75" r="2.5" fill="#7fe6ff"/>`;
-    }
-    // трон
-    if(p.throne){
-      acc += `<path d="M14 98 L14 70 L20 70 L20 60 L26 60 L26 70 L74 70 L74 60 L80 60 L80 70 L86 70 L86 98 Z"
-                fill="${p.cloak2}" stroke="${p.glow}" stroke-width="1.5" opacity=".95"/>
-              <path d="M14 70 L20 60 L26 70 Z M74 70 L80 60 L86 70 Z" fill="${p.glow}" opacity=".7"/>
-              <circle cx="50" cy="14" r="6" fill="${p.glow}" opacity=".8"/>`;
-    }
-
-    return `
-    <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="cloak-${uid}" cx="50%" cy="30%" r="75%">
-          <stop offset="0%" stop-color="${p.cloak}"/>
-          <stop offset="100%" stop-color="${p.cloak2}"/>
-        </radialGradient>
-        <radialGradient id="face-${uid}" cx="50%" cy="40%" r="65%">
-          <stop offset="0%" stop-color="#f5e0d0"/>
-          <stop offset="100%" stop-color="${p.skin}"/>
-        </radialGradient>
-        <radialGradient id="glow-${uid}" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="${p.glow}" stop-opacity=".85"/>
-          <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-
-      <!-- аура -->
-      <circle cx="50" cy="60" r="48" fill="url(#glow-${uid})" opacity=".55"/>
-
-      <!-- плащ/тело -->
-      <path d="M50 24 C24 24,12 48,12 78 C12 100,24 116,50 118 C76 116,88 100,88 78 C88 48,76 24,50 24 Z"
-        fill="url(#cloak-${uid})" stroke="#000" stroke-width="2"/>
-      <!-- капюшон/волосы -->
-      ${p.hat ? '' : `<path d="M28 50 Q50 34 72 50 Q68 40 50 38 Q32 40 28 50 Z" fill="${p.hair}" stroke="#000" stroke-width="1.5"/>`}
-
-      <!-- лицо -->
-      <ellipse cx="50" cy="62" rx="18" ry="20" fill="url(#face-${uid})" stroke="#000" stroke-width="1.5"/>
-      <!-- румянец -->
-      <ellipse cx="39" cy="68" rx="4" ry="2.4" fill="${p.glow}" opacity=".35"/>
-      <ellipse cx="61" cy="68" rx="4" ry="2.4" fill="${p.glow}" opacity=".35"/>
-      <!-- глаза (детальные) -->
-      <ellipse cx="42" cy="60" rx="4" ry="4.6" fill="#0a0a0f"/>
-      <ellipse cx="58" cy="60" rx="4" ry="4.6" fill="#0a0a0f"/>
-      <circle cx="42" cy="60" r="2.2" fill="${p.glow}"/>
-      <circle cx="58" cy="60" r="2.2" fill="${p.glow}"/>
-      <circle cx="42.7" cy="59.2" r=".9" fill="#fff"/>
-      <circle cx="58.7" cy="59.2" r=".9" fill="#fff"/>
-      <!-- ресницы -->
-      <path d="M37 57 L35 55 M39 56 L38 53 M63 57 L65 55 M61 56 L62 53" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
-      <!-- брови -->
-      <path d="M37 54 Q42 51 47 54" stroke="${p.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M53 54 Q58 51 63 54" stroke="${p.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <!-- нос -->
-      <path d="M50 65 L48 71 Q50 73 52 71 Z" fill="${p.skin}" stroke="#000" stroke-width=".6"/>
-      <!-- губы -->
-      <path d="M45 76 Q50 80 55 76 Q50 78 45 76 Z" fill="#b3121b"/>
-      <path d="M45 76 Q50 74 55 76" stroke="#6a0a10" stroke-width="1" fill="none"/>
-      <!-- подбородок/тень -->
-      <path d="M44 84 Q50 88 56 84" stroke="#000" stroke-width=".8" fill="none" opacity=".25"/>
-
-      <!-- аксессуары -->
-      ${acc}
-
-      <!-- низ плаща -->
-      <path d="M22 100 C26 88,40 84,50 84 C60 84,74 88,78 100 Z" fill="${p.cloak2}" opacity=".9"/>
-      <path d="M30 112 L34 118 L40 112 L46 118 L52 112 L58 118 L64 112 L70 118" fill="none"
-        stroke="${p.glow}" stroke-width="1" opacity=".5"/>
-    </svg>`;
-  };
-
-  /* ---------- 2. УРОВНИ СЛОЖНЕЕ (кривая жёстче) ---------- */
-  window.tapsForNextLevel = function(level){
-    // Было 10 * 1.18^(level-1), стало 15 * 1.32^(level-1) + линейный рост
-    return Math.floor(15 * Math.pow(1.32, level-1) + level*3);
-  };
-
-  /* ---------- 3. БУСТЫ — рабочие множители ---------- */
-  window.tapPower = function(){
-    const base = 1 + (state.boosts.tap||0);
-    const mult = 1 + (state.boosts.blood||0)*0.1;
-    let power = base * mult;
-    const now = Date.now();
-    if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) power *= 2;
-    if(state.activeBoosts.x2tap && state.activeBoosts.x2tap > now) power *= 2;
-    return power;
-  };
-  window.autoPower = function(){
-    let p = (state.boosts.auto||0) * tapPower() * 0.5;
-    const now = Date.now();
-    if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) p *= 2;
-    return p;
-  };
-
-  /* ---------- 4. КВЕСТЫ СЛОЖНЕЕ + СОРТИРОВКА ---------- */
-  // Подменяем QUESTS на усложнённые
-  window.QUESTS = [
-    // Тапы
-    {id:'q1', title:'Первые шаги', desc:'Сделай 100 тапов', type:'taps', target:100, reward:{blood:100}},
-    {id:'q2', title:'Разминка', desc:'Сделай 500 тапов', type:'taps', target:500, reward:{blood:600}},
-    {id:'q3', title:'Усердная работа', desc:'Сделай 2 000 тапов', type:'taps', target:2000, reward:{blood:2500, shard:1}},
-    {id:'q4', title:'Мозоли', desc:'Сделай 5 000 тапов', type:'taps', target:5000, reward:{blood:8000, shard:2}},
-    {id:'q5', title:'Палец-молот', desc:'Сделай 15 000 тапов', type:'taps', target:15000, reward:{blood:25000, shard:5}},
-    {id:'q6', title:'Тысяча и одна', desc:'Сделай 30 000 тапов', type:'taps', target:30000, reward:{blood:60000, shard:10}},
-    {id:'q7', title:'Безумный ритм', desc:'Сделай 60 000 тапов', type:'taps', target:60000, reward:{blood:150000, shard:20}},
-    {id:'q8', title:'Легенда тапов', desc:'Сделай 150 000 тапов', type:'taps', target:150000, reward:{blood:500000, shard:50}},
-    // Кровь
-    {id:'q9', title:'Капля за каплей', desc:'Собери 10 000 крови', type:'blood', target:10000, reward:{blood:2000, shard:1}},
-    {id:'q10', title:'Кровавый ручей', desc:'Собери 100 000 крови', type:'blood', target:100000, reward:{blood:15000, shard:3}},
-    {id:'q11', title:'Кровавая река', desc:'Собери 1 000 000 крови', type:'blood', target:1000000, reward:{blood:120000, shard:10}},
-    {id:'q12', title:'Кровавое море', desc:'Собери 10 000 000 крови', type:'blood', target:10000000, reward:{blood:1500000, shard:30}},
-    {id:'q13', title:'Океан крови', desc:'Собери 100 000 000 крови', type:'blood', target:100000000, reward:{blood:15000000, shard:80}},
-    // Уровни
-    {id:'q14', title:'Ведьма-новичок', desc:'Достигни 5 уровня', type:'level', target:5, reward:{blood:300}},
-    {id:'q15', title:'Ведьма с опытом', desc:'Достигни 10 уровня', type:'level', target:10, reward:{blood:1200, shard:2}},
-    {id:'q16', title:'Тёмная ведунья', desc:'Достигни 20 уровня', type:'level', target:20, reward:{blood:6000, shard:5}},
-    {id:'q17', title:'Колдунья', desc:'Достигни 30 уровня', type:'level', target:30, reward:{blood:20000, shard:10}},
-    {id:'q18', title:'Ведьма-мастерица', desc:'Достигни 50 уровня', type:'level', target:50, reward:{blood:100000, shard:25}},
-    {id:'q19', title:'Повелительница', desc:'Достигни 70 уровня', type:'level', target:70, reward:{blood:500000, shard:60}},
-    {id:'q20', title:'Владычица Шабаша', desc:'Достигни 100 уровня', type:'level', target:100, reward:{blood:5000000, shard:200}},
-    // Улучшения
-    {id:'q21', title:'Прокачка силы', desc:'Купи 10 улучшений «Сила тапа»', type:'upgrade:tap', target:10, reward:{blood:1500}},
-    {id:'q22', title:'Кровавый мастер', desc:'Купи 20 улучшений «Кровавый множитель»', type:'upgrade:blood', target:20, reward:{blood:10000, shard:3}},
-    {id:'q23', title:'Автоматизация', desc:'Купи 10 улучшений «Автоклик»', type:'upgrade:auto', target:10, reward:{blood:20000, shard:5}},
-    {id:'q24', title:'Критический удар', desc:'Купи 20 улучшений «Крит»', type:'upgrade:crit', target:20, reward:{blood:30000, shard:8}},
-    // Осколки
-    {id:'q25', title:'Первый осколок', desc:'Собери 10 осколков', type:'shard', target:10, reward:{blood:5000}},
-    {id:'q26', title:'Коллекционер', desc:'Собери 50 осколков', type:'shard', target:50, reward:{blood:30000, shard:10}},
-    {id:'q27', title:'Хранитель кристаллов', desc:'Собери 150 осколков', type:'shard', target:150, reward:{blood:200000, shard:25}},
-    {id:'q28', title:'Богач', desc:'Собери 1 000 000 крови', type:'blood', target:1000000, reward:{blood:100000, shard:20}}
-  ];
-
-  // Сортировка квестов: готовые к получению наверх, выполненные вниз
-  const _origRenderQuests = window.renderQuests;
-  window.renderQuests = function(){
-    if(!state) return;
-    const list=document.getElementById('quest-list');
-    if(!list) return;
-    list.innerHTML='';
-    // сортировка
-    const sorted = QUESTS.slice().sort((a,b)=>{
-      const ad = state.quests[a.id]==='done'?1:0;
-      const bd = state.quests[b.id]==='done'?1:0;
-      if(ad!==bd) return ad-bd; // выполненные вниз
-      const ap = questProgress(a)>=a.target?1:0;
-      const bp = questProgress(b)>=b.target?1:0;
-      if(ap!==bp) return bp-ap; // готовые к получению наверх
-      return 0;
-    });
-    sorted.forEach(q=>{
-      const prog=Math.min(questProgress(q), q.target);
-      const done=state.quests[q.id]==='done';
-      const can=prog>=q.target && !done;
-      const el=document.createElement('div');
-      el.className='quest'+(done?' done':'');
-      const pct=Math.min(100,(prog/q.target)*100);
-      el.innerHTML=`
-        <div style="flex:1;">
-          <div class="t">${q.title}</div>
-          <div class="d">${q.desc}</div>
-          <div class="r">Награда: 🩸${fmt(q.reward.blood||0)}${q.reward.shard?' 💎'+q.reward.shard:''}</div>
-          <div class="pb"><div class="pf" style="width:${pct}%"></div></div>
-          <div class="d" style="margin-top:2px;">${fmt(prog)} / ${fmt(q.target)}</div>
-        </div>
-        <button ${done?'disabled':''} class="${can?'gold':''}">${done?'Готово':(can?'Забрать':'Ждём')}</button>
-      `;
-      el.querySelector('button').onclick=()=>{
-        if(!can||done) return;
-        state.quests[q.id]='done';
-        state.blood+=q.reward.blood||0;
-        state.totalBloodEarned+=q.reward.blood||0;
-        state.shard+=q.reward.shard||0;
-        AudioSys.coin(); Vibro.lvl();
-        saveGame(); renderQuests(); updateTopUI(); checkQuestsAuto();
-        toast('Награда получена!');
-      };
-      list.appendChild(el);
-    });
-  };
-
-  /* ---------- 5. МУЗЫКА — нормальный синт-эмбиент (без дозиметра) ---------- */
-  // Полностью отключаем старую музыку и запускаем новую
-  window.stopMysticMusic = function(){};
-  window.startMysticMusic = function(){};
-  let synthCtx=null, synthGain=null, synthTimer=null, synthPlaying=false, synthOscs=[];
-
-  function buildSynth(){
-    if(synthCtx) return synthCtx;
-    try{ synthCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ synthCtx=null; return null; }
-    synthGain=synthCtx.createGain();
-    synthGain.gain.value=0;
-    synthGain.connect(synthCtx.destination);
-    return synthCtx;
-  }
-  function playChord(freqs, duration, type, gainVal){
-    const c=buildSynth(); if(!c) return;
-    const t0=c.currentTime;
-    freqs.forEach(f=>{
-      const o=c.createOscillator(); o.type=type; o.frequency.value=f;
-      const g=c.createGain();
-      g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(gainVal, t0+0.6);
-      g.gain.linearRampToValueAtTime(gainVal*0.7, t0+duration-1);
-      g.gain.linearRampToValueAtTime(0, t0+duration);
-      o.connect(g); g.connect(synthGain);
-      o.start(t0); o.stop(t0+duration+0.5);
-      synthOscs.push(o);
-    });
-  }
-  // Тёмный синт-эмбиент: смена аккордов каждые 8 секунд
-  const progression = [
-    [55, 82.41, 110],       // Am-like
-    [58.27, 87.31, 116.54], // Bb
-    [49, 73.42, 98],        // Gm
-    [65.41, 98, 130.81]     // C
-  ];
-  let progIdx = 0;
-
-  window.startMysticMusic = function(){
-    if(!state||!state.settings||!state.settings.music) return;
-    if(synthPlaying) return;
-    const c=buildSynth(); if(!c) return;
-    if(c.state==='suspended') c.resume().catch(()=>{});
-    synthPlaying=true;
-    const vol=0.06*((state.settings.volume||100)/100);
-    synthGain.gain.linearRampToValueAtTime(vol, c.currentTime+1.5);
-    // Первый аккорд
-    playChord(progression[0], 8, 'sine', 0.9);
-    progIdx = 1;
-    clearInterval(synthTimer);
-    synthTimer = setInterval(()=>{
-      if(!synthPlaying) return;
-      if(!state||!state.settings.music){ synthPlaying=false; return; }
-      const chord = progression[progIdx % progression.length];
-      progIdx++;
-      playChord(chord, 8, 'sine', 0.9);
-      // тонкий "шум" через треугольник для мягкости
-      playChord([chord[0]*2], 8, 'triangle', 0.15);
-    }, 8000);
-  };
-  window.stopMysticMusic = function(){
-    synthPlaying=false;
-    clearInterval(synthTimer);
-    if(synthGain && synthCtx){
-      try{ synthGain.gain.linearRampToValueAtTime(0, synthCtx.currentTime+0.4); }catch(e){}
-    }
-    synthOscs.forEach(o=>{ try{ o.stop(); o.disconnect(); }catch(e){} });
-    synthOscs=[];
-  };
-  // заменяем applySettings, чтобы управлять новым движком
-  window.applySettings = function(){
-    if(!state) return;
-    AudioSys.setSfx(state.settings.sfx);
-    AudioSys.setVol((state.settings.volume||0)/100);
-    if(synthGain && synthCtx){
-      try{
-        const v=0.06*((state.settings.volume||0)/100);
-        synthGain.gain.linearRampToValueAtTime(v, synthCtx.currentTime+0.2);
-      }catch(e){}
-    }
-    if(state.settings.music) startMysticMusic(); else stopMysticMusic();
-  };
-
-  // Запуск музыки по жесту
-  ['click','touchstart','keydown'].forEach(evt=>{
-    window.addEventListener(evt, ()=>{
-      try{ const c=buildSynth(); if(c&&c.state==='suspended') c.resume().catch(()=>{}); }catch(e){}
-      if(state && state.settings && state.settings.music) startMysticMusic();
-    }, {passive:true});
-  });
-
-  /* ---------- 6. КНОПКА-ВЕДЬМА: реакция (волна + пружина) ---------- */
-  document.addEventListener('DOMContentLoaded', ()=>{
-    const btn = document.getElementById('witch-btn');
-    if(!btn) return;
-    // Убираем старые обработчики? Нельзя легко — просто перехватим и добавим визуал
-    btn.addEventListener('click', (e)=>{
-      btn.classList.remove('pressed','tap-wave');
-      void btn.offsetWidth;
-      btn.classList.add('pressed','tap-wave');
-    }, {capture:true});
-    btn.addEventListener('touchstart', (e)=>{
-      btn.classList.remove('pressed','tap-wave');
-      void btn.offsetWidth;
-      btn.classList.add('pressed','tap-wave');
-    }, {capture:true, passive:true});
-  });
-
-  /* ---------- 7. ПОЛЗУНОК ГРОМКОСТИ — заполнение до 100 ---------- */
-  function updateVolumeSlider(){
-    const slider = document.getElementById('set-vol');
-    if(!slider) return;
-    slider.style.setProperty('--vol', slider.value + '%');
-  }
-  document.addEventListener('input', (e)=>{
-    if(e.target && e.target.id==='set-vol'){
-      updateVolumeSlider();
-    }
-  });
-  document.addEventListener('DOMContentLoaded', ()=>{
-    setTimeout(updateVolumeSlider, 100);
-  });
-
-  /* ---------- 8. РЕДАКТИРОВАНИЕ ПРОФИЛЯ (ник + аватарка) ---------- */
-  function openProfileModal(){
-    if(!state) return;
-    const modal = document.getElementById('profile-modal');
-    if(!modal) return;
-    document.getElementById('pm-nick').value = state.nick;
-    document.getElementById('pm-avatar-img').src = state.avatarData || '';
-    modal.classList.add('show');
-  }
-  function bindProfileModal(){
-    const modal = document.getElementById('profile-modal');
-    if(!modal) return;
-    document.getElementById('pm-save').onclick=()=>{
-      const nick = document.getElementById('pm-nick').value.trim() || 'Ведьма';
-      state.nick = nick;
-      saveGame();
-      if(document.getElementById('top-nick')) document.getElementById('top-nick').textContent = nick;
-      modal.classList.remove('show');
-      Vibro.lvl(); AudioSys.coin();
-      toast('Профиль сохранён');
-    };
-    document.getElementById('pm-cancel').onclick=()=>{ modal.classList.remove('show'); Vibro.tap(); };
-    document.getElementById('pm-avatar').onclick=()=>{ document.getElementById('pm-file').click(); };
-    document.getElementById('pm-file').onchange=(e)=>{
-      const f=e.target.files[0]; if(!f) return;
-      const r=new FileReader();
-      r.onload=()=>{
-        state.avatarData=r.result;
-        document.getElementById('pm-avatar-img').src=r.result;
-        const topImg=document.getElementById('top-avatar-img');
-        if(topImg) topImg.src=r.result;
-        saveGame();
-        Vibro.lvl(); AudioSys.coin();
-      };
-      r.readAsDataURL(f);
-    };
-    // клик по верхнему аватару — тоже открывает модалку
-    document.addEventListener('click', (e)=>{
-      const t = e.target;
-      if(t && t.id==='top-avatar-img'){ openProfileModal(); }
-      if(t && t.id==='edit-profile-btn'){ openProfileModal(); }
-    });
-  }
-
-  // Модалка + кнопка редактирования в top-bar
-  function ensureProfileUI(){
-    // модалка
-    if(!document.getElementById('profile-modal')){
-      const modal = document.createElement('div');
-      modal.id='profile-modal';
-      modal.innerHTML=`
-        <div class="pm-card">
-          <h2>Профиль ведьмы</h2>
-          <div class="pm-avatar" id="pm-avatar">
-            <img id="pm-avatar-img" alt="">
-          </div>
-          <div class="muted center" style="margin-bottom:6px;">Нажми на аватар, чтобы изменить</div>
-          <input id="pm-nick" placeholder="Ник" maxlength="16">
-          <input type="file" id="pm-file" accept="image/*" style="display:none;">
-          <div class="pm-row">
-            <button class="ghost" id="pm-cancel">Отмена</button>
-            <button class="primary" id="pm-save">Сохранить</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-    // кнопка редактирования на top-avatar
-    const topAvatar = document.querySelector('.top-avatar');
-    if(topAvatar && !document.getElementById('edit-profile-btn')){
-      const btn = document.createElement('button');
-      btn.id='edit-profile-btn';
-      btn.innerHTML='✎';
-      btn.title='Редактировать профиль';
-      topAvatar.style.position='relative';
-      topAvatar.appendChild(btn);
-    }
-  }
-
-  /* ---------- 9. ВИБРАЦИЯ — усилить и привязать ---------- */
-  // Vibro уже есть, но убедимся что использует state.settings.vibro
-  // Добавим вибро на нажатия всех кнопок и тапы
-  document.addEventListener('click', (e)=>{
-    if(e.target && e.target.tagName==='BUTTON'){
-      if(window.Vibro) Vibro.tap();
-    }
-  }, {capture:true});
-
-  /* ---------- 10. ИНИЦИАЛИЗАЦИЯ ПОСЛЕ DOM ---------- */
-  function initPatch(){
-    ensureProfileUI();
-    bindProfileModal();
-    // Обновим квесты и ведьму
-    if(window.state){
-      updateTopUI();
-      renderWitch && renderWitch();
-      renderQuests && renderQuests();
-      renderShop && renderShop();
-    }
-    // Перерисовать witch-art после загрузки SVG
-    const wa = document.getElementById('witch-art');
-    if(wa && window.state){
-      wa.innerHTML = svgWitch(state.level);
-    }
-    updateVolumeSlider();
-  }
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded', ()=>setTimeout(initPatch, 200));
-  } else {
-    setTimeout(initPatch, 200);
-  }
-  // На случай переключения уровней — перехватываем renderWitch
-  const _origRenderWitch = window.renderWitch;
-  window.renderWitch = function(){
-    if(!state) return;
-    const wa = document.getElementById('witch-art');
-    if(wa) wa.innerHTML = svgWitch(state.level);
-  };
-
-})();
 </script>
 </body>
 </html>
