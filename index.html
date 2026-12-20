@@ -1497,5 +1497,729 @@ input:focus{
 }
 .panel-body::-webkit-scrollbar-track{ background:rgba(255,255,255,.04); border-radius:999px; }
 </style>
+<!-- ============================================================
+     ФИНАЛЬНЫЙ ПАТЧ: интерфейс, ведьмы, бусты, профиль, музыка
+     ============================================================ -->
+<style id="final-patch-style">
+/* ---------- 1. Убираем мерцание (перелив) ---------- */
+.glass::after, .panel::after, .top-bar::after, .level-bar::after,
+.bottom-nav::after, .panel-screen .glass::after{
+  animation:none !important;
+  display:none !important;
+}
+#liquid-glass-patch .glass::after{ display:none !important; }
+
+/* ---------- 2. Кнопки навигации — одного красного глянцевого цвета ---------- */
+.nav-btn{
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 25%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, #d61b26 0%, #8e0f16 55%, #4a060a 100%) !important;
+  border:1px solid rgba(255,150,158,.55) !important;
+  color:#fff !important;
+  box-shadow:
+    0 4px 0 rgba(0,0,0,.6),
+    0 8px 22px rgba(255,43,56,.25),
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 -3px 10px rgba(0,0,0,.45) !important;
+  position:relative; overflow:hidden;
+  transition: transform .1s ease, filter .15s;
+}
+.nav-btn::before{
+  content:''; position:absolute; top:8%; left:12%; right:12%; height:34%;
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0));
+  pointer-events:none; filter:blur(1px);
+}
+.nav-btn.active{
+  filter:brightness(1.25) saturate(1.2);
+  box-shadow:
+    0 0 26px rgba(255,43,56,.65),
+    0 4px 0 rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -3px 10px rgba(0,0,0,.45) !important;
+}
+.nav-btn:active{ transform:translateY(3px) scale(.97); }
+
+/* ---------- 3. Убираем мелкие логотипы ---------- */
+.logo-top, .logo-head{ display:none !important; }
+
+/* ---------- 4. Кнопка-ведьма: реакция на тап ---------- */
+.witch-btn{
+  transition: transform .09s cubic-bezier(.34,1.56,.64,1) !important;
+  overflow:visible !important;
+  will-change: transform;
+}
+.witch-btn:active{
+  transform: scale(.90) !important;
+}
+.witch-btn.pressed{
+  animation: witchPress .28s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes witchPress{
+  0%   { transform: scale(.90); filter: brightness(1.3); }
+  55%  { transform: scale(1.05); filter: brightness(1); }
+  100% { transform: scale(1); }
+}
+.witch-btn::after{
+  content:'';
+  position:absolute; left:50%; top:50%; width:0; height:0;
+  border-radius:50%; pointer-events:none; z-index:3;
+  background:radial-gradient(circle, rgba(255,255,255,.5), rgba(255,43,56,.3) 40%, transparent 70%);
+  transform:translate(-50%,-50%);
+  opacity:0;
+}
+.witch-btn.tap-wave::after{
+  animation: tapWave .45s ease-out;
+}
+@keyframes tapWave{
+  0%   { width:0; height:0; opacity:.8; }
+  100% { width:340px; height:340px; opacity:0; }
+}
+
+/* Скрыть подсказку «тапай по ведьме» */
+.tap-hint{ display:none !important; }
+
+/* ---------- 5. Профиль: кнопка редактирования ---------- */
+#edit-profile-btn{
+  position:absolute; bottom:8px; right:8px;
+  width:34px; height:34px; padding:0; margin:0;
+  border-radius:50% !important;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.05) 25%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, #d61b26 0%, #8e0f16 55%, #4a060a 100%) !important;
+  border:1px solid rgba(255,150,158,.7) !important;
+  box-shadow:0 0 16px rgba(255,43,56,.5), 0 2px 0 rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.5) !important;
+  color:#fff !important; z-index:5;
+}
+#edit-profile-btn:active{ transform:translateY(2px) scale(.95); }
+
+/* ---------- 6. Модалка редактирования профиля ---------- */
+#profile-modal{
+  position:fixed; inset:0; z-index:300; display:none;
+  align-items:center; justify-content:center; padding:18px;
+  background:rgba(0,0,0,.85); backdrop-filter:blur(8px);
+}
+#profile-modal.show{ display:flex; animation:fade .25s ease; }
+#profile-modal .pm-card{
+  max-width:380px; width:100%; padding:18px; border-radius:24px;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 22%, rgba(255,255,255,0) 45%),
+    linear-gradient(180deg, rgba(40,40,52,.92), rgba(10,10,14,.95));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 0 40px rgba(255,43,56,.35), 0 12px 40px rgba(0,0,0,.7),
+    inset 0 1px 0 rgba(255,255,255,.28);
+}
+#profile-modal h2{ font-family:Georgia,serif; margin:0 0 12px; color:var(--gold); text-align:center; }
+#profile-modal .pm-avatar{
+  width:110px; height:110px; border-radius:50%; margin:0 auto 10px;
+  overflow:hidden; background:#111; border:2px solid var(--blood2);
+  box-shadow:0 0 26px rgba(255,43,56,.5); cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+#profile-modal .pm-avatar img{ width:100%; height:100%; object-fit:cover; }
+#profile-modal .pm-avatar .ph{ font-size:40px; color:var(--silver2); }
+#profile-modal input{ width:100%; margin:8px 0; }
+#profile-modal .pm-row{ display:flex; gap:8px; margin-top:10px; }
+#profile-modal .pm-row button{ flex:1; }
+
+/* ---------- 7. Ползунок громкости (кастомный, ходит до 100%) ---------- */
+#set-vol{
+  -webkit-appearance:none; appearance:none;
+  width:140px !important; height:26px;
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  margin:0;
+  cursor:pointer;
+}
+#set-vol::-webkit-slider-runnable-track{
+  height:10px; border-radius:999px;
+  background:
+    linear-gradient(90deg, #ff2b38 0%, #ff2b38 var(--vol,100%), rgba(255,255,255,.12) var(--vol,100%), rgba(255,255,255,.12) 100%);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.15);
+}
+#set-vol::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:24px; height:24px; border-radius:50%; margin-top:-8px;
+  background:
+    radial-gradient(circle at 35% 30%, #fff 0%, #ff8a92 30%, #ff2b38 60%, #6a0a10 100%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 0 12px rgba(255,43,56,.8), 0 2px 0 rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.7);
+}
+#set-vol::-moz-range-track{
+  height:10px; border-radius:999px;
+  background:rgba(255,255,255,.12);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.6);
+}
+#set-vol::-moz-range-progress{
+  height:10px; border-radius:999px;
+  background:linear-gradient(90deg, #ff2b38, #ff8a92);
+  box-shadow:0 0 10px rgba(255,43,56,.6);
+}
+#set-vol::-moz-range-thumb{
+  width:24px; height:24px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff 0%, #ff8a92 30%, #ff2b38 60%, #6a0a10 100%);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 0 12px rgba(255,43,56,.8);
+}
+
+/* ---------- 8. Большие глянцевые овальные кнопки как на iOS ---------- */
+button{
+  border-radius:999px !important;
+  font-weight:700;
+  letter-spacing:.2px;
+  transition: transform .1s ease, box-shadow .15s ease, filter .15s;
+  position:relative; overflow:hidden;
+}
+button::before{
+  content:''; position:absolute; top:6%; left:10%; right:10%; height:36%;
+  border-radius:999px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0));
+  filter:blur(1px);
+}
+button:active{ transform:translateY(2px) scale(.98); }
+
+/* ---------- 9. Ведьмы: улучшенная отрисовка ---------- */
+#witch-art{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+#witch-art svg{
+  width:92%; height:92%;
+  filter:drop-shadow(0 0 20px rgba(255,43,56,.6)) drop-shadow(0 0 40px rgba(138,92,255,.25));
+  transition: filter .25s;
+}
+</style>
+
+<script id="final-patch-script">
+/* ============================================================
+   ФИНАЛЬНЫЙ ПАТЧ (JS)
+   ============================================================ */
+(function(){
+  if(!window.state){ console.warn('state not ready'); }
+
+  /* ---------- 1. SVG-ВЕДЬМЫ (перерисовка, детализированные) ---------- */
+  window.svgWitch = function(level){
+    // Этапы (10 стадий по 10 уровней)
+    const stage = Math.min(9, Math.floor((level-1)/10));
+    const palettes = [
+      // 0–9: нищая, лохмотья, грязь
+      {skin:'#bfa58c', cloak:'#4e4238', cloak2:'#2a2018', hair:'#3a2a1a', glow:'#ff7a3a',
+       hat:false, crown:false, jewels:false, throne:false, rag:true, staff:true, cat:false, skull:false},
+      // 10–19: бродяжка со палкой
+      {skin:'#c9b09a', cloak:'#5a4a3a', cloak2:'#2e2216', hair:'#2a1a0a', glow:'#ff8a3a',
+       hat:false, crown:false, jewels:false, throne:false, rag:true, staff:true, cat:false, skull:false},
+      // 20–29: появляется шляпа
+      {skin:'#d0b8a2', cloak:'#3a2a4a', cloak2:'#18102a', hair:'#0e0a12', glow:'#c08cff',
+       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:true, cat:false, skull:false},
+      // 30–39: ведьма с котом
+      {skin:'#d4bcae', cloak:'#2f3a5a', cloak2:'#0e1626', hair:'#0e1020', glow:'#9fd6ff',
+       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:true, cat:true, skull:false},
+      // 40–49: огненная
+      {skin:'#dcbcae', cloak:'#6a2a1e', cloak2:'#260a06', hair:'#1a0806', glow:'#ff6a3a',
+       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:false, cat:false, skull:false},
+      // 50–59: ядовитая/тёмная
+      {skin:'#d8beb0', cloak:'#2e5a4e', cloak2:'#0a1e18', hair:'#0a1410', glow:'#7dffb0',
+       hat:true, crown:false, jewels:false, throne:false, rag:false, staff:false, cat:false, skull:true},
+      // 60–69: жрица/череп
+      {skin:'#e0c4b6', cloak:'#2a2a5a', cloak2:'#0c0c22', hair:'#0a0a18', glow:'#a0a0ff',
+       hat:true, crown:false, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:true},
+      // 70–79: корона
+      {skin:'#e8ccbc', cloak:'#6a2e5a', cloak2:'#260a20', hair:'#120616', glow:'#ff8ae0',
+       hat:false, crown:true, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:false},
+      // 80–89: драгоценности/знатная
+      {skin:'#f0d4c4', cloak:'#6a4a1a', cloak2:'#2a1a06', hair:'#2a1a0a', glow:'#ffe07a',
+       hat:false, crown:true, jewels:true, throne:false, rag:false, staff:false, cat:false, skull:false},
+      // 90–99: владычица/трон
+      {skin:'#f4d8c8', cloak:'#8a1a1a', cloak2:'#2a0606', hair:'#0a0404', glow:'#ff2b38',
+       hat:false, crown:true, jewels:true, throne:true, rag:false, staff:false, cat:false, skull:false}
+    ];
+    const p = palettes[stage];
+    const uid = 'w'+level;
+
+    // Аксессуары
+    let acc = '';
+    // лохмотья на плечах
+    if(p.rag){
+      acc += `<path d="M26 78 L30 92 L34 78 L38 94 L42 78 L46 94 L50 78 Z" fill="${p.cloak2}" opacity=".8"/>
+              <path d="M74 78 L70 92 L66 78 L62 94 L58 78 L54 94 L50 78 Z" fill="${p.cloak2}" opacity=".8"/>`;
+    }
+    // посох
+    if(p.staff){
+      acc += `<line x1="82" y1="20" x2="86" y2="100" stroke="#6a5436" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="81" cy="18" r="6" fill="${p.glow}" opacity=".9"/>
+              <circle cx="81" cy="18" r="10" fill="${p.glow}" opacity=".25"/>`;
+    }
+    // кот
+    if(p.cat){
+      acc += `<g transform="translate(78,84) scale(.55)">
+        <ellipse cx="0" cy="8" rx="9" ry="7" fill="#1a1a1a"/>
+        <circle cx="0" cy="-2" r="7" fill="#1a1a1a"/>
+        <path d="M-6 -7 L-7 -13 L-2 -9 Z M6 -7 L7 -13 L2 -9 Z" fill="#1a1a1a"/>
+        <circle cx="-2.5" cy="-2" r="1.4" fill="${p.glow}"/>
+        <circle cx="2.5" cy="-2" r="1.4" fill="${p.glow}"/>
+        <path d="M9 6 Q16 2 18 10" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>`;
+    }
+    // череп
+    if(p.skull){
+      acc += `<g transform="translate(20,84) scale(.5)">
+        <circle cx="0" cy="0" r="10" fill="#e8e8e8" stroke="#000" stroke-width="1.5"/>
+        <circle cx="-3.5" cy="-2" r="2.4" fill="#000"/>
+        <circle cx="3.5" cy="-2" r="2.4" fill="#000"/>
+        <path d="M-4 6 L4 6 L2 10 L-2 10 Z" fill="#000"/>
+      </g>`;
+    }
+    // шляпа
+    if(p.hat){
+      acc += `<path d="M28 36 Q50 24 72 36 Q68 30 50 28 Q32 30 28 36 Z" fill="${p.cloak2}"/>
+              <path d="M32 34 L50 6 L68 34 Q50 30 32 34 Z" fill="${p.cloak2}" stroke="#000" stroke-width="1.5"/>
+              <path d="M56 14 L66 8 L62 20 Z" fill="${p.glow}" opacity=".85"/>`;
+    }
+    // корона
+    if(p.crown){
+      acc += `<path d="M30 34 L34 16 L42 28 L50 10 L58 28 L66 16 L70 34 Q50 30 30 34 Z"
+                fill="${p.glow}" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="50" cy="16" r="3" fill="#ff2b38"/>
+              <circle cx="37" cy="24" r="2" fill="#7fe6ff"/>
+              <circle cx="63" cy="24" r="2" fill="#7fe6ff"/>`;
+    }
+    // драгоценности/ожерелье
+    if(p.jewels && !p.crown){
+      acc += `<path d="M30 34 Q50 28 70 34" stroke="${p.glow}" stroke-width="1.5" fill="none" opacity=".8"/>
+              <circle cx="50" cy="36" r="3" fill="${p.glow}" stroke="#fff" stroke-width="1"/>`;
+    }
+    // ожерелье для королевы
+    if(p.jewels && p.crown){
+      acc += `<path d="M32 70 Q50 78 68 70" stroke="${p.glow}" stroke-width="2" fill="none" opacity=".9"/>
+              <circle cx="50" cy="78" r="4" fill="#ff2b38" stroke="#fff" stroke-width="1"/>
+              <circle cx="40" cy="75" r="2.5" fill="#7fe6ff"/>
+              <circle cx="60" cy="75" r="2.5" fill="#7fe6ff"/>`;
+    }
+    // трон
+    if(p.throne){
+      acc += `<path d="M14 98 L14 70 L20 70 L20 60 L26 60 L26 70 L74 70 L74 60 L80 60 L80 70 L86 70 L86 98 Z"
+                fill="${p.cloak2}" stroke="${p.glow}" stroke-width="1.5" opacity=".95"/>
+              <path d="M14 70 L20 60 L26 70 Z M74 70 L80 60 L86 70 Z" fill="${p.glow}" opacity=".7"/>
+              <circle cx="50" cy="14" r="6" fill="${p.glow}" opacity=".8"/>`;
+    }
+
+    return `
+    <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="cloak-${uid}" cx="50%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="${p.cloak}"/>
+          <stop offset="100%" stop-color="${p.cloak2}"/>
+        </radialGradient>
+        <radialGradient id="face-${uid}" cx="50%" cy="40%" r="65%">
+          <stop offset="0%" stop-color="#f5e0d0"/>
+          <stop offset="100%" stop-color="${p.skin}"/>
+        </radialGradient>
+        <radialGradient id="glow-${uid}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${p.glow}" stop-opacity=".85"/>
+          <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- аура -->
+      <circle cx="50" cy="60" r="48" fill="url(#glow-${uid})" opacity=".55"/>
+
+      <!-- плащ/тело -->
+      <path d="M50 24 C24 24,12 48,12 78 C12 100,24 116,50 118 C76 116,88 100,88 78 C88 48,76 24,50 24 Z"
+        fill="url(#cloak-${uid})" stroke="#000" stroke-width="2"/>
+      <!-- капюшон/волосы -->
+      ${p.hat ? '' : `<path d="M28 50 Q50 34 72 50 Q68 40 50 38 Q32 40 28 50 Z" fill="${p.hair}" stroke="#000" stroke-width="1.5"/>`}
+
+      <!-- лицо -->
+      <ellipse cx="50" cy="62" rx="18" ry="20" fill="url(#face-${uid})" stroke="#000" stroke-width="1.5"/>
+      <!-- румянец -->
+      <ellipse cx="39" cy="68" rx="4" ry="2.4" fill="${p.glow}" opacity=".35"/>
+      <ellipse cx="61" cy="68" rx="4" ry="2.4" fill="${p.glow}" opacity=".35"/>
+      <!-- глаза (детальные) -->
+      <ellipse cx="42" cy="60" rx="4" ry="4.6" fill="#0a0a0f"/>
+      <ellipse cx="58" cy="60" rx="4" ry="4.6" fill="#0a0a0f"/>
+      <circle cx="42" cy="60" r="2.2" fill="${p.glow}"/>
+      <circle cx="58" cy="60" r="2.2" fill="${p.glow}"/>
+      <circle cx="42.7" cy="59.2" r=".9" fill="#fff"/>
+      <circle cx="58.7" cy="59.2" r=".9" fill="#fff"/>
+      <!-- ресницы -->
+      <path d="M37 57 L35 55 M39 56 L38 53 M63 57 L65 55 M61 56 L62 53" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- брови -->
+      <path d="M37 54 Q42 51 47 54" stroke="${p.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M53 54 Q58 51 63 54" stroke="${p.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <!-- нос -->
+      <path d="M50 65 L48 71 Q50 73 52 71 Z" fill="${p.skin}" stroke="#000" stroke-width=".6"/>
+      <!-- губы -->
+      <path d="M45 76 Q50 80 55 76 Q50 78 45 76 Z" fill="#b3121b"/>
+      <path d="M45 76 Q50 74 55 76" stroke="#6a0a10" stroke-width="1" fill="none"/>
+      <!-- подбородок/тень -->
+      <path d="M44 84 Q50 88 56 84" stroke="#000" stroke-width=".8" fill="none" opacity=".25"/>
+
+      <!-- аксессуары -->
+      ${acc}
+
+      <!-- низ плаща -->
+      <path d="M22 100 C26 88,40 84,50 84 C60 84,74 88,78 100 Z" fill="${p.cloak2}" opacity=".9"/>
+      <path d="M30 112 L34 118 L40 112 L46 118 L52 112 L58 118 L64 112 L70 118" fill="none"
+        stroke="${p.glow}" stroke-width="1" opacity=".5"/>
+    </svg>`;
+  };
+
+  /* ---------- 2. УРОВНИ СЛОЖНЕЕ (кривая жёстче) ---------- */
+  window.tapsForNextLevel = function(level){
+    // Было 10 * 1.18^(level-1), стало 15 * 1.32^(level-1) + линейный рост
+    return Math.floor(15 * Math.pow(1.32, level-1) + level*3);
+  };
+
+  /* ---------- 3. БУСТЫ — рабочие множители ---------- */
+  window.tapPower = function(){
+    const base = 1 + (state.boosts.tap||0);
+    const mult = 1 + (state.boosts.blood||0)*0.1;
+    let power = base * mult;
+    const now = Date.now();
+    if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) power *= 2;
+    if(state.activeBoosts.x2tap && state.activeBoosts.x2tap > now) power *= 2;
+    return power;
+  };
+  window.autoPower = function(){
+    let p = (state.boosts.auto||0) * tapPower() * 0.5;
+    const now = Date.now();
+    if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) p *= 2;
+    return p;
+  };
+
+  /* ---------- 4. КВЕСТЫ СЛОЖНЕЕ + СОРТИРОВКА ---------- */
+  // Подменяем QUESTS на усложнённые
+  window.QUESTS = [
+    // Тапы
+    {id:'q1', title:'Первые шаги', desc:'Сделай 100 тапов', type:'taps', target:100, reward:{blood:100}},
+    {id:'q2', title:'Разминка', desc:'Сделай 500 тапов', type:'taps', target:500, reward:{blood:600}},
+    {id:'q3', title:'Усердная работа', desc:'Сделай 2 000 тапов', type:'taps', target:2000, reward:{blood:2500, shard:1}},
+    {id:'q4', title:'Мозоли', desc:'Сделай 5 000 тапов', type:'taps', target:5000, reward:{blood:8000, shard:2}},
+    {id:'q5', title:'Палец-молот', desc:'Сделай 15 000 тапов', type:'taps', target:15000, reward:{blood:25000, shard:5}},
+    {id:'q6', title:'Тысяча и одна', desc:'Сделай 30 000 тапов', type:'taps', target:30000, reward:{blood:60000, shard:10}},
+    {id:'q7', title:'Безумный ритм', desc:'Сделай 60 000 тапов', type:'taps', target:60000, reward:{blood:150000, shard:20}},
+    {id:'q8', title:'Легенда тапов', desc:'Сделай 150 000 тапов', type:'taps', target:150000, reward:{blood:500000, shard:50}},
+    // Кровь
+    {id:'q9', title:'Капля за каплей', desc:'Собери 10 000 крови', type:'blood', target:10000, reward:{blood:2000, shard:1}},
+    {id:'q10', title:'Кровавый ручей', desc:'Собери 100 000 крови', type:'blood', target:100000, reward:{blood:15000, shard:3}},
+    {id:'q11', title:'Кровавая река', desc:'Собери 1 000 000 крови', type:'blood', target:1000000, reward:{blood:120000, shard:10}},
+    {id:'q12', title:'Кровавое море', desc:'Собери 10 000 000 крови', type:'blood', target:10000000, reward:{blood:1500000, shard:30}},
+    {id:'q13', title:'Океан крови', desc:'Собери 100 000 000 крови', type:'blood', target:100000000, reward:{blood:15000000, shard:80}},
+    // Уровни
+    {id:'q14', title:'Ведьма-новичок', desc:'Достигни 5 уровня', type:'level', target:5, reward:{blood:300}},
+    {id:'q15', title:'Ведьма с опытом', desc:'Достигни 10 уровня', type:'level', target:10, reward:{blood:1200, shard:2}},
+    {id:'q16', title:'Тёмная ведунья', desc:'Достигни 20 уровня', type:'level', target:20, reward:{blood:6000, shard:5}},
+    {id:'q17', title:'Колдунья', desc:'Достигни 30 уровня', type:'level', target:30, reward:{blood:20000, shard:10}},
+    {id:'q18', title:'Ведьма-мастерица', desc:'Достигни 50 уровня', type:'level', target:50, reward:{blood:100000, shard:25}},
+    {id:'q19', title:'Повелительница', desc:'Достигни 70 уровня', type:'level', target:70, reward:{blood:500000, shard:60}},
+    {id:'q20', title:'Владычица Шабаша', desc:'Достигни 100 уровня', type:'level', target:100, reward:{blood:5000000, shard:200}},
+    // Улучшения
+    {id:'q21', title:'Прокачка силы', desc:'Купи 10 улучшений «Сила тапа»', type:'upgrade:tap', target:10, reward:{blood:1500}},
+    {id:'q22', title:'Кровавый мастер', desc:'Купи 20 улучшений «Кровавый множитель»', type:'upgrade:blood', target:20, reward:{blood:10000, shard:3}},
+    {id:'q23', title:'Автоматизация', desc:'Купи 10 улучшений «Автоклик»', type:'upgrade:auto', target:10, reward:{blood:20000, shard:5}},
+    {id:'q24', title:'Критический удар', desc:'Купи 20 улучшений «Крит»', type:'upgrade:crit', target:20, reward:{blood:30000, shard:8}},
+    // Осколки
+    {id:'q25', title:'Первый осколок', desc:'Собери 10 осколков', type:'shard', target:10, reward:{blood:5000}},
+    {id:'q26', title:'Коллекционер', desc:'Собери 50 осколков', type:'shard', target:50, reward:{blood:30000, shard:10}},
+    {id:'q27', title:'Хранитель кристаллов', desc:'Собери 150 осколков', type:'shard', target:150, reward:{blood:200000, shard:25}},
+    {id:'q28', title:'Богач', desc:'Собери 1 000 000 крови', type:'blood', target:1000000, reward:{blood:100000, shard:20}}
+  ];
+
+  // Сортировка квестов: готовые к получению наверх, выполненные вниз
+  const _origRenderQuests = window.renderQuests;
+  window.renderQuests = function(){
+    if(!state) return;
+    const list=document.getElementById('quest-list');
+    if(!list) return;
+    list.innerHTML='';
+    // сортировка
+    const sorted = QUESTS.slice().sort((a,b)=>{
+      const ad = state.quests[a.id]==='done'?1:0;
+      const bd = state.quests[b.id]==='done'?1:0;
+      if(ad!==bd) return ad-bd; // выполненные вниз
+      const ap = questProgress(a)>=a.target?1:0;
+      const bp = questProgress(b)>=b.target?1:0;
+      if(ap!==bp) return bp-ap; // готовые к получению наверх
+      return 0;
+    });
+    sorted.forEach(q=>{
+      const prog=Math.min(questProgress(q), q.target);
+      const done=state.quests[q.id]==='done';
+      const can=prog>=q.target && !done;
+      const el=document.createElement('div');
+      el.className='quest'+(done?' done':'');
+      const pct=Math.min(100,(prog/q.target)*100);
+      el.innerHTML=`
+        <div style="flex:1;">
+          <div class="t">${q.title}</div>
+          <div class="d">${q.desc}</div>
+          <div class="r">Награда: 🩸${fmt(q.reward.blood||0)}${q.reward.shard?' 💎'+q.reward.shard:''}</div>
+          <div class="pb"><div class="pf" style="width:${pct}%"></div></div>
+          <div class="d" style="margin-top:2px;">${fmt(prog)} / ${fmt(q.target)}</div>
+        </div>
+        <button ${done?'disabled':''} class="${can?'gold':''}">${done?'Готово':(can?'Забрать':'Ждём')}</button>
+      `;
+      el.querySelector('button').onclick=()=>{
+        if(!can||done) return;
+        state.quests[q.id]='done';
+        state.blood+=q.reward.blood||0;
+        state.totalBloodEarned+=q.reward.blood||0;
+        state.shard+=q.reward.shard||0;
+        AudioSys.coin(); Vibro.lvl();
+        saveGame(); renderQuests(); updateTopUI(); checkQuestsAuto();
+        toast('Награда получена!');
+      };
+      list.appendChild(el);
+    });
+  };
+
+  /* ---------- 5. МУЗЫКА — нормальный синт-эмбиент (без дозиметра) ---------- */
+  // Полностью отключаем старую музыку и запускаем новую
+  window.stopMysticMusic = function(){};
+  window.startMysticMusic = function(){};
+  let synthCtx=null, synthGain=null, synthTimer=null, synthPlaying=false, synthOscs=[];
+
+  function buildSynth(){
+    if(synthCtx) return synthCtx;
+    try{ synthCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ synthCtx=null; return null; }
+    synthGain=synthCtx.createGain();
+    synthGain.gain.value=0;
+    synthGain.connect(synthCtx.destination);
+    return synthCtx;
+  }
+  function playChord(freqs, duration, type, gainVal){
+    const c=buildSynth(); if(!c) return;
+    const t0=c.currentTime;
+    freqs.forEach(f=>{
+      const o=c.createOscillator(); o.type=type; o.frequency.value=f;
+      const g=c.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(gainVal, t0+0.6);
+      g.gain.linearRampToValueAtTime(gainVal*0.7, t0+duration-1);
+      g.gain.linearRampToValueAtTime(0, t0+duration);
+      o.connect(g); g.connect(synthGain);
+      o.start(t0); o.stop(t0+duration+0.5);
+      synthOscs.push(o);
+    });
+  }
+  // Тёмный синт-эмбиент: смена аккордов каждые 8 секунд
+  const progression = [
+    [55, 82.41, 110],       // Am-like
+    [58.27, 87.31, 116.54], // Bb
+    [49, 73.42, 98],        // Gm
+    [65.41, 98, 130.81]     // C
+  ];
+  let progIdx = 0;
+
+  window.startMysticMusic = function(){
+    if(!state||!state.settings||!state.settings.music) return;
+    if(synthPlaying) return;
+    const c=buildSynth(); if(!c) return;
+    if(c.state==='suspended') c.resume().catch(()=>{});
+    synthPlaying=true;
+    const vol=0.06*((state.settings.volume||100)/100);
+    synthGain.gain.linearRampToValueAtTime(vol, c.currentTime+1.5);
+    // Первый аккорд
+    playChord(progression[0], 8, 'sine', 0.9);
+    progIdx = 1;
+    clearInterval(synthTimer);
+    synthTimer = setInterval(()=>{
+      if(!synthPlaying) return;
+      if(!state||!state.settings.music){ synthPlaying=false; return; }
+      const chord = progression[progIdx % progression.length];
+      progIdx++;
+      playChord(chord, 8, 'sine', 0.9);
+      // тонкий "шум" через треугольник для мягкости
+      playChord([chord[0]*2], 8, 'triangle', 0.15);
+    }, 8000);
+  };
+  window.stopMysticMusic = function(){
+    synthPlaying=false;
+    clearInterval(synthTimer);
+    if(synthGain && synthCtx){
+      try{ synthGain.gain.linearRampToValueAtTime(0, synthCtx.currentTime+0.4); }catch(e){}
+    }
+    synthOscs.forEach(o=>{ try{ o.stop(); o.disconnect(); }catch(e){} });
+    synthOscs=[];
+  };
+  // заменяем applySettings, чтобы управлять новым движком
+  window.applySettings = function(){
+    if(!state) return;
+    AudioSys.setSfx(state.settings.sfx);
+    AudioSys.setVol((state.settings.volume||0)/100);
+    if(synthGain && synthCtx){
+      try{
+        const v=0.06*((state.settings.volume||0)/100);
+        synthGain.gain.linearRampToValueAtTime(v, synthCtx.currentTime+0.2);
+      }catch(e){}
+    }
+    if(state.settings.music) startMysticMusic(); else stopMysticMusic();
+  };
+
+  // Запуск музыки по жесту
+  ['click','touchstart','keydown'].forEach(evt=>{
+    window.addEventListener(evt, ()=>{
+      try{ const c=buildSynth(); if(c&&c.state==='suspended') c.resume().catch(()=>{}); }catch(e){}
+      if(state && state.settings && state.settings.music) startMysticMusic();
+    }, {passive:true});
+  });
+
+  /* ---------- 6. КНОПКА-ВЕДЬМА: реакция (волна + пружина) ---------- */
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const btn = document.getElementById('witch-btn');
+    if(!btn) return;
+    // Убираем старые обработчики? Нельзя легко — просто перехватим и добавим визуал
+    btn.addEventListener('click', (e)=>{
+      btn.classList.remove('pressed','tap-wave');
+      void btn.offsetWidth;
+      btn.classList.add('pressed','tap-wave');
+    }, {capture:true});
+    btn.addEventListener('touchstart', (e)=>{
+      btn.classList.remove('pressed','tap-wave');
+      void btn.offsetWidth;
+      btn.classList.add('pressed','tap-wave');
+    }, {capture:true, passive:true});
+  });
+
+  /* ---------- 7. ПОЛЗУНОК ГРОМКОСТИ — заполнение до 100 ---------- */
+  function updateVolumeSlider(){
+    const slider = document.getElementById('set-vol');
+    if(!slider) return;
+    slider.style.setProperty('--vol', slider.value + '%');
+  }
+  document.addEventListener('input', (e)=>{
+    if(e.target && e.target.id==='set-vol'){
+      updateVolumeSlider();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', ()=>{
+    setTimeout(updateVolumeSlider, 100);
+  });
+
+  /* ---------- 8. РЕДАКТИРОВАНИЕ ПРОФИЛЯ (ник + аватарка) ---------- */
+  function openProfileModal(){
+    if(!state) return;
+    const modal = document.getElementById('profile-modal');
+    if(!modal) return;
+    document.getElementById('pm-nick').value = state.nick;
+    document.getElementById('pm-avatar-img').src = state.avatarData || '';
+    modal.classList.add('show');
+  }
+  function bindProfileModal(){
+    const modal = document.getElementById('profile-modal');
+    if(!modal) return;
+    document.getElementById('pm-save').onclick=()=>{
+      const nick = document.getElementById('pm-nick').value.trim() || 'Ведьма';
+      state.nick = nick;
+      saveGame();
+      if(document.getElementById('top-nick')) document.getElementById('top-nick').textContent = nick;
+      modal.classList.remove('show');
+      Vibro.lvl(); AudioSys.coin();
+      toast('Профиль сохранён');
+    };
+    document.getElementById('pm-cancel').onclick=()=>{ modal.classList.remove('show'); Vibro.tap(); };
+    document.getElementById('pm-avatar').onclick=()=>{ document.getElementById('pm-file').click(); };
+    document.getElementById('pm-file').onchange=(e)=>{
+      const f=e.target.files[0]; if(!f) return;
+      const r=new FileReader();
+      r.onload=()=>{
+        state.avatarData=r.result;
+        document.getElementById('pm-avatar-img').src=r.result;
+        const topImg=document.getElementById('top-avatar-img');
+        if(topImg) topImg.src=r.result;
+        saveGame();
+        Vibro.lvl(); AudioSys.coin();
+      };
+      r.readAsDataURL(f);
+    };
+    // клик по верхнему аватару — тоже открывает модалку
+    document.addEventListener('click', (e)=>{
+      const t = e.target;
+      if(t && t.id==='top-avatar-img'){ openProfileModal(); }
+      if(t && t.id==='edit-profile-btn'){ openProfileModal(); }
+    });
+  }
+
+  // Модалка + кнопка редактирования в top-bar
+  function ensureProfileUI(){
+    // модалка
+    if(!document.getElementById('profile-modal')){
+      const modal = document.createElement('div');
+      modal.id='profile-modal';
+      modal.innerHTML=`
+        <div class="pm-card">
+          <h2>Профиль ведьмы</h2>
+          <div class="pm-avatar" id="pm-avatar">
+            <img id="pm-avatar-img" alt="">
+          </div>
+          <div class="muted center" style="margin-bottom:6px;">Нажми на аватар, чтобы изменить</div>
+          <input id="pm-nick" placeholder="Ник" maxlength="16">
+          <input type="file" id="pm-file" accept="image/*" style="display:none;">
+          <div class="pm-row">
+            <button class="ghost" id="pm-cancel">Отмена</button>
+            <button class="primary" id="pm-save">Сохранить</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    // кнопка редактирования на top-avatar
+    const topAvatar = document.querySelector('.top-avatar');
+    if(topAvatar && !document.getElementById('edit-profile-btn')){
+      const btn = document.createElement('button');
+      btn.id='edit-profile-btn';
+      btn.innerHTML='✎';
+      btn.title='Редактировать профиль';
+      topAvatar.style.position='relative';
+      topAvatar.appendChild(btn);
+    }
+  }
+
+  /* ---------- 9. ВИБРАЦИЯ — усилить и привязать ---------- */
+  // Vibro уже есть, но убедимся что использует state.settings.vibro
+  // Добавим вибро на нажатия всех кнопок и тапы
+  document.addEventListener('click', (e)=>{
+    if(e.target && e.target.tagName==='BUTTON'){
+      if(window.Vibro) Vibro.tap();
+    }
+  }, {capture:true});
+
+  /* ---------- 10. ИНИЦИАЛИЗАЦИЯ ПОСЛЕ DOM ---------- */
+  function initPatch(){
+    ensureProfileUI();
+    bindProfileModal();
+    // Обновим квесты и ведьму
+    if(window.state){
+      updateTopUI();
+      renderWitch && renderWitch();
+      renderQuests && renderQuests();
+      renderShop && renderShop();
+    }
+    // Перерисовать witch-art после загрузки SVG
+    const wa = document.getElementById('witch-art');
+    if(wa && window.state){
+      wa.innerHTML = svgWitch(state.level);
+    }
+    updateVolumeSlider();
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', ()=>setTimeout(initPatch, 200));
+  } else {
+    setTimeout(initPatch, 200);
+  }
+  // На случай переключения уровней — перехватываем renderWitch
+  const _origRenderWitch = window.renderWitch;
+  window.renderWitch = function(){
+    if(!state) return;
+    const wa = document.getElementById('witch-art');
+    if(wa) wa.innerHTML = svgWitch(state.level);
+  };
+
+})();
+</script>
 </body>
 </html>
