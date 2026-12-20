@@ -8,38 +8,26 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:#000000;
-    --panel:#0d0d10;
-    --panel2:#15151b;
-    --silver:#d9dde3;
-    --silver2:#8b9099;
-    --blood:#b3121b;
-    --blood2:#ff2b38;
-    --gold:#e8c15a;
-    --ok:#3ddc84;
+    --bg:#000000; --panel:#0d0d10; --panel2:#15151b;
+    --silver:#d9dde3; --silver2:#8b9099;
+    --blood:#b3121b; --blood2:#ff2b38; --gold:#e8c15a; --ok:#3ddc84;
     --shadow:0 0 24px rgba(179,18,27,.45);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--silver);
     font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
     overscroll-behavior:none; min-height:100%;}
-  body{
-    background:
+  body{background:
       radial-gradient(circle at 50% -10%, rgba(179,18,27,.25), transparent 55%),
       radial-gradient(circle at 50% 110%, rgba(120,120,140,.12), transparent 60%),
-      #000;
-    background-attachment:fixed;
-  }
-  #app{max-width:960px;margin:0 auto;padding:12px;min-height:100vh;
-    display:flex;flex-direction:column;}
+      #000; background-attachment:fixed;}
+  #app{max-width:960px;margin:0 auto;padding:12px;min-height:100vh;display:flex;flex-direction:column;}
   .screen{display:none;animation:fade .35s ease;}
   .screen.active{display:flex;flex-direction:column;flex:1;}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
   .logo-wrap{display:flex;justify-content:center;align-items:center;margin:10px 0;}
   .logo-img{max-width:78%;width:420px;filter:drop-shadow(0 0 18px rgba(179,18,27,.55));}
   .logo-svg{width:min(72vw,360px);height:auto;filter:drop-shadow(0 0 18px rgba(179,18,27,.55));}
-
   .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid #2a2a33;border-radius:16px;padding:14px;
     box-shadow:0 8px 30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.02);}
@@ -48,46 +36,38 @@
   h1{font-size:22px;color:var(--silver);text-shadow:0 0 12px rgba(179,18,27,.6);}
   h2{font-size:17px;color:var(--gold);}
   .muted{color:var(--silver2);font-size:13px;line-height:1.5;}
-
-  button{
-    font-family:inherit;font-size:15px;cursor:pointer;border-radius:12px;
+  button{font-family:inherit;font-size:15px;cursor:pointer;border-radius:12px;
     border:1px solid #3a3a46;color:var(--silver);
     background:linear-gradient(180deg,#23232c,#111116);
     padding:12px 16px;transition:.15s;width:100%;margin-top:8px;
-    box-shadow:0 2px 0 #000, 0 0 0 rgba(179,18,27,0);
-  }
+    box-shadow:0 2px 0 #000;}
   button:hover{transform:translateY(-1px);border-color:var(--blood);}
   button:active{transform:translateY(1px);}
   button.primary{background:linear-gradient(180deg,#c2171f,#7a0c12);
     border-color:#ff3b47;color:#fff;box-shadow:0 0 22px rgba(179,18,27,.5);}
   button.ghost{background:transparent;border-color:#333;}
   button:disabled{opacity:.45;cursor:not-allowed;transform:none;}
-
-  input{
-    width:100%;padding:12px 14px;margin-top:8px;border-radius:12px;
-    border:1px solid #33333f;background:#0a0a0d;color:var(--silver);
-    font-size:15px;outline:none;
-  }
+  input{width:100%;padding:12px 14px;margin-top:8px;border-radius:12px;
+    border:1px solid #33333f;background:#0a0a0d;color:var(--silver);font-size:15px;outline:none;}
   input:focus{border-color:var(--blood);box-shadow:0 0 0 3px rgba(179,18,27,.25);}
-
   #screen-launcher{align-items:center;justify-content:center;text-align:center;}
   .loader-bar{width:min(80vw,420px);height:14px;border-radius:10px;background:#15151b;
     border:1px solid #2a2a33;overflow:hidden;margin-top:18px;}
   .loader-fill{height:100%;width:0%;background:linear-gradient(90deg,#7a0c12,#ff2b38,#d9dde3);
     box-shadow:0 0 18px #ff2b38;transition:width .25s;}
   .loader-text{margin-top:10px;font-size:13px;color:var(--silver2);}
-
+  #boot-error{margin-top:14px;max-width:420px;color:#ff6b73;font-size:12px;
+    white-space:pre-wrap;word-break:break-word;display:none;background:#12070a;
+    border:1px solid #5a1016;border-radius:10px;padding:8px;text-align:left;}
   .hud{display:flex;gap:8px;align-items:center;justify-content:space-between;
     flex-wrap:wrap;margin-bottom:10px;}
   .hud .badge{background:#0e0e13;border:1px solid #2b2b35;border-radius:999px;
     padding:6px 12px;font-size:13px;display:flex;gap:6px;align-items:center;}
   .badge b{color:var(--gold);}
-
   .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
   .tabs button{width:auto;flex:1;margin-top:0;padding:10px 8px;font-size:13px;}
   .tabs button.active{background:linear-gradient(180deg,#2a1114,#150809);
     border-color:var(--blood);color:#fff;}
-
   .chars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
   .char-card{background:#0e0e13;border:1px solid #2b2b35;border-radius:14px;
     padding:12px;text-align:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
@@ -97,7 +77,6 @@
   .char-card .name{font-weight:bold;margin-top:6px;}
   .char-card .role{font-size:12px;color:var(--silver2);}
   .stat{font-size:12px;color:var(--silver2);display:flex;justify-content:space-between;margin-top:4px;}
-
   .battle-field{position:relative;background:
     radial-gradient(circle at 50% 0%, rgba(179,18,27,.25), transparent 60%),
     linear-gradient(180deg,#0a0a0d,#111116);
@@ -118,7 +97,6 @@
   .flash{animation:flash .3s;}
   @keyframes flash{0%{filter:brightness(1)}50%{filter:brightness(2.6) drop-shadow(0 0 20px #ff2b38)}
     100%{filter:brightness(1)}}
-
   .list{display:flex;flex-direction:column;gap:8px;}
   .item{background:#0e0e13;border:1px solid #2b2b35;border-radius:12px;
     padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
@@ -126,7 +104,6 @@
   .item .title{font-weight:bold;}
   .item .desc{font-size:12px;color:var(--silver2);}
   .item button{width:auto;margin:0;padding:8px 12px;font-size:13px;}
-
   #tutorial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);
     display:none;align-items:center;justify-content:center;padding:18px;z-index:100;}
   #tutorial-overlay.show{display:flex;}
@@ -134,18 +111,13 @@
     border:1px solid var(--blood);border-radius:18px;padding:18px;
     box-shadow:var(--shadow);animation:fade .3s;}
   .tut-step{font-size:12px;color:var(--gold);letter-spacing:1px;}
-
   #fx{position:fixed;inset:0;pointer-events:none;z-index:50;}
-
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
     background:#16161d;border:1px solid var(--blood);color:var(--silver);
     padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:200;}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-
-  .row{display:flex;gap:8px;}
-  .row > *{flex:1;}
-  .center{text-align:center;}
-  .hidden{display:none !important;}
+  .row{display:flex;gap:8px;} .row > *{flex:1;}
+  .center{text-align:center;} .hidden{display:none !important;}
   small.err{color:var(--blood2);font-size:13px;display:block;margin-top:6px;min-height:18px;}
 </style>
 </head>
@@ -154,11 +126,12 @@
 <div id="toast"></div>
 
 <div id="app">
-
   <section id="screen-launcher" class="screen active">
     <div class="logo-wrap" id="launcher-logo"></div>
     <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
     <div class="loader-text" id="loader-text">Инициализация...</div>
+    <div id="boot-error"></div>
+    <button class="primary hidden" id="btn-boot-continue" style="max-width:420px;">Продолжить</button>
     <div class="muted center" style="margin-top:18px;max-width:360px;">
       Тёмный ковен пробуждается. Готовься войти в Шабаш.
     </div>
@@ -205,7 +178,6 @@
       <span class="badge">💰 <b id="g-gold">0</b></span>
       <span class="badge">⭐ <b id="g-level">1</b></span>
     </div>
-
     <div class="tabs">
       <button data-tab="story" class="active">Сюжет</button>
       <button data-tab="quests">Квесты</button>
@@ -213,18 +185,15 @@
       <button data-tab="inventory">Инвентарь</button>
       <button data-tab="shop">Магазин</button>
     </div>
-
     <div class="panel tab-content" id="tab-story">
       <h2 id="story-title">Глава I. Пробуждение</h2>
       <p class="muted" id="story-text"></p>
       <button class="primary" id="btn-advance-story">Продолжить историю</button>
     </div>
-
     <div class="panel tab-content hidden" id="tab-quests">
       <h2>Задания ковена</h2>
       <div class="list" id="quest-list"></div>
     </div>
-
     <div class="panel tab-content hidden" id="tab-battle">
       <div class="battle-field">
         <div class="center">
@@ -248,17 +217,14 @@
       <div class="battle-log" id="battle-log"></div>
       <button class="ghost hidden" id="btn-flee">Покинуть бой</button>
     </div>
-
     <div class="panel tab-content hidden" id="tab-inventory">
       <h2>Инвентарь</h2>
       <div class="list" id="inv-list"></div>
     </div>
-
     <div class="panel tab-content hidden" id="tab-shop">
       <h2>Лавка теней</h2>
       <div class="list" id="shop-list"></div>
     </div>
-
     <button class="ghost" id="btn-back-menu" style="margin-top:12px;">← В меню</button>
   </section>
 
@@ -301,7 +267,6 @@
     </div>
     <button class="ghost" id="btn-settings-back" style="margin-top:12px;">← Назад</button>
   </section>
-
 </div>
 
 <div id="tutorial-overlay">
@@ -316,11 +281,33 @@
 
 <script>
 /* ============================================================
-   Ведьмин Шабаш — CHIPS Edition
+   Ведьмин Шабаш — CHIPS Edition (исправленный запуск)
    ============================================================ */
 
-<link rel="icon" href="logo.png">
+const LOGO_URL = ''; // пусто = SVG CHIPS; либо 'logo.png'
 
+function showBootError(err){
+  const box = document.getElementById('boot-error');
+  if(!box) return;
+  box.style.display = 'block';
+  box.textContent = 'Ошибка запуска: ' + (err && err.stack ? err.stack : err);
+  const btn = document.getElementById('btn-boot-continue');
+  if(btn){
+    btn.classList.remove('hidden');
+    btn.onclick = ()=>{ try{ finishLauncher(); }catch(e){ showBootError(e); } };
+  }
+}
+
+window.addEventListener('error', (e)=>{
+  console.error('Window error:', e.error || e.message);
+  showBootError(e.error || e.message);
+});
+window.addEventListener('unhandledrejection', (e)=>{
+  console.error('Unhandled rejection:', e.reason);
+  showBootError(e.reason);
+});
+
+/* ---------- ЛОГОТИП ---------- */
 function logoSVG(){
   return `
   <svg class="logo-svg" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg">
@@ -340,8 +327,7 @@ function logoSVG(){
         <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     <g filter="url(#glow)" font-family="Georgia, serif" font-weight="900" font-size="150" text-anchor="middle">
-      <text x="310" y="145" fill="url(#metal)" stroke="#000" stroke-width="4"
-        letter-spacing="8">CHIPS</text>
+      <text x="310" y="145" fill="url(#metal)" stroke="#000" stroke-width="4" letter-spacing="8">CHIPS</text>
       <path d="M160 25 C 190 45, 195 75, 185 100 C 202 83, 210 60, 206 33 Z" fill="url(#blood)"/>
       <path d="M330 55 L 342 78 L 330 96 L 318 78 Z" fill="url(#blood)"/>
       <path d="M330 96 L 338 108 L 330 120 L 322 108 Z" fill="url(#blood)" opacity=".9"/>
@@ -350,15 +336,46 @@ function logoSVG(){
 }
 function injectLogo(el){
   if(!el) return;
-  if(LOGO_URL){
-    el.innerHTML = `<img class="logo-img" src="${LOGO_URL}" alt="CHIPS">`;
-  } else {
-    el.innerHTML = logoSVG();
-  }
+  try{
+    if(LOGO_URL){
+      const img = new Image();
+      img.onload = ()=>{ el.innerHTML = ''; el.appendChild(img); };
+      img.onerror = ()=>{ el.innerHTML = logoSVG(); };
+      img.className = 'logo-img';
+      img.alt = 'CHIPS';
+      img.src = LOGO_URL;
+    } else {
+      el.innerHTML = logoSVG();
+    }
+  }catch(e){ console.warn('logo', e); }
 }
-['launcher-logo','auth-logo','menu-logo'].forEach(id=>injectLogo(document.getElementById(id)));
+function injectAllLogos(){
+  ['launcher-logo','auth-logo','menu-logo'].forEach(id=>{
+    injectLogo(document.getElementById(id));
+  });
+}
 
-/* ---------- БАЗА АККАУНТОВ ---------- */
+/* ---------- ХЭШ ---------- */
+async function hashPass(pass, salt){
+  const enc = new TextEncoder();
+  const data = enc.encode(salt + '::' + pass + '::chips');
+  try{
+    if(window.isSecureContext && window.crypto && crypto.subtle && crypto.subtle.digest){
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){ console.warn('subtle fail, fallback', e); }
+  let h1 = 0, h2 = 0;
+  for(let i=0;i<data.length;i++){
+    const c = data[i];
+    h1 = (h1*31 + c)|0;
+    h2 = (h2*131 + c + i)|0;
+  }
+  return 'f' + Math.abs(h1).toString(16) + Math.abs(h2).toString(16);
+}
+function randSalt(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+
+/* ---------- ХРАНИЛИЩЕ ---------- */
 const DB_KEY = 'chips_witch_accounts_v1';
 const SESSION_KEY = 'chips_witch_session_v1';
 
@@ -367,37 +384,17 @@ function loadDB(){
   catch(e){ return {}; }
 }
 function saveDB(db){
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  catch(e){ console.warn('saveDB', e); }
 }
 
-async function hashPass(pass, salt){
-  const enc = new TextEncoder();
-  const data = enc.encode(salt + '::' + pass + '::chips');
-  if(window.crypto && crypto.subtle){
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-  }
-  let h = 0;
-  for(const c of salt+pass+'chips'){ h = (h*31 + c.charCodeAt(0))|0; }
-  return 'x'+Math.abs(h).toString(16);
-}
-function randSalt(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
-
-/* ---------- СОСТОЯНИЕ ---------- */
 const DEFAULT_STATE = {
-  charId: 'mora',
-  level: 1,
-  xp: 0,
-  gold: 50,
-  hp: 100,
-  maxHp: 100,
+  charId: 'mora', level: 1, xp: 0, gold: 50,
+  hp: 100, maxHp: 100,
   inventory: { herb: 2, potion: 1, seal: 0 },
-  quests: {},
-  storyChapter: 0,
-  tutorialDone: false,
+  quests: {}, storyChapter: 0, tutorialDone: false,
   settings: { music: true, sfx: true, volume: 70 },
-  defeatedCount: 0,
-  unlockedChars: ['mora']
+  defeatedCount: 0, unlockedChars: ['mora']
 };
 
 let currentUser = null;
@@ -436,15 +433,17 @@ const AudioSys = (()=>{
   }
   function tone(freq, dur, type='sine', gainVal=0.2, when=0){
     const c = ensureCtx(); if(!c || !sfxOn) return;
-    const t0 = c.currentTime + when;
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = type; osc.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(gainVal*vol, t0+0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
-    osc.connect(g); g.connect(c.destination);
-    osc.start(t0); osc.stop(t0+dur+0.02);
+    try{
+      const t0 = c.currentTime + when;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(gainVal*vol, t0+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t0); osc.stop(t0+dur+0.02);
+    }catch(e){ console.warn('tone', e); }
   }
   function sfxClick(){ tone(520,0.08,'triangle',0.15); }
   function sfxHit(){ tone(140,0.18,'sawtooth',0.22); tone(90,0.25,'square',0.12,0.02); }
@@ -452,26 +451,25 @@ const AudioSys = (()=>{
   function sfxWin(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.25,'triangle',0.18,i*0.08)); }
   function sfxLose(){ [300,220,150].forEach((f,i)=>tone(f,0.35,'sawtooth',0.18,i*0.12)); }
   function sfxBuy(){ tone(880,0.1,'square',0.12); tone(1180,0.12,'square',0.1,0.06); }
-
   function startMusic(){
     if(musicOn) return;
     const c = ensureCtx(); if(!c) return;
-    musicOn = true;
-    const master = c.createGain();
-    master.gain.value = 0.10 * vol;
-    master.connect(c.destination);
-    const drone = c.createOscillator();
-    drone.type='sine'; drone.frequency.value=55;
-    const dGain = c.createGain(); dGain.gain.value=0.5;
-    drone.connect(dGain); dGain.connect(master); drone.start();
-    const drone2 = c.createOscillator();
-    drone2.type='sine'; drone2.frequency.value=82.5;
-    const d2Gain = c.createGain(); d2Gain.gain.value=0.25;
-    drone2.connect(d2Gain); d2Gain.connect(master); drone2.start();
-    const lfo = c.createOscillator(); lfo.frequency.value=0.08;
-    const lfoGain = c.createGain(); lfoGain.gain.value=0.3;
-    lfo.connect(lfoGain); lfoGain.connect(master.gain); lfo.start();
-    musicNodes = [drone, drone2, lfo, master, dGain, d2Gain, lfoGain];
+    try{
+      musicOn = true;
+      const master = c.createGain();
+      master.gain.value = 0.10 * vol;
+      master.connect(c.destination);
+      const drone = c.createOscillator(); drone.type='sine'; drone.frequency.value=55;
+      const dGain = c.createGain(); dGain.gain.value=0.5;
+      drone.connect(dGain); dGain.connect(master); drone.start();
+      const drone2 = c.createOscillator(); drone2.type='sine'; drone2.frequency.value=82.5;
+      const d2Gain = c.createGain(); d2Gain.gain.value=0.25;
+      drone2.connect(d2Gain); d2Gain.connect(master); drone2.start();
+      const lfo = c.createOscillator(); lfo.frequency.value=0.08;
+      const lfoGain = c.createGain(); lfoGain.gain.value=0.3;
+      lfo.connect(lfoGain); lfoGain.connect(master.gain); lfo.start();
+      musicNodes = [drone, drone2, lfo, master, dGain, d2Gain, lfoGain];
+    }catch(e){ console.warn('startMusic', e); musicOn=false; }
   }
   function stopMusic(){
     if(!musicOn) return;
@@ -480,56 +478,44 @@ const AudioSys = (()=>{
     musicNodes = [];
   }
   return {
-    ensureCtx,
-    setSfx(v){ sfxOn=!!v; },
-    setVolume(v){ vol = Math.max(0,Math.min(1,v)); },
+    ensureCtx, setSfx(v){ sfxOn=!!v; }, setVolume(v){ vol=Math.max(0,Math.min(1,v)); },
     click:sfxClick, hit:sfxHit, heal:sfxHeal, win:sfxWin, lose:sfxLose, buy:sfxBuy,
-    startMusic, stopMusic,
-    get musicOn(){ return musicOn; }
+    startMusic, stopMusic, get musicOn(){ return musicOn; }
   };
 })();
 
-/* ---------- ПЕРСОНАЖИ ---------- */
+/* ---------- ПЕРСОНАЖИ / ВРАГИ / СЮЖЕТ / КВЕСТЫ ---------- */
 const CHARACTERS = {
-  mora: {
-    id:'mora', name:'Морра', role:'Некромантия', avatar:'💀',
-    maxHp:110, attack:14, desc:'Вампиризм: часть урона возвращается как здоровье.',
+  mora:{ id:'mora', name:'Морра', role:'Некромантия', avatar:'💀', maxHp:110, attack:14,
+    desc:'Вампиризм: часть урона возвращается как здоровье.',
     skills:[
       {name:'Костяной шип', dmg:1.0, desc:'Обычный удар'},
       {name:'Похищение жизни', dmg:0.8, lifesteal:0.5, desc:'Вампиризм 50%'},
       {name:'Зелье', potion:true, desc:'Восстановить здоровье'}
-    ]
-  },
-  velvet: {
-    id:'velvet', name:'Вельвет', role:'Проклятия', avatar:'🕷',
-    maxHp:95, attack:12, desc:'Ослабляет врага ядом.',
+    ]},
+  velvet:{ id:'velvet', name:'Вельвет', role:'Проклятия', avatar:'🕷', maxHp:95, attack:12,
+    desc:'Ослабляет врага ядом.',
     skills:[
       {name:'Тёмный шёпот', dmg:1.0, desc:'Обычный удар'},
       {name:'Яд', dmg:0.6, poison:6, desc:'Яд на 3 хода'},
       {name:'Зелье', potion:true, desc:'Восстановить здоровье'}
-    ]
-  },
-  iris: {
-    id:'iris', name:'Ирис', role:'Пиромантия', avatar:'🔥',
-    maxHp:90, attack:18, desc:'Высокий урон, но меньше здоровья.',
+    ]},
+  iris:{ id:'iris', name:'Ирис', role:'Пиромантия', avatar:'🔥', maxHp:90, attack:18,
+    desc:'Высокий урон, но меньше здоровья.',
     skills:[
       {name:'Искра', dmg:1.0, desc:'Обычный удар'},
       {name:'Огненный шар', dmg:1.6, cost:10, desc:'Сильный урон (10 HP)'},
       {name:'Зелье', potion:true, desc:'Восстановить здоровье'}
-    ]
-  },
-  silva: {
-    id:'silva', name:'Сильва', role:'Природа', avatar:'🌿',
-    maxHp:120, attack:11, desc:'Лечится и ставит щит.',
+    ]},
+  silva:{ id:'silva', name:'Сильва', role:'Природа', avatar:'🌿', maxHp:120, attack:11,
+    desc:'Лечится и ставит щит.',
     skills:[
       {name:'Тернии', dmg:1.0, desc:'Обычный удар'},
       {name:'Щит коры', shield:12, desc:'Щит на 1 ход'},
       {name:'Зелье', potion:true, desc:'Восстановить здоровье'}
-    ]
-  }
+    ]}
 };
 
-/* ---------- ВРАГИ ---------- */
 const ENEMIES = [
   {name:'Болотный упырь', avatar:'🧟', hp:60, atk:8, gold:15, xp:10},
   {name:'Пепельная тварь', avatar:'👹', hp:85, atk:11, gold:22, xp:16},
@@ -538,7 +524,6 @@ const ENEMIES = [
   {name:'Демон Шабаша', avatar:'😈', hp:180, atk:21, gold:65, xp:48}
 ];
 
-/* ---------- СЮЖЕТ ---------- */
 const STORY = [
   { title:'Глава I. Пробуждение',
     text:'Ты — ведьма по имени Морра. После раскола ковена CHIPS ты очнулась в тёмном лесу без сил. Восстанови силу, победи врагов и найди первый фрагмент Печати Чипс.' },
@@ -550,7 +535,6 @@ const STORY = [
     text:'Печать собрана. Ты — новая Владычица Шабаша. CHIPS вечен. Конец истории — но Шабаш продолжается в бесконечных боях.' }
 ];
 
-/* ---------- КВЕСТЫ ---------- */
 const QUESTS = [
   { id:'q1', title:'Первая кровь', desc:'Победи 1 врага в бою.', type:'kill', target:1, reward:{gold:30, xp:15} },
   { id:'q2', title:'Сбор трав', desc:'Собери 3 ингредиента (травы) в бою.', type:'herb', target:3, reward:{gold:40, xp:20} },
@@ -560,30 +544,13 @@ const QUESTS = [
   { id:'q6', title:'Печать собрана', desc:'Найди 3 фрагмента Печати.', type:'seal', target:3, reward:{gold:200, xp:150, unlock:'silva'} }
 ];
 
-/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
-document.addEventListener('DOMContentLoaded', ()=>{
-  try{
-    if(window.Telegram && Telegram.WebApp){
-      Telegram.WebApp.ready();
-      Telegram.WebApp.expand();
-      if(Telegram.WebApp.setHeaderColor) Telegram.WebApp.setHeaderColor('#000000');
-    }
-  }catch(e){}
+/* ============================================================
+   ЗАПУСК — лаунчер стартует ПЕРВЫМ и изолирован от остального
+   ============================================================ */
+let bootDone = false;
 
-  setupFX();
-  runLauncher();
-  bindAuth();
-  bindMenu();
-  bindGame();
-  bindChars();
-  bindSettings();
-  bindTutorial();
-  bindTabs();
-  bindSfxClicks();
-});
-
-/* ---------- ЛАУНЧЕР ---------- */
 function runLauncher(){
+  injectAllLogos();
   const fill = document.getElementById('loader-fill');
   const text = document.getElementById('loader-text');
   const steps = [
@@ -595,45 +562,86 @@ function runLauncher(){
   ];
   let p = 0, i = 0;
   const timer = setInterval(()=>{
-    p += Math.random()*14 + 6;
-    if(p > 100) p = 100;
-    fill.style.width = p + '%';
-    if(p > i*20 && i < steps.length){ text.textContent = steps[i++]; }
-    if(p >= 100){
+    try{
+      p += Math.random()*14 + 6;
+      if(p > 100) p = 100;
+      if(fill) fill.style.width = p + '%';
+      if(p > i*20 && i < steps.length && text){ text.textContent = steps[i++]; }
+      if(p >= 100){
+        clearInterval(timer);
+        if(text) text.textContent = 'Готово.';
+        setTimeout(finishLauncher, 400);
+      }
+    }catch(e){
       clearInterval(timer);
-      setTimeout(()=>{
-        const sess = localStorage.getItem(SESSION_KEY);
-        if(sess){
-          const db = loadDB();
-          if(db[sess]){
-            currentUser = sess;
-            loadUserState(sess);
-            applySettings();
-            showScreen('screen-menu');
-            updateMenuUI();
-            if(!state.tutorialDone) startTutorial();
-            return;
-          }
-        }
-        showScreen('screen-auth');
-      }, 450);
+      showBootError(e);
     }
   }, 180);
+}
+
+function finishLauncher(){
+  if(bootDone) return;
+  bootDone = true;
+  try{
+    const sess = localStorage.getItem(SESSION_KEY);
+    if(sess){
+      const db = loadDB();
+      if(db[sess]){
+        currentUser = sess;
+        loadUserState(sess);
+        applySettings();
+        showScreen('screen-menu');
+        updateMenuUI();
+        if(!state.tutorialDone) startTutorial();
+        return;
+      }
+    }
+  }catch(e){ console.warn('session restore', e); }
+  showScreen('screen-auth');
 }
 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el = document.getElementById(id);
   if(el) el.classList.add('active');
-  window.scrollTo(0,0);
+  try{ window.scrollTo(0,0); }catch(e){}
 }
+
+/* ---------- СТАРТ ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Telegram init — максимально безопасно
+  try{
+    if(window.Telegram && Telegram.WebApp){
+      if(Telegram.WebApp.ready) Telegram.WebApp.ready();
+      if(Telegram.WebApp.expand) Telegram.WebApp.expand();
+      if(Telegram.WebApp.setHeaderColor){
+        try{ Telegram.WebApp.setHeaderColor('#000000'); }catch(e){}
+      }
+    }
+  }catch(e){ console.warn('telegram init', e); }
+
+  // Сначала — лаунчер (не должен зависеть ни от чего)
+  try{ runLauncher(); }catch(e){ showBootError(e); }
+
+  // Остальное — по частям, каждая в try/catch
+  try{ setupFX(); }catch(e){ console.warn('fx', e); }
+  try{ bindAuth(); }catch(e){ console.warn('auth', e); }
+  try{ bindMenu(); }catch(e){ console.warn('menu', e); }
+  try{ bindGame(); }catch(e){ console.warn('game', e); }
+  try{ bindChars(); }catch(e){ console.warn('chars', e); }
+  try{ bindSettings(); }catch(e){ console.warn('settings', e); }
+  try{ bindTutorial(); }catch(e){ console.warn('tutorial', e); }
+  try{ bindTabs(); }catch(e){ console.warn('tabs', e); }
+  try{ bindSfxClicks(); }catch(e){ console.warn('clicks', e); }
+});
 
 /* ---------- АВТОРИЗАЦИЯ ---------- */
 function bindAuth(){
-  document.getElementById('btn-login').onclick = doLogin;
-  document.getElementById('btn-register').onclick = doRegister;
-  document.getElementById('btn-guest').onclick = doGuest;
-  document.getElementById('auth-pass').addEventListener('keydown', e=>{
+  const $ = id=>document.getElementById(id);
+  $('btn-login').onclick = doLogin;
+  $('btn-register').onclick = doRegister;
+  $('btn-guest').onclick = doGuest;
+  $('auth-pass').addEventListener('keydown', e=>{
     if(e.key==='Enter') doLogin();
   });
 }
@@ -652,7 +660,7 @@ async function doRegister(){
   db[login] = { salt, hash, created: Date.now(), state: JSON.parse(JSON.stringify(DEFAULT_STATE)) };
   saveDB(db);
   currentUser = login;
-  localStorage.setItem(SESSION_KEY, login);
+  try{ localStorage.setItem(SESSION_KEY, login); }catch(e){}
   loadUserState(login);
   applySettings();
   AudioSys.ensureCtx();
@@ -672,7 +680,7 @@ async function doLogin(){
   const hash = await hashPass(pass, acc.salt);
   if(hash !== acc.hash){ err.textContent='Неверный пароль'; return; }
   currentUser = login;
-  localStorage.setItem(SESSION_KEY, login);
+  try{ localStorage.setItem(SESSION_KEY, login); }catch(e){}
   loadUserState(login);
   applySettings();
   AudioSys.ensureCtx();
@@ -688,7 +696,7 @@ function doGuest(){
     state: JSON.parse(JSON.stringify(DEFAULT_STATE)) };
   saveDB(db);
   currentUser = login;
-  localStorage.setItem(SESSION_KEY, login);
+  try{ localStorage.setItem(SESSION_KEY, login); }catch(e){}
   loadUserState(login);
   applySettings();
   AudioSys.ensureCtx();
@@ -700,20 +708,17 @@ function doGuest(){
 
 /* ---------- МЕНЮ ---------- */
 function bindMenu(){
-  document.getElementById('btn-play').onclick = ()=>{
+  const $ = id=>document.getElementById(id);
+  $('btn-play').onclick = ()=>{
     AudioSys.ensureCtx();
     showScreen('screen-game');
     renderGame();
   };
-  document.getElementById('btn-chars').onclick = ()=>{
-    renderChars(); showScreen('screen-chars');
-  };
-  document.getElementById('btn-settings').onclick = ()=>{
-    renderSettings(); showScreen('screen-settings');
-  };
-  document.getElementById('btn-logout').onclick = ()=>{
+  $('btn-chars').onclick = ()=>{ renderChars(); showScreen('screen-chars'); };
+  $('btn-settings').onclick = ()=>{ renderSettings(); showScreen('screen-settings'); };
+  $('btn-logout').onclick = ()=>{
     saveUserState();
-    localStorage.removeItem(SESSION_KEY);
+    try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
     currentUser = null; state = null;
     AudioSys.stopMusic();
     showScreen('screen-auth');
@@ -772,20 +777,16 @@ function bindGame(){
     saveUserState(); updateMenuUI(); showScreen('screen-menu');
   };
   document.getElementById('btn-advance-story').onclick = ()=>{
-    if(state.storyChapter < STORY.length-1){
-      state.storyChapter++;
-    }
-    saveUserState();
-    renderStory();
+    if(state.storyChapter < STORY.length-1) state.storyChapter++;
+    saveUserState(); renderStory();
   };
   document.querySelectorAll('#tab-battle .skills button').forEach(btn=>{
     btn.onclick = ()=> useSkill(parseInt(btn.dataset.skill,10));
   });
   document.getElementById('btn-flee').onclick = ()=>{
-    if(confirm('Покинуть бой? Враг останется ждать.')){ endBattle(false); }
+    if(window.confirm('Покинуть бой?')) endBattle(false);
   };
 }
-
 function bindTabs(){
   document.querySelectorAll('.tabs button').forEach(b=>{
     b.onclick = ()=>{
@@ -800,21 +801,11 @@ function bindTabs(){
     };
   });
 }
-
 function renderGame(){
   if(!state) return;
-  document.getElementById('g-char').textContent = (CHARACTERS[state.charId]||CHARACTERS.mora).name;
-  document.getElementById('g-hp').textContent = state.hp + '/' + state.maxHp;
-  document.getElementById('g-gold').textContent = state.gold;
-  document.getElementById('g-level').textContent = state.level;
-  renderStory();
-  renderQuests();
-  renderInventory();
-  renderShop();
-  renderBattleIdle();
+  updateGameHUD();
+  renderStory(); renderQuests(); renderInventory(); renderShop(); renderBattleIdle();
 }
-
-/* ---------- СЮЖЕТ ---------- */
 function renderStory(){
   const s = STORY[state.storyChapter] || STORY[0];
   document.getElementById('story-title').textContent = s.title;
@@ -831,15 +822,12 @@ function questProgress(q){
   if(q.type==='seal') return state.inventory.seal || 0;
   return 0;
 }
-function isQuestDone(q){
-  return state.quests[q.id]==='done';
-}
 function renderQuests(){
   const list = document.getElementById('quest-list');
   list.innerHTML = '';
   QUESTS.forEach(q=>{
     const prog = Math.min(questProgress(q), q.target);
-    const done = isQuestDone(q);
+    const done = state.quests[q.id]==='done';
     const can = prog >= q.target && !done;
     const item = document.createElement('div');
     item.className = 'item' + (done?' done':'');
@@ -863,9 +851,7 @@ function renderQuests(){
       if(q.reward.unlock && !state.unlockedChars.includes(q.reward.unlock)){
         state.unlockedChars.push(q.reward.unlock);
       }
-      saveUserState();
-      AudioSys.win();
-      toast('Награда получена!');
+      saveUserState(); AudioSys.win(); toast('Награда получена!');
       renderQuests(); renderInventory(); updateGameHUD();
     };
     list.appendChild(item);
@@ -878,18 +864,16 @@ function renderInventory(){
   list.innerHTML = '';
   const items = [
     {key:'herb', name:'Травы', icon:'🌿', desc:'Ингредиент для зелий'},
-    {key:'potion', name:'Зелье', icon:'🧪', desc:'Восстанавливает 50 HP (в бою — кнопка Зелье)'},
-    {key:'seal', name:'Фрагмент Печати Чипс', icon:'💠', desc:'Часть Печати, ключ к силе ковена'}
+    {key:'potion', name:'Зелье', icon:'🧪', desc:'Восстанавливает 50 HP'},
+    {key:'seal', name:'Фрагмент Печати Чипс', icon:'💠', desc:'Ключ к силе ковена'}
   ];
   items.forEach(it=>{
     const count = state.inventory[it.key] || 0;
     const row = document.createElement('div');
     row.className = 'item';
     row.innerHTML = `
-      <div>
-        <div class="title">${it.icon} ${it.name}</div>
-        <div class="desc">${it.desc}</div>
-      </div>
+      <div><div class="title">${it.icon} ${it.name}</div>
+      <div class="desc">${it.desc}</div></div>
       <div class="badge">× ${count}</div>
     `;
     list.appendChild(row);
@@ -900,7 +884,7 @@ function renderInventory(){
 const SHOP_ITEMS = [
   {key:'potion', name:'Зелье', icon:'🧪', price:30, desc:'+1 зелье'},
   {key:'herb', name:'Пучок трав', icon:'🌿', price:12, desc:'+1 трава'},
-  {key:'seal', name:'Фрагмент Печати', icon:'💠', price:150, desc:'+1 фрагмент (для квестов)'},
+  {key:'seal', name:'Фрагмент Печати', icon:'💠', price:150, desc:'+1 фрагмент'},
   {key:'heal', name:'Полное лечение', icon:'❤️', price:25, desc:'Восстановить HP'}
 ];
 function renderShop(){
@@ -910,10 +894,8 @@ function renderShop(){
     const row = document.createElement('div');
     row.className = 'item';
     row.innerHTML = `
-      <div>
-        <div class="title">${it.icon} ${it.name}</div>
-        <div class="desc">${it.desc}</div>
-      </div>
+      <div><div class="title">${it.icon} ${it.name}</div>
+      <div class="desc">${it.desc}</div></div>
       <button class="primary">💰 ${it.price}</button>
     `;
     row.querySelector('button').onclick = ()=>{
@@ -921,9 +903,7 @@ function renderShop(){
       state.gold -= it.price;
       if(it.key==='heal'){ state.hp = state.maxHp; }
       else { state.inventory[it.key] = (state.inventory[it.key]||0)+1; }
-      saveUserState();
-      AudioSys.buy();
-      toast('Куплено: ' + it.name);
+      saveUserState(); AudioSys.buy(); toast('Куплено: ' + it.name);
       updateGameHUD(); renderInventory(); renderQuests();
     };
     list.appendChild(row);
@@ -933,12 +913,13 @@ function renderShop(){
 /* ---------- ОПЫТ ---------- */
 function addXP(n){
   state.xp += n;
-  const need = state.level * 50;
+  let need = state.level * 50;
   while(state.xp >= need){
     state.xp -= need;
     state.level++;
     state.maxHp += 10;
     state.hp = state.maxHp;
+    need = state.level * 50;
     toast(`Уровень повышен! Теперь ${state.level}`);
   }
 }
@@ -952,7 +933,6 @@ function updateGameHUD(){
 
 /* ---------- БОЙ ---------- */
 let battle = null;
-
 function renderBattleIdle(){
   const ch = CHARACTERS[state.charId] || CHARACTERS.mora;
   document.getElementById('player-name').textContent = ch.name;
@@ -976,25 +956,19 @@ function renderBattleIdle(){
     log.appendChild(startBtn);
   }
 }
-
 function startBattle(){
   const ch = CHARACTERS[state.charId] || CHARACTERS.mora;
   const idx = Math.min(ENEMIES.length-1, Math.floor((state.level-1)/2) + Math.floor(Math.random()*2));
   const base = ENEMIES[idx];
   const scale = 1 + (state.level-1)*0.15;
   battle = {
-    enemy: {
-      name: base.name, avatar: base.avatar,
-      hp: Math.round(base.hp*scale), maxHp: Math.round(base.hp*scale),
-      atk: Math.round(base.atk*scale),
-      gold: Math.round(base.gold*scale), xp: Math.round(base.xp*scale),
-      poison: 0
-    },
-    player: {
-      name: ch.name, hp: state.hp, maxHp: state.maxHp,
-      atk: ch.attack, shield: 0, turn: 1
-    },
-    over: false
+    enemy:{ name:base.name, avatar:base.avatar,
+      hp:Math.round(base.hp*scale), maxHp:Math.round(base.hp*scale),
+      atk:Math.round(base.atk*scale), gold:Math.round(base.gold*scale),
+      xp:Math.round(base.xp*scale), poison:0 },
+    player:{ name:ch.name, hp:state.hp, maxHp:state.maxHp,
+      atk:ch.attack, shield:0, turn:1 },
+    over:false
   };
   document.getElementById('enemy-avatar').textContent = battle.enemy.avatar;
   document.getElementById('enemy-name').textContent = battle.enemy.name;
@@ -1003,13 +977,10 @@ function startBattle(){
   log.innerHTML = `<div>⚔ Бой начался: ${battle.enemy.name} (HP ${battle.enemy.maxHp})</div>`;
   updateBattleBars();
   document.querySelectorAll('#tab-battle .skills button').forEach((b,i)=>{
-    b.textContent = ch.skills[i].name;
-    b.disabled = false;
+    b.textContent = ch.skills[i].name; b.disabled = false;
   });
-  AudioSys.ensureCtx();
-  AudioSys.hit();
+  AudioSys.ensureCtx(); AudioSys.hit();
 }
-
 function logBattle(msg){
   const log = document.getElementById('battle-log');
   const d = document.createElement('div');
@@ -1017,7 +988,6 @@ function logBattle(msg){
   log.appendChild(d);
   log.scrollTop = log.scrollHeight;
 }
-
 function updateBattleBars(){
   if(!battle) return;
   const e = battle.enemy, p = battle.player;
@@ -1028,15 +998,12 @@ function updateBattleBars(){
   state.hp = Math.max(0, p.hp);
   updateGameHUD();
 }
-
 function useSkill(i){
   if(!battle || battle.over) return;
   const ch = CHARACTERS[state.charId] || CHARACTERS.mora;
-  const skill = ch.skills[i];
-  if(!skill) return;
+  const skill = ch.skills[i]; if(!skill) return;
   AudioSys.click();
   const p = battle.player, e = battle.enemy;
-
   if(skill.potion){
     if((state.inventory.potion||0) <= 0){ logBattle('❌ Нет зелий.'); return; }
     state.inventory.potion--;
@@ -1048,7 +1015,7 @@ function useSkill(i){
     logBattle(`🛡 ${skill.name}: щит ${skill.shield}`);
     AudioSys.heal();
   } else {
-    if(skill.cost && p.hp <= skill.cost){ logBattle('❌ Недостаточно HP для способности.'); return; }
+    if(skill.cost && p.hp <= skill.cost){ logBattle('❌ Недостаточно HP.'); return; }
     if(skill.cost) p.hp -= skill.cost;
     const crit = Math.random() < 0.15;
     let dmg = Math.round(p.atk * skill.dmg * (0.9 + Math.random()*0.2));
@@ -1061,15 +1028,12 @@ function useSkill(i){
       logBattle(`🩸 Вампиризм: +${heal} HP`);
     }
     if(skill.poison){ e.poison = skill.poison; logBattle(`☠ Враг отравлен на 3 хода`); }
-    AudioSys.hit();
-    shakeEnemy();
-    spawnHitFX();
+    AudioSys.hit(); shakeEnemy(); spawnHitFX();
   }
   updateBattleBars();
   if(e.hp <= 0){ winBattle(); return; }
   setTimeout(enemyTurn, 500);
 }
-
 function enemyTurn(){
   if(!battle || battle.over) return;
   const p = battle.player, e = battle.enemy;
@@ -1083,18 +1047,15 @@ function enemyTurn(){
   let dmg = Math.round(e.atk * (0.85 + Math.random()*0.3));
   if(p.shield > 0){
     const blocked = Math.min(p.shield, dmg);
-    dmg -= blocked;
-    p.shield = 0;
+    dmg -= blocked; p.shield = 0;
     logBattle(`🛡 Щит поглотил ${blocked} урона`);
   }
   p.hp -= dmg;
   logBattle(`👹 ${e.name} наносит ${dmg} урона`);
-  AudioSys.hit();
-  shakePlayer();
+  AudioSys.hit(); shakePlayer();
   updateBattleBars();
   if(p.hp <= 0){ loseBattle(); }
 }
-
 function winBattle(){
   battle.over = true;
   const e = battle.enemy;
@@ -1104,25 +1065,18 @@ function winBattle(){
   addXP(e.xp);
   if(Math.random()<0.5){ state.inventory.herb=(state.inventory.herb||0)+1; logBattle('🌿 Найдена трава'); }
   if(Math.random()<0.15){ state.inventory.seal=(state.inventory.seal||0)+1; logBattle('💠 Найден фрагмент Печати!'); }
-  AudioSys.win();
-  saveUserState();
-  endBattle(true);
+  AudioSys.win(); saveUserState(); endBattle(true);
 }
-
 function loseBattle(){
   battle.over = true;
-  logBattle('💀 Ты пала в бою... Возвращение в лагерь.');
+  logBattle('💀 Ты пала в бою...');
   state.hp = Math.max(10, Math.round(state.maxHp*0.3));
-  AudioSys.lose();
-  saveUserState();
-  endBattle(false);
+  AudioSys.lose(); saveUserState(); endBattle(false);
 }
-
 function endBattle(won){
   battle = null;
   document.getElementById('btn-flee').classList.add('hidden');
-  updateGameHUD();
-  renderQuests(); renderInventory();
+  updateGameHUD(); renderQuests(); renderInventory();
   setTimeout(()=>{
     if(won){
       const log = document.getElementById('battle-log');
@@ -1131,12 +1085,9 @@ function endBattle(won){
       btn.className='primary'; btn.textContent='⚔ Новый бой';
       btn.onclick = ()=> startBattle();
       log.appendChild(btn);
-    } else {
-      renderBattleIdle();
-    }
+    } else { renderBattleIdle(); }
   }, 400);
 }
-
 function shakeEnemy(){
   const el = document.getElementById('enemy-avatar');
   el.classList.remove('hit','flash'); void el.offsetWidth;
@@ -1150,18 +1101,17 @@ function shakePlayer(){
 
 /* ---------- ТУТОРИАЛ ---------- */
 const TUTORIAL = [
-  { title:'Добро пожаловать в Шабаш', text:'Ты — ведьма ковена CHIPS. Твоя цель — собрать Печать Чипс и победить Демона Шабаша.' },
-  { title:'Сюжет', text:'На вкладке «Сюжет» читай главы и нажимай «Продолжить историю», чтобы двигаться дальше.' },
-  { title:'Квесты', text:'На вкладке «Квесты» смотри задания. Когда прогресс достигнут — жми «Забрать» и получай золото, опыт и персонажей.' },
-  { title:'Бой', text:'На вкладке «Бой» жми «Начать бой», затем используй способности. Зелье лечит. Победа даёт золото, опыт и дроп.' },
-  { title:'Инвентарь и магазин', text:'В «Инвентаре» — твои ресурсы, в «Магазине» трать золото на зелья, травы и фрагменты Печати. Удачи, ведьма!' }
+  { title:'Добро пожаловать в Шабаш', text:'Ты — ведьма ковена CHIPS. Цель — собрать Печать Чипс и победить Демона Шабаша.' },
+  { title:'Сюжет', text:'На вкладке «Сюжет» читай главы и жми «Продолжить историю».' },
+  { title:'Квесты', text:'На вкладке «Квесты» смотри задания. Когда прогресс достигнут — жми «Забрать».' },
+  { title:'Бой', text:'На вкладке «Бой» жми «Начать бой», затем используй способности. Зелье лечит.' },
+  { title:'Инвентарь и магазин', text:'В «Инвентаре» — ресурсы, в «Магазине» трать золото. Удачи!' }
 ];
 let tutIdx = 0;
 function bindTutorial(){
   document.getElementById('tut-next').onclick = ()=>{
-    AudioSys.click();
-    tutIdx++;
-    if(tutIdx >= TUTORIAL.length){ closeTutorial(true); }
+    AudioSys.click(); tutIdx++;
+    if(tutIdx >= TUTORIAL.length) closeTutorial(true);
     else renderTutStep();
   };
   document.getElementById('tut-skip').onclick = ()=> closeTutorial(true);
@@ -1180,10 +1130,7 @@ function renderTutStep(){
 }
 function closeTutorial(markDone){
   document.getElementById('tutorial-overlay').classList.remove('show');
-  if(markDone && state){
-    state.tutorialDone = true;
-    saveUserState();
-  }
+  if(markDone && state){ state.tutorialDone = true; saveUserState(); }
 }
 
 /* ---------- НАСТРОЙКИ ---------- */
@@ -1205,25 +1152,21 @@ function bindSettings(){
   };
   document.getElementById('btn-retutorial').onclick = ()=>{ startTutorial(); };
   document.getElementById('btn-reset-progress').onclick = ()=>{
-    if(!confirm('Сбросить весь прогресс этого аккаунта?')) return;
-    const keepSettings = state.settings;
+    if(!window.confirm('Сбросить весь прогресс?')) return;
+    const keep = state.settings;
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    state.settings = keepSettings;
-    state.tutorialDone = true;
-    saveUserState();
-    toast('Прогресс сброшен');
+    state.settings = keep; state.tutorialDone = true;
+    saveUserState(); toast('Прогресс сброшен');
     renderSettings(); updateMenuUI();
   };
   document.getElementById('btn-delete-account').onclick = ()=>{
-    if(!confirm('Удалить аккаунт навсегда?')) return;
+    if(!window.confirm('Удалить аккаунт навсегда?')) return;
     const db = loadDB();
-    delete db[currentUser];
-    saveDB(db);
-    localStorage.removeItem(SESSION_KEY);
+    delete db[currentUser]; saveDB(db);
+    try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
     currentUser = null; state = null;
     AudioSys.stopMusic();
-    showScreen('screen-auth');
-    toast('Аккаунт удалён');
+    showScreen('screen-auth'); toast('Аккаунт удалён');
   };
 }
 function renderSettings(){
@@ -1250,8 +1193,7 @@ function bindSfxClicks(){
 let toastTimer = null;
 function toast(msg){
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
 }
@@ -1260,19 +1202,17 @@ function toast(msg){
 let fxCanvas, fxCtx, particles = [];
 function setupFX(){
   fxCanvas = document.getElementById('fx');
+  if(!fxCanvas) return;
   fxCtx = fxCanvas.getContext('2d');
   function resize(){
-    fxCanvas.width = innerWidth;
-    fxCanvas.height = innerHeight;
+    fxCanvas.width = innerWidth; fxCanvas.height = innerHeight;
   }
   resize(); addEventListener('resize', resize);
   setInterval(()=>{
     if(particles.length > 80) return;
     particles.push({
-      x: Math.random()*fxCanvas.width,
-      y: fxCanvas.height + 10,
-      vx: (Math.random()-0.5)*0.6,
-      vy: -(Math.random()*0.8 + 0.4),
+      x: Math.random()*fxCanvas.width, y: fxCanvas.height + 10,
+      vx: (Math.random()-0.5)*0.6, vy: -(Math.random()*0.8 + 0.4),
       life: 1, size: Math.random()*2+1,
       color: Math.random()<0.5 ? '#ff2b38' : '#d9dde3'
     });
@@ -1280,6 +1220,7 @@ function setupFX(){
   requestAnimationFrame(loopFX);
 }
 function loopFX(){
+  if(!fxCtx) return;
   fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
   for(let i=particles.length-1;i>=0;i--){
     const p = particles[i];
@@ -1287,9 +1228,7 @@ function loopFX(){
     if(p.life <= 0 || p.y < -10){ particles.splice(i,1); continue; }
     fxCtx.globalAlpha = Math.max(0,p.life*0.8);
     fxCtx.fillStyle = p.color;
-    fxCtx.beginPath();
-    fxCtx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-    fxCtx.fill();
+    fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.size, 0, Math.PI*2); fxCtx.fill();
   }
   fxCtx.globalAlpha = 1;
   requestAnimationFrame(loopFX);
@@ -1299,10 +1238,8 @@ function spawnHitFX(){
   for(let i=0;i<18;i++){
     particles.push({
       x: cx, y: cy,
-      vx: (Math.random()-0.5)*8,
-      vy: (Math.random()-0.5)*8,
-      life: 1, size: Math.random()*3+1,
-      color: '#ff2b38'
+      vx: (Math.random()-0.5)*8, vy: (Math.random()-0.5)*8,
+      life: 1, size: Math.random()*3+1, color:'#ff2b38'
     });
   }
 }
