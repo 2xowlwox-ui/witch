@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#050507">
-<title>Ведьмин Шабаш — CHIPS Brawl</title>
+<title>Ведьмин Шабаш</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
@@ -12,25 +12,28 @@
     --blood:#b3121b; --blood2:#ff2b38;
     --silver:#e6e9ef; --silver2:#8d93a0;
     --gold:#f0c95e; --ok:#3ddc84;
-    --violet:#8a5cff;
+    --violet:#8a5cff; --crystal:#7fe6ff;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--silver);
     font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;overflow:hidden;user-select:none;}
   body{background:
-    radial-gradient(circle at 20% 0%, rgba(179,18,27,.35), transparent 45%),
-    radial-gradient(circle at 80% 100%, rgba(138,92,255,.18), transparent 45%),#050507;}
-  #app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;}
-  .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
-  .screen.active{display:flex;animation:fade .25s ease;}
-  @keyframes fade{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+    radial-gradient(circle at 20% 0%, rgba(179,18,27,.4), transparent 45%),
+    radial-gradient(circle at 80% 100%, rgba(138,92,255,.22), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(255,43,56,.06), transparent 60%),#050507;}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding:10px;gap:8px;}
 
-  /* GLASS */
   .glass{
     background:linear-gradient(145deg, rgba(40,40,50,.55), rgba(10,10,14,.55));
     backdrop-filter: blur(18px) saturate(140%);-webkit-backdrop-filter: blur(18px) saturate(140%);
     border:1px solid rgba(255,255,255,.10);border-radius:22px;
     box-shadow:0 10px 40px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+    position:relative;overflow:hidden;
+  }
+  .glass::before{
+    content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;
+    background:linear-gradient(120deg, rgba(255,255,255,.08), transparent 35%, transparent 65%, rgba(255,43,56,.08));
+    mix-blend-mode:screen;
   }
   button{
     font-family:inherit;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;
@@ -45,169 +48,128 @@
   button.gold{background:linear-gradient(180deg,#f0c95e,#8a6a1f);color:#1a1206;border-color:#ffe9a6;}
   button.ghost{background:rgba(255,255,255,.05);}
   button:disabled{opacity:.45;cursor:not-allowed;}
-  input{width:100%;padding:12px 16px;margin-top:8px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
+  input{width:100%;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
     background:rgba(10,10,14,.7);color:var(--silver);font-size:15px;outline:none;}
   input:focus{border-color:var(--blood2);box-shadow:0 0 0 3px rgba(255,43,56,.2);}
-  small.err{color:#ff6b73;font-size:12px;display:block;margin-top:6px;min-height:16px;}
   .muted{color:var(--silver2);font-size:12px;}
   .center{text-align:center;}
   .hidden{display:none !important;}
   .row{display:flex;gap:8px;} .row>*{flex:1;}
 
-  /* ЛОГОТИП */
-  .logo-wrap{display:flex;justify-content:center;margin:10px 0;}
-  .logo-img{max-width:60%;width:280px;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
-  .logo-svg{width:min(60vw,240px);height:auto;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px;gap:8px;overflow:hidden;}
+  .screen.active{display:flex;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 
-  /* ЭКРАН ВХОДА */
-  #screen-auth{justify-content:center;padding:20px;}
-  #screen-auth .glass{padding:18px;}
+  .logo-wrap{display:flex;justify-content:center;margin:6px 0;}
+  .logo-img{max-width:55%;width:260px;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
+  .logo-svg{width:min(55vw,220px);height:auto;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
 
-  /* ЛОББИ */
-  #screen-lobby{padding:10px;gap:8px;}
-  .lobby-top{display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;}
-  .avatar-box{width:64px;height:64px;border-radius:18px;overflow:hidden;flex-shrink:0;
-    background:linear-gradient(145deg,#2a2a36,#0a0a10);border:1px solid rgba(255,255,255,.15);
-    display:flex;align-items:center;justify-content:center;}
-  .avatar-box svg{width:56px;height:56px;}
-  .lobby-info{flex:1;min-width:0;}
-  .lobby-info .nick{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .lobby-info .troph{font-size:12px;color:var(--gold);}
-  .lobby-info .lvl{font-size:11px;color:var(--silver2);}
-  .lobby-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;}
-  .play-btn{width:180px;height:180px;border-radius:50%;font-size:22px;font-family:Georgia,serif;
-    background:radial-gradient(circle at 35% 30%, #ff5a66, #b3121b 60%, #5a060a);
-    border:2px solid #ff8a92;color:#fff;box-shadow:0 0 50px rgba(255,43,56,.7), inset 0 -8px 20px rgba(0,0,0,.5);
-    display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #000;animation:playPulse 2s infinite;}
-  @keyframes playPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-  .mode-select{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-  .mode-btn{padding:10px 16px;border-radius:999px;font-size:13px;width:auto;}
-  .mode-btn.active{background:linear-gradient(180deg,#e21f2b,#7a0c12);border-color:#ff5a66;color:#fff;}
-  .lobby-bottom{display:flex;gap:6px;padding:8px;border-radius:20px;}
-  .nav-btn{flex:1;padding:10px 4px;font-size:11px;border-radius:16px;background:rgba(255,255,255,.06);
+  /* SETUP */
+  #screen-setup{justify-content:center;}
+  #screen-setup .glass{padding:18px;}
+  .avatar-upload{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0;}
+  .avatar-preview{width:110px;height:110px;border-radius:50%;overflow:hidden;
+    background:linear-gradient(145deg,#2a2a36,#0a0a10);border:2px solid var(--blood2);
+    box-shadow:0 0 30px rgba(255,43,56,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .avatar-preview img{width:100%;height:100%;object-fit:cover;display:none;}
+  .avatar-preview.has-img img{display:block;}
+  .avatar-preview.has-img .ph{display:none;}
+  .avatar-preview .ph{font-size:42px;color:var(--silver2);}
+  .upload-btn{width:auto;padding:8px 16px;font-size:13px;}
+
+  /* MAIN */
+  .top-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-shrink:0;}
+  .top-avatar{width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0;
+    border:2px solid var(--blood2);background:#111;}
+  .top-avatar img{width:100%;height:100%;object-fit:cover;}
+  .top-info{flex:1;min-width:0;}
+  .top-info .nick{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .top-info .lvlname{font-size:11px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .coins{display:flex;flex-direction:column;gap:2px;align-items:flex-end;}
+  .coins .line{display:flex;align-items:center;gap:4px;font-family:Georgia,serif;font-weight:900;font-size:14px;}
+  .coins .line .ic{font-size:14px;}
+  .coins .line.blood{color:#ff6b73;text-shadow:0 0 8px rgba(255,43,56,.5);}
+  .coins .line.shard{color:var(--crystal);text-shadow:0 0 8px rgba(127,230,255,.5);}
+
+  .level-bar{padding:8px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;}
+  .level-bar .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--silver2);}
+  .progress{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.1);}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#7a0c12,#ff2b38,#ff8a92);
+    transition:width .2s;box-shadow:0 0 12px rgba(255,43,56,.6);}
+
+  .click-zone{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:160px;}
+  .witch-btn{width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;position:relative;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%, #2a1a20, #0a0508 70%);
+    border:2px solid rgba(255,43,56,.5);
+    box-shadow:0 0 60px rgba(255,43,56,.45), inset 0 -10px 30px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.15);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .07s;touch-action:manipulation;}
+  .witch-btn:active{transform:scale(.94);}
+  .witch-btn .aura{position:absolute;inset:-18px;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 0deg, rgba(255,43,56,.35), transparent 25%, rgba(138,92,255,.35), transparent 60%, rgba(255,43,56,.35));
+    animation:spin 9s linear infinite;filter:blur(9px);z-index:0;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .witch-btn svg{width:90%;height:90%;position:relative;z-index:1;pointer-events:none;
+    filter:drop-shadow(0 0 16px rgba(255,43,56,.55));}
+  .tap-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:11px;
+    color:var(--silver2);letter-spacing:1px;pointer-events:none;animation:pulseHint 1.6s infinite;}
+  @keyframes pulseHint{0%,100%{opacity:.5}50%{opacity:1}}
+  .float-coin{position:absolute;font-family:Georgia,serif;font-weight:900;color:#ff6b73;
+    pointer-events:none;z-index:5;text-shadow:0 0 10px rgba(255,43,56,.8);
+    animation:floatUp 1s ease-out forwards;font-size:16px;}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1.4)}}
+
+  .bottom-nav{display:flex;gap:6px;flex-shrink:0;}
+  .nav-btn{flex:1;padding:8px 4px;font-size:10px;border-radius:16px;background:rgba(255,255,255,.06);
     border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;}
   .nav-btn.active{background:linear-gradient(180deg,#3a0e12,#150607);border-color:var(--blood2);}
-  .nav-btn svg{width:24px;height:24px;}
-  .nav-btn span{font-size:10px;}
+  .nav-btn .ic{font-size:18px;}
+  .notif-dot{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;
+    background:linear-gradient(180deg,#ff2b38,#b3121b);color:#fff;font-size:9px;font-weight:800;
+    border-radius:999px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 10px rgba(255,43,56,.9), 0 0 0 2px #050507;}
 
   /* ПАНЕЛИ */
-  .panel-screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:20;}
-  .panel-screen.active{display:flex;animation:slideUp .3s ease;}
+  .panel-screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:20;background:rgba(5,5,7,.85);backdrop-filter:blur(6px);}
+  .panel-screen.active{display:flex;animation:slideUp .25s ease;}
   @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;flex-shrink:0;}
   .panel-head h2{margin:0;font-family:Georgia,serif;font-size:18px;color:var(--gold);}
-  .close-btn{width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .close-btn{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;width:40px;}
   .panel-body{flex:1;overflow-y:auto;padding:0 10px 10px;}
 
-  /* БОЙЦЫ */
-  .brawler-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
-  .brawler-card{position:relative;padding:10px;border-radius:18px;text-align:center;cursor:pointer;
-    background:linear-gradient(145deg, rgba(35,35,45,.6), rgba(10,10,14,.7));
-    border:1px solid rgba(255,255,255,.1);transition:.2s;overflow:hidden;}
-  .brawler-card:hover{transform:translateY(-3px);border-color:var(--blood2);}
-  .brawler-card.selected{border-color:var(--blood2);box-shadow:0 0 24px rgba(255,43,56,.55);}
-  .brawler-card .art{height:84px;display:flex;align-items:center;justify-content:center;}
-  .brawler-card .art svg{width:72px;height:72px;filter:drop-shadow(0 0 10px rgba(255,43,56,.4));}
-  .brawler-card .name{font-weight:700;font-size:13px;margin-top:4px;}
-  .brawler-card .role{font-size:10px;color:var(--silver2);}
-  .brawler-card .stat{font-size:10px;color:var(--silver2);display:flex;justify-content:space-between;margin-top:2px;}
-  .brawler-card .locked{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;
-    align-items:center;justify-content:center;flex-direction:column;font-size:11px;border-radius:18px;}
-  .brawler-card .locked .lock{font-size:24px;}
-
-  /* КЕЙСЫ */
-  .case-view{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 10px;}
-  .case-box{width:180px;height:180px;border-radius:24px;position:relative;
-    background:radial-gradient(circle at 35% 30%, #8a5cff, #2a1a5a 60%, #0a0618);
-    border:2px solid #c7b0ff;box-shadow:0 0 40px rgba(138,92,255,.6), inset 0 -8px 20px rgba(0,0,0,.5);
-    display:flex;align-items:center;justify-content:center;transition:.3s;}
-  .case-box.shake{animation:caseShake .1s infinite;}
-  @keyframes caseShake{0%{transform:translateX(-3px) rotate(-1deg)}50%{transform:translateX(3px) rotate(1deg)}100%{transform:translateX(-3px) rotate(-1deg)}}
-  .case-box.open{animation:caseOpen .6s forwards;}
-  @keyframes caseOpen{0%{transform:scale(1)}50%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(0) rotate(20deg);opacity:0}}
-  .case-box .prize{font-size:40px;font-weight:900;color:#fff;text-shadow:0 0 14px #c7b0ff;font-family:Georgia,serif;}
-  .case-box svg{width:120px;height:120px;}
-  .reward-popup{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
-  .reward-popup.show{display:flex;animation:fade .3s;}
-  .reward-card{max-width:320px;width:100%;padding:20px;text-align:center;animation:popIn .4s;}
-  @keyframes popIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
-  .reward-card .art{height:120px;display:flex;align-items:center;justify-content:center;}
-  .reward-card .art svg{width:110px;height:110px;}
-  .reward-card .rtitle{font-family:Georgia,serif;font-size:22px;color:var(--gold);margin:8px 0;}
-  .reward-card .rdesc{font-size:13px;color:var(--silver2);margin-bottom:12px;}
+  /* КВЕСТЫ */
+  .quest{background:rgba(15,15,20,.65);border:1px solid rgba(255,255,255,.08);border-radius:16px;
+    padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .quest.done{border-color:var(--ok);opacity:.85;}
+  .quest .t{font-weight:700;font-size:13px;}
+  .quest .d{font-size:11px;color:var(--silver2);margin-top:2px;}
+  .quest .r{font-size:11px;color:var(--gold);margin-top:2px;}
+  .quest .pb{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px;}
+  .quest .pf{height:100%;background:linear-gradient(90deg,#7a0c12,#ff2b38);}
+  .quest button{width:auto;padding:8px 14px;font-size:12px;margin:0;}
 
   /* МАГАЗИН */
-  .shop-list{display:flex;flex-direction:column;gap:8px;}
-  .shop-item{padding:12px;border-radius:18px;display:flex;align-items:center;gap:12px;
-    background:linear-gradient(145deg, rgba(35,35,45,.6), rgba(10,10,14,.7));
-    border:1px solid rgba(255,255,255,.1);}
-  .shop-item .ico{font-size:28px;width:44px;text-align:center;}
+  .shop-item{background:rgba(15,15,20,.65);border:1px solid rgba(255,255,255,.08);border-radius:16px;
+    padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .shop-item .ic{font-size:26px;width:40px;text-align:center;}
   .shop-item .info{flex:1;}
-  .shop-item .t{font-weight:700;font-size:14px;}
+  .shop-item .t{font-weight:700;font-size:13px;}
   .shop-item .d{font-size:11px;color:var(--silver2);}
-  .shop-item button{width:auto;padding:8px 16px;font-size:12px;}
+  .shop-item button{width:auto;padding:8px 14px;font-size:12px;margin:0;}
 
-  /* ПРОФИЛЬ */
-  .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
-  .stat-box{padding:12px;border-radius:16px;text-align:center;
-    background:linear-gradient(145deg, rgba(35,35,45,.6), rgba(10,10,14,.7));
-    border:1px solid rgba(255,255,255,.1);}
-  .stat-box .num{font-size:20px;font-weight:900;color:var(--gold);}
-  .stat-box .lbl{font-size:11px;color:var(--silver2);}
-  .settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:16px;
+  /* НАСТРОЙКИ */
+  .set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:16px;
     background:rgba(15,15,20,.6);border:1px solid rgba(255,255,255,.08);margin-bottom:8px;}
-  .settings-row .t{font-weight:700;font-size:14px;}
-  .settings-row button{width:auto;padding:6px 16px;font-size:12px;}
-  .settings-row input[type=range]{width:120px;}
-
-  /* БОЙ */
-  #screen-battle{position:absolute;inset:0;background:#0a0a10;display:none;z-index:30;}
-  #screen-battle.active{display:flex;flex-direction:column;}
-  #battle-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
-  .battle-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2;}
-  .battle-hud .pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
-    background:rgba(10,10,14,.75);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);}
-  .battle-hud .pill.blue{color:#6fe3ff;}
-  .battle-hud .pill.red{color:#ff6b73;}
-  .battle-hud .pill.timer{color:var(--gold);}
-  .battle-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    font-family:Georgia,serif;font-size:38px;font-weight:900;color:#fff;text-shadow:0 0 30px #ff2b38,0 4px 0 #000;
-    pointer-events:none;z-index:3;opacity:0;transition:.3s;}
-  .battle-center.show{opacity:1;}
-  .battle-controls{position:absolute;bottom:0;left:0;right:0;height:180px;z-index:5;pointer-events:none;}
-  .joystick-base{position:absolute;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;
-    background:radial-gradient(circle, rgba(255,255,255,.12), rgba(255,255,255,.04));
-    border:2px solid rgba(255,255,255,.2);backdrop-filter:blur(6px);pointer-events:auto;touch-action:none;}
-  .joystick-stick{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff, #8a8a9a);transform:translate(-50%,-50%);
-    box-shadow:0 0 14px rgba(255,255,255,.5);transition:.05s;}
-  .attack-btn{position:absolute;right:24px;bottom:24px;width:110px;height:110px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #ff5a66, #b3121b 60%, #5a060a);
-    border:2px solid #ff8a92;box-shadow:0 0 30px rgba(255,43,56,.6), inset 0 -6px 14px rgba(0,0,0,.5);
-    pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;padding:0;}
-  .attack-btn svg{width:48px;height:48px;}
-  .super-btn{position:absolute;right:140px;bottom:40px;width:80px;height:80px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff07a, #c9a93a 60%, #5a4406);
-    border:2px solid #fff2a6;box-shadow:0 0 24px rgba(240,201,94,.6);pointer-events:auto;touch-action:none;
-    display:flex;align-items:center;justify-content:center;padding:0;}
-  .super-btn svg{width:36px;height:36px;}
-  .super-btn.ready{animation:superPulse 1s infinite;}
-  @keyframes superPulse{0%,100%{box-shadow:0 0 24px rgba(240,201,94,.6)}50%{box-shadow:0 0 40px rgba(240,201,94,1)}}
-  .battle-exit{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;padding:0;
-    font-size:16px;z-index:6;pointer-events:auto;}
-
-  /* ТУТОРИАЛ */
-  #tutorial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:100;backdrop-filter:blur(6px);}
-  #tutorial-overlay.show{display:flex;}
-  .tut-card{max-width:420px;width:100%;padding:18px;border-radius:24px;
-    background:linear-gradient(180deg, rgba(35,35,45,.8), rgba(10,10,14,.85));
-    border:1px solid rgba(255,43,56,.35);box-shadow:0 0 40px rgba(255,43,56,.35);}
-  .tut-step{font-size:11px;color:var(--gold);letter-spacing:1px;}
+  .set-row .t{font-weight:700;font-size:13px;}
+  .set-row .d{font-size:11px;color:var(--silver2);}
+  .set-row button{width:auto;padding:6px 14px;font-size:12px;}
+  .set-row input[type=range]{width:120px;}
 
   /* ТОСТ */
-  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);
     background:rgba(20,20,28,.92);border:1px solid var(--blood2);color:var(--silver);
-    padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;z-index:200;
+    padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.3s;z-index:200;
     backdrop-filter:blur(10px);max-width:90vw;text-align:center;}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 </style>
@@ -215,200 +177,98 @@
 <body>
 <div id="app">
 
-  <!-- ЭКРАН ВХОДА (без лаунчера и меню) -->
-  <section id="screen-auth" class="screen active">
-    <div class="logo-wrap" id="auth-logo"></div>
+  <!-- СОЗДАНИЕ ПРОФИЛЯ -->
+  <section id="screen-setup" class="screen active">
+    <div class="logo-wrap" id="setup-logo"></div>
     <div class="glass" style="padding:18px;">
-      <h1 class="center" style="font-family:Georgia,serif;font-size:20px;margin:0 0 6px;">Вход в Шабаш</h1>
-      <p class="muted center" style="margin:0 0 8px;">Аккаунт ведьмы — прогресс сохраняется.</p>
-      <input id="auth-login" placeholder="Логин (3–16)" maxlength="16" autocomplete="username">
-      <input id="auth-pass" type="password" placeholder="Пароль (мин. 4)" autocomplete="current-password">
-      <small class="err" id="auth-err"></small>
-      <div class="row">
-        <button class="primary" id="btn-login">Войти</button>
-        <button id="btn-register">Регистрация</button>
+      <h1 class="center" style="font-family:Georgia,serif;font-size:20px;margin:0 0 4px;">Ведьмин Шабаш</h1>
+      <p class="muted center" style="margin:0 0 10px;">Создай свою ведьму и начни путь к богатству</p>
+      <input id="setup-nick" placeholder="Твой ник" maxlength="16">
+      <div class="avatar-upload">
+        <div class="avatar-preview" id="avatar-preview"><span class="ph">👤</span><img id="avatar-img" alt=""></div>
+        <button class="upload-btn ghost" id="btn-upload">Загрузить аватарку</button>
+        <input type="file" id="file-input" accept="image/*" style="display:none;">
       </div>
-      <button class="ghost" id="btn-guest" style="margin-top:8px;">Войти гостем</button>
+      <button class="primary" id="btn-start">Начать путь</button>
     </div>
   </section>
 
-  <!-- ЛОББИ -->
-  <section id="screen-lobby" class="screen">
-    <div class="glass lobby-top">
-      <div class="avatar-box" id="lobby-avatar"></div>
-      <div class="lobby-info">
-        <div class="nick" id="lobby-nick">Ведьма</div>
-        <div class="troph" id="lobby-troph">🏆 0 кубков</div>
-        <div class="lvl" id="lobby-lvl">⭐ Ур. 1</div>
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <section id="screen-main" class="screen">
+    <div class="glass top-bar">
+      <div class="top-avatar"><img id="top-avatar-img" alt=""></div>
+      <div class="top-info">
+        <div class="nick" id="top-nick">Ведьма</div>
+        <div class="lvlname" id="top-lvlname">Нищая бомжиха</div>
       </div>
-      <div class="glass" style="padding:6px 10px;border-radius:14px;font-size:12px;">
-        💰 <b id="lobby-gold" style="color:var(--gold)">0</b>
+      <div class="coins">
+        <div class="line blood"><span class="ic">🩸</span><span id="top-blood">0</span></div>
+        <div class="line shard"><span class="ic">💎</span><span id="top-shard">0</span></div>
       </div>
     </div>
 
-    <div class="lobby-mid">
-      <div class="mode-select" id="mode-select">
-        <button class="mode-btn active" data-mode="gem">💎 Кристаллы</button>
-        <button class="mode-btn" data-mode="showdown">⚔ Столкновение</button>
-        <button class="mode-btn" data-mode="survival">💀 Выживание</button>
-      </div>
-      <button class="play-btn" id="btn-play">▶<br><span style="font-size:14px;">ИГРАТЬ</span></button>
-      <div class="muted center" id="mode-desc">Захвати 10 кристаллов и удержи 2 минуты</div>
+    <div class="glass level-bar">
+      <div class="lbl"><span id="lvl-num">Ур. 1</span><span id="lvl-taps">0 / 10 тапов</span></div>
+      <div class="progress"><div class="progress-fill" id="lvl-fill"></div></div>
     </div>
 
-    <div class="glass lobby-bottom">
-      <div class="nav-btn active" data-panel="brawlers">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#e6e9ef" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-        <span>Бойцы</span>
-      </div>
-      <div class="nav-btn" data-panel="cases">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#e6e9ef" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 8l9-5 9 5"/><path d="M12 3v18"/></svg>
-        <span>Кейсы</span>
-      </div>
-      <div class="nav-btn" data-panel="shop">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#e6e9ef" stroke-width="2"><path d="M3 6h18l-2 13H5z"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
-        <span>Магазин</span>
-      </div>
-      <div class="nav-btn" data-panel="profile">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#e6e9ef" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-        <span>Профиль</span>
-      </div>
+    <div class="click-zone">
+      <button class="witch-btn" id="witch-btn">
+        <div class="aura"></div>
+        <div id="witch-art"></div>
+        <div class="tap-hint">ТАПАЙ ПО ВЕДЬМЕ</div>
+      </button>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-btn active" data-panel="quests"><div class="ic">📜</div><span>Квесты</span><div class="notif-dot hidden" id="dot-quests">!</div></div>
+      <div class="nav-btn" data-panel="shop"><div class="ic">🛒</div><span>Магазин</span></div>
+      <div class="nav-btn" data-panel="settings"><div class="ic">⚙</div><span>Настройки</span></div>
     </div>
   </section>
 
-  <!-- ПАНЕЛЬ: БОЙЦЫ -->
-  <section id="panel-brawlers" class="screen panel-screen">
+  <!-- ПАНЕЛЬ: КВЕСТЫ -->
+  <section id="panel-quests" class="screen panel-screen">
     <div class="glass panel-head">
-      <h2>Бойцы</h2>
-      <button class="close-btn glass" data-close="panel-brawlers">✕</button>
+      <h2>Квесты</h2>
+      <button class="close-btn glass" data-close="panel-quests">✕</button>
     </div>
-    <div class="panel-body">
-      <div class="brawler-grid" id="brawler-grid"></div>
-    </div>
-  </section>
-
-  <!-- ПАНЕЛЬ: КЕЙСЫ -->
-  <section id="panel-cases" class="screen panel-screen">
-    <div class="glass panel-head">
-      <h2>Кейсы</h2>
-      <button class="close-btn glass" data-close="panel-cases">✕</button>
-    </div>
-    <div class="panel-body">
-      <div class="case-view">
-        <div class="case-box" id="case-box">
-          <svg viewBox="0 0 100 100"><rect x="15" y="35" width="70" height="50" rx="8" fill="#4a3a8a" stroke="#c7b0ff" stroke-width="3"/><path d="M15 35 L50 15 L85 35" fill="#6a5aba" stroke="#c7b0ff" stroke-width="3"/><circle cx="50" cy="60" r="10" fill="#fff07a" stroke="#c9a93a" stroke-width="3"/></svg>
-        </div>
-        <div class="muted center" id="case-count">Кейсов: 0</div>
-        <button class="primary" id="btn-open-case" style="max-width:260px;">🔓 Открыть кейс (100💰)</button>
-        <button class="gold" id="btn-buy-case" style="max-width:260px;">Купить кейс за 500 кубков</button>
-      </div>
-    </div>
+    <div class="panel-body" id="quest-list"></div>
   </section>
 
   <!-- ПАНЕЛЬ: МАГАЗИН -->
   <section id="panel-shop" class="screen panel-screen">
     <div class="glass panel-head">
-      <h2>Магазин</h2>
+      <h2>Магазин бустов</h2>
       <button class="close-btn glass" data-close="panel-shop">✕</button>
     </div>
-    <div class="panel-body">
-      <div class="shop-list" id="shop-list"></div>
-    </div>
+    <div class="panel-body" id="shop-list"></div>
   </section>
 
-  <!-- ПАНЕЛЬ: ПРОФИЛЬ + НАСТРОЙКИ -->
-  <section id="panel-profile" class="screen panel-screen">
+  <!-- ПАНЕЛЬ: НАСТРОЙКИ -->
+  <section id="panel-settings" class="screen panel-screen">
     <div class="glass panel-head">
-      <h2>Профиль</h2>
-      <button class="close-btn glass" data-close="panel-profile">✕</button>
+      <h2>Настройки</h2>
+      <button class="close-btn glass" data-close="panel-settings">✕</button>
     </div>
     <div class="panel-body">
-      <div class="profile-stats">
-        <div class="stat-box"><div class="num" id="st-troph">0</div><div class="lbl">Кубков</div></div>
-        <div class="stat-box"><div class="num" id="st-wins">0</div><div class="lbl">Побед</div></div>
-        <div class="stat-box"><div class="num" id="st-battles">0</div><div class="lbl">Боёв</div></div>
-        <div class="stat-box"><div class="num" id="st-gold">0</div><div class="lbl">Золота всего</div></div>
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Музыка</div><div class="muted">Мистический эмбиент</div></div>
-        <button id="set-music">Вкл</button>
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Звуки</div><div class="muted">Удары, клики</div></div>
-        <button id="set-sfx">Вкл</button>
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Вибрация</div><div class="muted">Отклик</div></div>
-        <button id="set-vibro">Вкл</button>
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Громкость</div><div class="muted">0–100%</div></div>
-        <input type="range" id="set-vol" min="0" max="100" value="100">
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Обучение</div><div class="muted">Показать заново</div></div>
-        <button id="set-tut">Запустить</button>
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Выйти</div><div class="muted">Из аккаунта</div></div>
-        <button id="set-logout">Выйти</button>
-      </div>
-      <div class="settings-row">
-        <div><div class="t">Сбросить прогресс</div><div class="muted">Обнулить</div></div>
-        <button id="set-reset" style="border-color:#ff6b73;">Сброс</button>
-      </div>
+      <div class="set-row"><div><div class="t">Музыка</div><div class="d">Мистический эмбиент</div></div><button id="set-music">Вкл</button></div>
+      <div class="set-row"><div><div class="t">Звуки</div><div class="d">Тапы и награды</div></div><button id="set-sfx">Вкл</button></div>
+      <div class="set-row"><div><div class="t">Вибрация</div><div class="d">Отклик на тап</div></div><button id="set-vibro">Вкл</button></div>
+      <div class="set-row"><div><div class="t">Громкость</div><div class="d">0–100%</div></div><input type="range" id="set-vol" min="0" max="100" value="100"></div>
+      <div class="set-row"><div><div class="t">Сбросить прогресс</div><div class="d">Начать заново</div></div><button id="set-reset" style="border-color:#ff6b73;">Сброс</button></div>
     </div>
   </section>
-
-  <!-- БОЙ -->
-  <section id="screen-battle" class="screen">
-    <canvas id="battle-canvas"></canvas>
-    <div class="battle-hud">
-      <div class="pill blue" id="hud-ally">Синие: 0</div>
-      <div class="pill timer" id="hud-timer">2:00</div>
-      <div class="pill red" id="hud-enemy">Враги: 0</div>
-    </div>
-    <div class="battle-center" id="battle-center"></div>
-    <button class="close-btn glass battle-exit" id="btn-exit-battle">✕</button>
-    <div class="battle-controls">
-      <div class="joystick-base" id="joy-base"><div class="joystick-stick" id="joy-stick"></div></div>
-      <button class="super-btn" id="btn-super"><svg viewBox="0 0 24 24" fill="#1a1206"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg></button>
-      <button class="attack-btn" id="btn-attack"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></button>
-    </div>
-  </section>
-
-  <!-- ПОПАП НАГРАДЫ -->
-  <div class="reward-popup" id="reward-popup">
-    <div class="glass reward-card">
-      <div class="art" id="reward-art"></div>
-      <div class="rtitle" id="reward-title">Награда!</div>
-      <div class="rdesc" id="reward-desc"></div>
-      <button class="primary" id="reward-ok">Забрать</button>
-    </div>
-  </div>
-
-  <!-- ТУТОРИАЛ -->
-  <div id="tutorial-overlay">
-    <div class="tut-card">
-      <div class="tut-step" id="tut-step">Шаг 1 / 4</div>
-      <h2 id="tut-title" style="margin:6px 0;color:var(--gold);font-family:Georgia,serif;">Добро пожаловать</h2>
-      <p class="muted" id="tut-text"></p>
-      <button class="primary" id="tut-next" style="margin-top:10px;">Далее</button>
-      <button class="ghost" id="tut-skip" style="margin-top:6px;">Пропустить</button>
-    </div>
-  </div>
 
   <div id="toast"></div>
 </div>
 
 <script>
 /* ============================================================
-   ВЕДЬМИН ШАБАШ — CHIPS BRAWL
-   Вертикальный Brawl Stars-подобный геймплей
+   ВЕДЬМИН ШАБАШ — кликер
    ============================================================ */
-const CUSTOM_LOGO_SRC = 'logo.png';
+const LOGO_SRC='logo.png';
 
-/* ---------- ЛОГОТИП ---------- */
 function logoSVG(){
   return `<svg class="logo-svg" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
@@ -428,135 +288,247 @@ function injectLogo(el){
   if(!el) return; el.innerHTML='';
   const img=new Image(); img.className='logo-img'; img.alt='CHIPS';
   img.onerror=()=>{ el.innerHTML=logoSVG(); };
-  img.src=CUSTOM_LOGO_SRC; el.appendChild(img);
+  img.src=LOGO_SRC; el.appendChild(img);
 }
 
-/* ---------- SVG-АРТ БОЙЦОВ ---------- */
-function svgBrawler(id){
-  const p = {
-    mora:{a:'#9aa0ab',b:'#3a3f4a',e:'#ff2b38'},
-    velvet:{a:'#5b3a8a',b:'#1c1330',e:'#c08cff'},
-    iris:{a:'#b33a1a',b:'#3a1206',e:'#ffb347'},
-    silva:{a:'#2f7a4a',b:'#0e2a1a',e:'#7dff9e'},
-    luna:{a:'#7a8ab3',b:'#1a2233',e:'#9fd6ff'},
-    nyx:{a:'#3a3a5a',b:'#0d0d18',e:'#ff5ad0'},
-    helga:{a:'#8a3a3a',b:'#2a0d0d',e:'#ff8a5a'},
-    vesper:{a:'#c9a93a',b:'#3a2a06',e:'#fff07a'},
-    grim:{a:'#4a4a6a',b:'#0e0e1a',e:'#a0a0ff'},
-    blaze:{a:'#aa3a1a',b:'#2a0a06',e:'#ffcc00'}
-  }[id] || {a:'#9aa0ab',b:'#3a3f4a',e:'#ff2b38'};
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <defs><radialGradient id="g-${id}" cx="50%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="${p.a}"/><stop offset="100%" stop-color="${p.b}"/></radialGradient></defs>
-    <g>
-      <path d="M50 10 C30 10,18 28,18 48 C18 66,26 84,50 90 C74 84,82 66,82 48 C82 28,70 10,50 10 Z"
-        fill="url(#g-${id})" stroke="#000" stroke-width="2"/>
-      <ellipse cx="50" cy="46" rx="18" ry="20" fill="#0a0a0f"/>
-      <circle cx="42" cy="45" r="3.2" fill="${p.e}"/><circle cx="58" cy="45" r="3.2" fill="${p.e}"/>
-      <circle cx="42" cy="45" r="1.2" fill="#fff"/><circle cx="58" cy="45" r="1.2" fill="#fff"/>
-      <path d="M45 55 Q50 59 55 55" stroke="${p.e}" stroke-width="1.6" fill="none" opacity=".8"/>
-      <path d="M30 84 C30 72,40 68,50 68 C60 68,70 72,70 84 Z" fill="${p.b}" opacity=".9"/>
-    </g></svg>`;
+/* ---------- 100 УРОВНЕЙ ---------- */
+const LEVELS = [
+  'Нищая бомжиха','Грязная попрошайка','Бродяжка','Оборванка','Уличная ведьма',
+  'Нищенка с пучком','Знакомка с болот','Ведьма-попрошайка','Лохматая колдунья','Босоногая ведунья',
+  'Травница-беднячка','Собирательница кореньев','Знахарка из трущоб','Плакальщица','Пепельная дева',
+  'Ведьма с погоста','Служительница тьмы','Ночная шептунья','Тёмная знахарка','Повелительница воронов',
+  'Ведьма с кошкой','Свечная ведунья','Костяная гадалка','Колдунья с черепом','Хозяйка зельеваров',
+  'Ведьма перекрёстков','Путница теней','Лунная ведунья','Сова-ведьма','Ведьма туманов',
+  'Травяная колдунья','Ведьма-алхимик','Хранительница котла','Ведунья с косой','Прядильщица судеб',
+  'Ведьма с веретеном','Ткачиха тьмы','Чародейка свечей','Ведьма-охотница','Странница болот',
+  'Ведьма-знахарка','Колдунья-травница','Ведунья с посохом','Ведьма-пиромант','Хозяйка пепла',
+  'Ледяная ведунья','Ведьма метели','Повелительница стужи','Хозяйка северного ветра','Снежная колдунья',
+  'Ведьма-некромант','Костяная госпожа','Хозяйка склепов','Тёмная жрица','Ведьма-жрица культа',
+  'Повелительница духов','Ведунья мёртвых','Хозяйка теней','Ночная владычица','Ведьма-вампирша',
+  'Кровавая ведунья','Хозяйка багровой луны','Ведьма алых ритуалов','Жрица крови','Повелительница вампиров',
+  'Ведьма-отравительница','Хозяйка ядов','Змеиная колдунья','Ведьма-проклинательница','Повелительница порчи',
+  'Чернокнижница','Ведьма запретных книг','Хозяйка гримуара','Тёмная архивистка','Ведунья тайных знаний',
+  'Ведьма-призывательница','Повелительница демонов','Хозяйка врат','Стражница бездны','Ведьма-повелительница',
+  'Богатая ведьма','Знатная ведунья','Ведьма в шелках','Хозяйка поместья','Благородная колдунья',
+  'Ведьма с диадемой','Госпожа самоцветов','Ведьма-меценатка','Хозяйка сокровищ','Повелительница злата',
+  'Ведьма-королева','Королева теней','Королева ковена','Владычица Шабаша','Хозяйка Чёрного трона',
+  'Ведьма-императрица','Повелительница тьмы','Великая ведунья','Легендарная колдунья','Бессмертная ведьма',
+  'Хозяйка Вечной Ночи','Праматерь ведьм','Владычица Шабаша'
+];
+
+/* ---------- SVG-АРТ ВЕДЬМЫ ПО УРОВНЯМ (детализированный) ---------- */
+function svgWitch(level){
+  // Палитры по этапам (0-99): от грязных серо-коричневых до золотых и багровых
+  const stages = [
+    {till:9,  cloak:'#5a5040', cloak2:'#2a2018', skin:'#c9a68a', hair:'#3a2a1a', glow:'#ffb347', acc:'rags'},
+    {till:19, cloak:'#4a4a3a', cloak2:'#1a1a10', skin:'#c9a68a', hair:'#2a1a0a', glow:'#ff8a3a', acc:'stick'},
+    {till:29, cloak:'#3a2a4a', cloak2:'#100a1a', skin:'#d0b0a0', hair:'#0a0a0a', glow:'#c08cff', acc:'hat'},
+    {till:39, cloak:'#2a3a5a', cloak2:'#0a1220', skin:'#d0b0a0', hair:'#1a1a2a', glow:'#9fd6ff', acc:'cat'},
+    {till:49, cloak:'#5a2a2a', cloak2:'#200a0a', skin:'#d8b8a8', hair:'#2a0a0a', glow:'#ff5a3a', acc:'flame'},
+    {till:59, cloak:'#3a5a5a', cloak2:'#0a1a1a', skin:'#d8b8a8', hair:'#0a1a1a', glow:'#7dff9e', acc:'poison'},
+    {till:69, cloak:'#2a2a4a', cloak2:'#0a0a1a', skin:'#e0c0b0', hair:'#0a0a0a', glow:'#a0a0ff', acc:'skull'},
+    {till:79, cloak:'#5a2a4a', cloak2:'#200a1a', skin:'#e0c0b0', hair:'#1a0a1a', glow:'#ff5ad0', acc:'crown'},
+    {till:89, cloak:'#6a4a1a', cloak2:'#2a1a06', skin:'#f0d0c0', hair:'#2a1a0a', glow:'#fff07a', acc:'jewels'},
+    {till:99, cloak:'#8a1a1a', cloak2:'#2a0606', skin:'#f0d0c0', hair:'#0a0a0a', glow:'#ff2b38', acc:'throne'}
+  ];
+  const st = stages.find(s=>level<=s.till) || stages[stages.length-1];
+
+  let accHTML='';
+  if(st.acc==='rags'){
+    accHTML=`
+      <path d="M40 70 L44 88 L48 72 L52 90 L56 72 L60 88 L64 70 Z" fill="#6a6050" stroke="#000" stroke-width="1"/>
+      <path d="M32 95 L38 110 L44 98 L50 112 L56 98 L62 110 L68 95 Z" fill="#4a4030" stroke="#000" stroke-width="1"/>
+    `;
+  } else if(st.acc==='stick'){
+    accHTML=`
+      <path d="M40 70 L44 90 L48 72 Z" fill="#5a5040"/>
+      <line x1="70" y1="30" x2="82" y2="95" stroke="#6a5a3a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="70" cy="28" r="5" fill="#8a7a4a"/>
+      <path d="M32 95 L38 112 L44 98 L50 112 L56 98 L62 112 L68 95 Z" fill="#4a4030"/>
+    `;
+  } else if(st.acc==='hat'){
+    accHTML=`
+      <path d="M30 40 L50 10 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
+      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
+      <path d="M60 15 L72 8 L66 22 Z" fill="${st.glow}" opacity=".8"/>
+    `;
+  } else if(st.acc==='cat'){
+    accHTML=`
+      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
+      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
+      <g transform="translate(70,78) scale(.5)">
+        <circle cx="0" cy="0" r="10" fill="#1a1a1a"/>
+        <circle cx="-3" cy="-2" r="1.5" fill="${st.glow}"/><circle cx="3" cy="-2" r="1.5" fill="${st.glow}"/>
+        <path d="M-8 -8 L-6 -14 L-2 -8 Z M8 -8 L6 -14 L2 -8 Z" fill="#1a1a1a"/>
+      </g>
+    `;
+  } else if(st.acc==='flame'){
+    accHTML=`
+      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
+      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
+      <path d="M42 60 Q46 50 50 58 Q54 48 58 60 Q54 66 50 64 Q46 66 42 60 Z" fill="${st.glow}" opacity=".9"/>
+      <path d="M44 62 Q48 54 52 62 Q50 68 46 68 Z" fill="#fff07a"/>
+    `;
+  } else if(st.acc==='poison'){
+    accHTML=`
+      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
+      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
+      <path d="M40 60 Q44 52 48 58 Q52 50 56 60 Q52 68 48 64 Q44 68 40 60 Z" fill="${st.glow}"/>
+      <circle cx="44" cy="64" r="2" fill="${st.glow}"/><circle cx="54" cy="66" r="1.5" fill="${st.glow}"/>
+    `;
+  } else if(st.acc==='skull'){
+    accHTML=`
+      <path d="M30 40 L50 12 L70 40 Z" fill="${st.cloak2}" stroke="#000" stroke-width="2"/>
+      <ellipse cx="50" cy="42" rx="30" ry="6" fill="${st.cloak2}"/>
+      <g transform="translate(74,80) scale(.5)">
+        <circle cx="0" cy="0" r="11" fill="#e0e0e0" stroke="#000" stroke-width="2"/>
+        <circle cx="-4" cy="-2" r="2.5" fill="#000"/><circle cx="4" cy="-2" r="2.5" fill="#000"/>
+        <path d="M-5 6 L5 6 L3 10 L-3 10 Z" fill="#000"/>
+      </g>
+    `;
+  } else if(st.acc==='crown'){
+    accHTML=`
+      <path d="M30 42 L34 26 L42 36 L50 20 L58 36 L66 26 L70 42 Z" fill="${st.glow}" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="50" cy="24" r="3" fill="#ff2b38"/>
+      <circle cx="37" cy="34" r="2" fill="#7fe6ff"/><circle cx="63" cy="34" r="2" fill="#7fe6ff"/>
+    `;
+  } else if(st.acc==='jewels'){
+    accHTML=`
+      <path d="M30 42 L34 26 L42 36 L50 20 L58 36 L66 26 L70 42 Z" fill="${st.glow}" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="50" cy="24" r="4" fill="#ff2b38"/><circle cx="37" cy="34" r="2.5" fill="#7fe6ff"/><circle cx="63" cy="34" r="2.5" fill="#7fe6ff"/>
+      <path d="M30 70 Q50 78 70 70" stroke="${st.glow}" stroke-width="2" fill="none"/>
+      <circle cx="50" cy="76" r="4" fill="#7fe6ff" stroke="#fff" stroke-width="1"/>
+      <circle cx="38" cy="74" r="3" fill="#ff2b38"/><circle cx="62" cy="74" r="3" fill="#ff2b38"/>
+    `;
+  } else if(st.acc==='throne'){
+    accHTML=`
+      <path d="M20 20 L26 6 L34 18 L42 4 L50 18 L58 4 L66 18 L74 6 L80 20 Z" fill="${st.glow}" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="50" cy="10" r="4" fill="#ff2b38"/>
+      <rect x="16" y="86" width="68" height="6" fill="${st.glow}" opacity=".5"/>
+      <path d="M30 70 Q50 80 70 70" stroke="${st.glow}" stroke-width="3" fill="none"/>
+      <circle cx="50" cy="78" r="5" fill="#ff2b38" stroke="#fff" stroke-width="1.5"/>
+      <path d="M50 88 L46 100 L54 100 Z" fill="${st.glow}"/>
+    `;
+  }
+
+  // Для уровней с шляпой или без
+  const hasHat = ['hat','cat','flame','poison','skull','crown','jewels','throne'].includes(st.acc);
+
+  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="cloak-${level}" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="${st.cloak}"/>
+        <stop offset="100%" stop-color="${st.cloak2}"/>
+      </radialGradient>
+      <radialGradient id="face-${level}" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="${st.skin}"/>
+        <stop offset="100%" stop-color="${st.skin}" stop-opacity=".75"/>
+      </radialGradient>
+    </defs>
+    <!-- плащ -->
+    <path d="M50 18 C26 18,14 40,14 66 C14 86,24 104,50 108 C76 104,86 86,86 66 C86 40,74 18,50 18 Z"
+      fill="url(#cloak-${level})" stroke="#000" stroke-width="2"/>
+    <!-- капюшон край -->
+    <path d="M50 18 C30 22,20 40,18 60" fill="none" stroke="${st.glow}" stroke-width="1.5" opacity=".6"/>
+    <!-- лицо -->
+    <ellipse cx="50" cy="54" rx="17" ry="19" fill="url(#face-${level})"/>
+    <!-- глаза -->
+    <ellipse cx="42" cy="52" rx="3.6" ry="4" fill="#0a0a0a"/>
+    <ellipse cx="58" cy="52" rx="3.6" ry="4" fill="#0a0a0a"/>
+    <circle cx="42" cy="52" r="2" fill="${st.glow}"/>
+    <circle cx="58" cy="52" r="2" fill="${st.glow}"/>
+    <circle cx="42.6" cy="51.4" r=".8" fill="#fff"/>
+    <circle cx="58.6" cy="51.4" r=".8" fill="#fff"/>
+    <!-- нос -->
+    <path d="M50 56 L48 62 L52 62 Z" fill="${st.skin}" opacity=".6"/>
+    <!-- рот -->
+    <path d="M45 66 Q50 70 55 66" stroke="${st.glow}" stroke-width="1.4" fill="none" opacity=".85"/>
+    <!-- морщины / детали -->
+    <path d="M36 48 Q38 46 40 48" stroke="#000" stroke-width=".8" fill="none" opacity=".4"/>
+    <path d="M60 48 Q62 46 64 48" stroke="#000" stroke-width=".8" fill="none" opacity=".4"/>
+    <!-- волосы (если без шляпы) -->
+    ${hasHat?'':`<path d="M30 44 Q50 32 70 44 Q66 36 50 34 Q34 36 30 44 Z" fill="${st.hair}"/>`}
+    <!-- аксессуары -->
+    ${accHTML}
+    <!-- нижняя часть -->
+    <path d="M28 94 C28 82,38 78,50 78 C62 78,72 82,72 94 Z" fill="${st.cloak2}" opacity=".95"/>
+    <path d="M34 100 L38 108 L44 100 L50 108 L56 100 L62 108 L66 100" fill="none" stroke="${st.glow}" stroke-width="1" opacity=".4"/>
+  </svg>`;
 }
 
 /* ---------- ХРАНИЛИЩЕ ---------- */
-const DB_KEY='chips_brawl_accounts_v1';
-const SESSION_KEY='chips_brawl_session_v1';
-function loadDB(){ try{return JSON.parse(localStorage.getItem(DB_KEY))||{};}catch(e){return {};} }
-function saveDB(db){ try{localStorage.setItem(DB_KEY,JSON.stringify(db));}catch(e){} }
-async function hashPass(pass,salt){
-  const enc=new TextEncoder(); const data=enc.encode(salt+'::'+pass+'::brawl');
-  try{ if(window.isSecureContext && crypto.subtle && crypto.subtle.digest){
-    const buf=await crypto.subtle.digest('SHA-256',data);
-    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-  }}catch(e){}
-  let h=0; for(let i=0;i<data.length;i++) h=(h*31+data[i])|0;
-  return 'f'+Math.abs(h).toString(16);
+const SAVE_KEY='chips_witch_clicker_v1';
+function loadSave(){
+  try{ return JSON.parse(localStorage.getItem(SAVE_KEY)) || null; }catch(e){ return null; }
 }
-function randSalt(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+function saveGame(){
+  if(!state) return;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+}
 
 const DEFAULT_STATE = {
-  selectedBrawler:'mora',
-  unlockedBrawlers:['mora','iris','silva'],
-  trophies:0, wins:0, battles:0, totalGold:0,
-  gold:0, gems:0, cases:1,
+  nick:'Ведьма',
+  avatarData:'', // base64
   level:1,
+  taps:0,           // тапов на текущем уровне
+  blood:0,          // капли крови
+  shard:0,          // осколки (кристаллы)
+  totalBloodEarned:0,
+  totalTaps:0,
+  // магазин (уровни бустов)
+  boosts:{ blood:0, tap:0, auto:0, crit:0, shardChance:0 },
+  // активные временные бусты
+  activeBoosts:{},
+  // квесты
+  quests:{},
+  // настройки
   settings:{ music:true, sfx:true, vibro:true, volume:100 },
-  tutorialDone:false,
-  lastMode:'gem'
+  created:Date.now(),
+  lastSeen:Date.now()
 };
-let currentUser=null, state=null;
+let state=null;
 
-function loadUserState(login){
-  const db=loadDB(); const acc=db[login]; if(!acc) return null;
-  state=Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), acc.state||{});
-  state.settings=Object.assign({}, DEFAULT_STATE.settings, state.settings||{});
-  state.unlockedBrawlers=state.unlockedBrawlers||['mora'];
-  return state;
+function applyLoadedState(){
+  if(!state) return;
+  state.boosts=Object.assign({ blood:0, tap:0, auto:0, crit:0, shardChance:0 }, state.boosts||{});
+  state.activeBoosts=state.activeBoosts||{};
+  state.quests=state.quests||{};
+  state.settings=Object.assign({ music:true, sfx:true, vibro:true, volume:100 }, state.settings||{});
 }
-function saveUserState(){
-  if(!currentUser||!state) return;
-  const db=loadDB(); if(!db[currentUser]) return;
-  db[currentUser].state=state; db[currentUser].updated=Date.now();
-  saveDB(db);
-}
-
-/* ---------- ВИБРАЦИЯ ---------- */
-const Vibro = {
-  ok(){ return state && state.settings && state.settings.vibro; },
-  buzz(p){
-    if(!this.ok()) return;
-    try{
-      if(window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback){
-        const hf=Telegram.WebApp.HapticFeedback;
-        if(Array.isArray(p)){ hf.notificationOccurred&&hf.notificationOccurred('success'); }
-        else { hf.impactOccurred&&hf.impactOccurred('medium'); }
-        return;
-      }
-      if(navigator.vibrate) navigator.vibrate(p);
-    }catch(e){}
-  },
-  light(){ this.buzz(8); },
-  medium(){ this.buzz(16); },
-  heavy(){ this.buzz(30); },
-  success(){ this.buzz([12,40,12]); },
-  error(){ this.buzz([30,60,30]); }
-};
 
 /* ---------- ЗВУК ---------- */
-const AudioSys = (()=>{
+const AudioSys=(()=>{
   let ctx=null, sfxOn=true, vol=1;
   function ensureCtx(){
     if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ctx=null; } }
     if(ctx && ctx.state==='suspended') ctx.resume().catch(()=>{});
     return ctx;
   }
-  function tone(freq,dur,type='sine',gain=0.2,when=0){
+  function tone(freq,dur,type='sine',g=0.2,when=0){
     const c=ensureCtx(); if(!c||!sfxOn) return;
     try{
       const t0=c.currentTime+when;
-      const o=c.createOscillator(), g=c.createGain();
+      const o=c.createOscillator(), gn=c.createGain();
       o.type=type; o.frequency.setValueAtTime(freq,t0);
-      g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(gain*vol,t0+0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-      o.connect(g); g.connect(c.destination);
+      gn.gain.setValueAtTime(0,t0);
+      gn.gain.linearRampToValueAtTime(g*vol,t0+0.01);
+      gn.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.connect(gn); gn.connect(c.destination);
       o.start(t0); o.stop(t0+dur+0.02);
     }catch(e){}
   }
   return {
     ensureCtx, setSfx(v){sfxOn=!!v;}, setVol(v){vol=Math.max(0,Math.min(1,v));},
-    click(){tone(520,0.07,'triangle',0.14);},
-    hit(){tone(140,0.16,'sawtooth',0.22);tone(90,0.22,'square',0.12,0.02);},
-    shoot(){tone(400,0.08,'square',0.1);},
-    heal(){tone(660,0.14,'sine',0.18);tone(880,0.2,'sine',0.12,0.08);},
-    win(){[523,659,784,1046].forEach((f,i)=>tone(f,0.22,'triangle',0.16,i*0.07));},
-    lose(){[300,220,150].forEach((f,i)=>tone(f,0.32,'sawtooth',0.16,i*0.11));},
-    coin(){tone(880,0.1,'square',0.12);tone(1180,0.12,'square',0.1,0.06);}
+    tap(){tone(420,0.06,'triangle',0.12);},
+    crit(){tone(660,0.1,'square',0.14);tone(880,0.12,'square',0.1,0.05);},
+    coin(){tone(880,0.1,'square',0.12);tone(1180,0.12,'square',0.1,0.06);},
+    lvl(){[523,659,784,1046].forEach((f,i)=>tone(f,0.22,'triangle',0.15,i*0.07));},
+    buy(){tone(700,0.08,'square',0.1);},
+    error(){tone(180,0.2,'sawtooth',0.16);}
   };
 })();
 
-/* ---------- МИСТИЧЕСКАЯ МУЗЫКА ---------- */
+/* ---------- МУЗЫКА ---------- */
 let mCtx=null, mGain=null, mNodes=[], mPlaying=false, mBellTimer=null;
 function buildMusic(){
   if(mCtx) return mCtx;
@@ -570,20 +542,20 @@ function startMysticMusic(){
   if(c.state==='suspended') c.resume().catch(()=>{});
   if(mPlaying) return;
   mPlaying=true;
-  const vol = 0.10 * ((state.settings.volume||100)/100);
-  const drone=c.createOscillator(); drone.type='sine'; drone.frequency.value=49;
-  const dg=c.createGain(); dg.gain.value=0.5; drone.connect(dg); dg.connect(mGain);
-  const drone2=c.createOscillator(); drone2.type='sine'; drone2.frequency.value=73.5;
-  const dg2=c.createGain(); dg2.gain.value=0.28; drone2.connect(dg2); dg2.connect(mGain);
+  const vol=0.10*((state.settings.volume||100)/100);
+  const d1=c.createOscillator(); d1.type='sine'; d1.frequency.value=49;
+  const g1=c.createGain(); g1.gain.value=0.5; d1.connect(g1); g1.connect(mGain);
+  const d2=c.createOscillator(); d2.type='sine'; d2.frequency.value=73.5;
+  const g2=c.createGain(); g2.gain.value=0.28; d2.connect(g2); g2.connect(mGain);
   const lfo=c.createOscillator(); lfo.frequency.value=0.09;
   const lg=c.createGain(); lg.gain.value=0.4; lfo.connect(lg); lg.connect(mGain.gain);
-  drone.start(); drone2.start(); lfo.start();
-  mNodes.push(drone,drone2,lfo,dg,dg2,lg);
+  d1.start(); d2.start(); lfo.start();
+  mNodes.push(d1,d2,lfo,g1,g2,lg);
   function bell(){
     if(!mPlaying||!mCtx) return;
     try{
       const now=mCtx.currentTime;
-      const notes=[523.25,587.33,659.25,783.99,880.00];
+      const notes=[523.25,587.33,659.25,783.99,880];
       const fr=notes[Math.floor(Math.random()*notes.length)];
       const o=mCtx.createOscillator(); o.type='triangle'; o.frequency.value=fr;
       const g=mCtx.createGain(); g.gain.setValueAtTime(0,now);
@@ -591,7 +563,7 @@ function startMysticMusic(){
       g.gain.exponentialRampToValueAtTime(0.0001,now+2.2);
       o.connect(g); g.connect(mGain); o.start(now); o.stop(now+2.3);
     }catch(e){}
-    mBellTimer=setTimeout(bell,2500+Math.random()*3500);
+    mBellTimer=setTimeout(bell, 2800+Math.random()*3500);
   }
   setTimeout(bell,1500);
   try{ mGain.gain.setValueAtTime(0,c.currentTime);
@@ -610,43 +582,115 @@ function stopMysticMusic(){
   }, {passive:true});
 });
 
-/* ---------- БОЙЦЫ ---------- */
-const BRAWLERS = {
-  mora:{id:'mora',name:'Морра',role:'Некромантия',hp:4000,damage:500,speed:2.2,range:280,
-    reload:1.1,ammo:3,attackType:'projectile',desc:'Вампирский снаряд'},
-  iris:{id:'iris',name:'Ирис',role:'Пиромантия',hp:3600,damage:700,speed:2.1,range:320,
-    reload:1.2,ammo:3,attackType:'projectile',desc:'Огненный шар'},
-  silva:{id:'silva',name:'Сильва',role:'Природа',hp:4600,damage:420,speed:2.0,range:260,
-    reload:1.0,ammo:3,attackType:'projectile',desc:'Тернии'},
-  velvet:{id:'velvet',name:'Вельвет',role:'Проклятия',hp:3600,damage:520,speed:2.2,range:300,
-    reload:1.3,ammo:3,attackType:'projectile',desc:'Ядовитый снаряд'},
-  luna:{id:'luna',name:'Луна',role:'Лёд',hp:3800,damage:480,speed:2.1,range:340,
-    reload:1.1,ammo:3,attackType:'projectile',desc:'Ледяная стрела'},
-  nyx:{id:'nyx',name:'Никс',role:'Тени',hp:3400,damage:600,speed:2.4,range:260,
-    reload:0.9,ammo:3,attackType:'projectile',desc:'Теневой удар'},
-  helga:{id:'helga',name:'Хельга',role:'Кровь',hp:4400,damage:650,speed:2.0,range:220,
-    reload:1.2,ammo:3,attackType:'projectile',desc:'Кровавый хлыст'},
-  vesper:{id:'vesper',name:'Веспер',role:'Свет/тьма',hp:4000,damage:550,speed:2.1,range:300,
-    reload:1.1,ammo:3,attackType:'projectile',desc:'Сумеречный луч'},
-  grim:{id:'grim',name:'Грим',role:'Стрелок',hp:3200,damage:720,speed:2.0,range:380,
-    reload:1.4,ammo:3,attackType:'projectile',desc:'Дальнобойный'},
-  blaze:{id:'blaze',name:'Блейз',role:'Танк',hp:5200,damage:480,speed:1.9,range:200,
-    reload:1.0,ammo:3,attackType:'projectile',desc:'Крепкий боец'}
+/* ---------- ВИБРАЦИЯ ---------- */
+const Vibro={
+  ok(){ return state && state.settings && state.settings.vibro; },
+  buzz(p){
+    if(!this.ok()) return;
+    try{
+      if(window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback){
+        const hf=Telegram.WebApp.HapticFeedback;
+        if(Array.isArray(p)) hf.notificationOccurred&&hf.notificationOccurred('success');
+        else hf.impactOccurred&&hf.impactOccurred('light');
+        return;
+      }
+      if(navigator.vibrate) navigator.vibrate(p);
+    }catch(e){}
+  },
+  tap(){ this.buzz(6); },
+  crit(){ this.buzz([10,30,10]); },
+  lvl(){ this.buzz([15,40,15]); },
+  error(){ this.buzz([30,60,30]); }
 };
 
-/* ---------- РЕЖИМЫ ---------- */
-const MODES = {
-  gem:{name:'Захват кристаллов',desc:'Захвати 10 кристаллов и удержи 2 минуты',
-    duration:120, teamSize:3, ally:2, enemy:3, winCondition:'gems'},
-  showdown:{name:'Столкновение',desc:'3v3 — уничтожь больше врагов за 2 минуты',
-    duration:120, teamSize:3, ally:2, enemy:3, winCondition:'kills'},
-  survival:{name:'Выживание',desc:'6 бойцов — последний выживший победит',
-    duration:180, teamSize:1, ally:0, enemy:5, winCondition:'lastStand'}
-};
+/* ---------- ФОРМАТ ЧИСЕЛ ---------- */
+function fmt(n){
+  n=Math.floor(n);
+  if(n<1000) return String(n);
+  if(n<1e6) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';
+  if(n<1e9) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
+  if(n<1e12) return (n/1e9).toFixed(1).replace(/\.0$/,'')+'B';
+  return (n/1e12).toFixed(1).replace(/\.0$/,'')+'T';
+}
 
-/* ============================================================
-   UI
-   ============================================================ */
+/* ---------- УЛУЧШЕНИЯ (магазин) ---------- */
+const UPGRADES = [
+  {key:'tap', name:'Сила тапа', icon:'👆', baseCost:50, costMult:1.35, desc:'+1 кровь за тап', max:200},
+  {key:'blood', name:'Кровавый множитель', icon:'🩸', baseCost:200, costMult:1.5, desc:'+10% к крови за тап', max:100},
+  {key:'auto', name:'Автоклик', icon:'🤖', baseCost:500, costMult:1.45, desc:'+1 крови в секунду', max:100},
+  {key:'crit', name:'Критический тап', icon:'💥', baseCost:300, costMult:1.6, desc:'+2% шанс крита (x5)', max:40},
+  {key:'shardChance', name:'Шанс осколка', icon:'💎', baseCost:800, costMult:1.8, desc:'+0.5% шанс выпадения осколка за тап', max:30}
+];
+function upgradeCost(up){
+  const lvl = state.boosts[up.key]||0;
+  return Math.floor(up.baseCost * Math.pow(up.costMult, lvl));
+}
+function tapPower(){
+  const base = 1 + (state.boosts.tap||0);
+  const mult = 1 + (state.boosts.blood||0)*0.1;
+  let power = base * mult;
+  // активные временные бусты
+  const now = Date.now();
+  if(state.activeBoosts.x2blood && state.activeBoosts.x2blood > now) power *= 2;
+  if(state.activeBoosts.x2tap && state.activeBoosts.x2tap > now) power *= 2;
+  return power;
+}
+function autoPower(){
+  // автоклик + буст x2
+  let p = (state.boosts.auto||0) * tapPower() * 0.5;
+  return p;
+}
+
+/* ---------- КВЕСТЫ ---------- */
+const QUESTS = [
+  // --- Тапы ---
+  {id:'q1', title:'Первые шаги', desc:'Сделай 10 тапов', type:'taps', target:10, reward:{blood:50}},
+  {id:'q2', title:'Разминка', desc:'Сделай 50 тапов', type:'taps', target:50, reward:{blood:200}},
+  {id:'q3', title:'Усердная работа', desc:'Сделай 200 тапов', type:'taps', target:200, reward:{blood:600, shard:1}},
+  {id:'q4', title:'Мозоли', desc:'Сделай 500 тапов', type:'taps', target:500, reward:{blood:1500}},
+  {id:'q5', title:'Палец-молот', desc:'Сделай 1000 тапов', type:'taps', target:1000, reward:{blood:3000, shard:2}},
+  {id:'q6', title:'Тысяча и одна', desc:'Сделай 2000 тапов', type:'taps', target:2000, reward:{blood:6000, shard:3}},
+  {id:'q7', title:'Безумный ритм', desc:'Сделай 5000 тапов', type:'taps', target:5000, reward:{blood:15000, shard:5}},
+  {id:'q8', title:'Легенда тапов', desc:'Сделай 10000 тапов', type:'taps', target:10000, reward:{blood:40000, shard:10}},
+  // --- Кровь ---
+  {id:'q9', title:'Капля за каплей', desc:'Собери 1 000 капель крови', type:'blood', target:1000, reward:{blood:500, shard:1}},
+  {id:'q10', title:'Кровавый ручей', desc:'Собери 10 000 капель', type:'blood', target:10000, reward:{blood:5000, shard:2}},
+  {id:'q11', title:'Кровавая река', desc:'Собери 100 000 капель', type:'blood', target:100000, reward:{blood:30000, shard:5}},
+  {id:'q12', title:'Кровавое море', desc:'Собери 1 000 000 капель', type:'blood', target:1000000, reward:{blood:200000, shard:15}},
+  {id:'q13', title:'Океан крови', desc:'Собери 10 000 000 капель', type:'blood', target:10000000, reward:{blood:1500000, shard:30}},
+  // --- Уровни ---
+  {id:'q14', title:'Ведьма-новичок', desc:'Достигни 5 уровня', type:'level', target:5, reward:{blood:300}},
+  {id:'q15', title:'Ведьма с опытом', desc:'Достигни 10 уровня', type:'level', target:10, reward:{blood:1000, shard:2}},
+  {id:'q16', title:'Тёмная ведунья', desc:'Достигни 20 уровня', type:'level', target:20, reward:{blood:5000, shard:5}},
+  {id:'q17', title:'Колдунья', desc:'Достигни 30 уровня', type:'level', target:30, reward:{blood:15000, shard:10}},
+  {id:'q18', title:'Ведьма-мастерица', desc:'Достигни 50 уровня', type:'level', target:50, reward:{blood:50000, shard:20}},
+  {id:'q19', title:'Повелительница', desc:'Достигни 70 уровня', type:'level', target:70, reward:{blood:200000, shard:40}},
+  {id:'q20', title:'Владычица Шабаша', desc:'Достигни 100 уровня', type:'level', target:100, reward:{blood:1000000, shard:100}},
+  // --- Улучшения ---
+  {id:'q21', title:'Прокачка силы', desc:'Купи 5 улучшений «Сила тапа»', type:'upgrade:tap', target:5, reward:{blood:500}},
+  {id:'q22', title:'Кровавый мастер', desc:'Купи 10 улучшений «Кровавый множитель»', type:'upgrade:blood', target:10, reward:{blood:3000, shard:2}},
+  {id:'q23', title:'Автоматизация', desc:'Купи 5 улучшений «Автоклик»', type:'upgrade:auto', target:5, reward:{blood:5000, shard:3}},
+  {id:'q24', title:'Критический удар', desc:'Купи 10 улучшений «Крит»', type:'upgrade:crit', target:10, reward:{blood:8000, shard:5}},
+  // --- Осколки ---
+  {id:'q25', title:'Первый осколок', desc:'Собери 5 осколков', type:'shard', target:5, reward:{blood:2000}},
+  {id:'q26', title:'Коллекционер', desc:'Собери 20 осколков', type:'shard', target:20, reward:{blood:10000, shard:5}},
+  {id:'q27', title:'Хранитель кристаллов', desc:'Собери 50 осколков', type:'shard', target:50, reward:{blood:50000, shard:10}},
+  {id:'q28', title:'Богач', desc:'Собери 100 000 крови', type:'blood', target:100000, reward:{blood:20000, shard:10}}
+];
+
+function questProgress(q){
+  if(q.type==='taps') return state.totalTaps||0;
+  if(q.type==='blood') return state.totalBloodEarned||0;
+  if(q.type==='level') return state.level||1;
+  if(q.type==='shard') return state.shard||0;
+  if(q.type.startsWith('upgrade:')){
+    const key=q.type.split(':')[1];
+    return state.boosts[key]||0;
+  }
+  return 0;
+}
+
+/* ---------- UI ---------- */
 function $(id){return document.getElementById(id);}
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -662,267 +706,243 @@ function closeAllPanels(){
 let toastTimer=null;
 function toast(msg){
   const t=$('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
 }
 
-/* ---------- АВТОРИЗАЦИЯ ---------- */
-function bindAuth(){
-  $('btn-login').onclick=doLogin;
-  $('btn-register').onclick=doRegister;
-  $('btn-guest').onclick=doGuest;
-  $('auth-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
-}
-async function doRegister(){
-  const login=$('auth-login').value.trim().toLowerCase();
-  const pass=$('auth-pass').value; const err=$('auth-err'); err.textContent='';
-  if(login.length<3||login.length>16){err.textContent='Логин: 3–16 символов';return;}
-  if(!/^[a-z0-9_]+$/.test(login)){err.textContent='Только латиница, цифры и _';return;}
-  if(pass.length<4){err.textContent='Пароль мин. 4 символа';return;}
-  const db=loadDB(); if(db[login]){err.textContent='Такой аккаунт уже есть';return;}
-  const salt=randSalt(); const hash=await hashPass(pass,salt);
-  db[login]={salt,hash,created:Date.now(),state:JSON.parse(JSON.stringify(DEFAULT_STATE))};
-  saveDB(db); currentUser=login;
-  try{localStorage.setItem(SESSION_KEY,login);}catch(e){}
-  loadUserState(login); applySettings(); AudioSys.ensureCtx();
-  toast('Аккаунт создан. Добро пожаловать!'); Vibro.success();
-  enterLobby();
-}
-async function doLogin(){
-  const login=$('auth-login').value.trim().toLowerCase();
-  const pass=$('auth-pass').value; const err=$('auth-err'); err.textContent='';
-  const db=loadDB(); const acc=db[login];
-  if(!acc){err.textContent='Аккаунт не найден';return;}
-  const hash=await hashPass(pass,acc.salt);
-  if(hash!==acc.hash){err.textContent='Неверный пароль';return;}
-  currentUser=login;
-  try{localStorage.setItem(SESSION_KEY,login);}catch(e){}
-  loadUserState(login); applySettings(); AudioSys.ensureCtx();
-  toast('С возвращением, ведьма!'); Vibro.success();
-  enterLobby();
-}
-function doGuest(){
-  const login='guest_'+Math.random().toString(36).slice(2,7);
-  const db=loadDB();
-  db[login]={salt:'guest',hash:'guest',guest:true,created:Date.now(),
-    state:JSON.parse(JSON.stringify(DEFAULT_STATE))};
-  saveDB(db); currentUser=login;
-  try{localStorage.setItem(SESSION_KEY,login);}catch(e){}
-  loadUserState(login); applySettings(); AudioSys.ensureCtx();
-  toast('Гостевой вход.'); Vibro.success();
-  enterLobby();
+/* ---------- ЭКРАН СОЗДАНИЯ ---------- */
+function bindSetup(){
+  injectLogo($('setup-logo'));
+  const preview=$('avatar-preview'), img=$('avatar-img'), file=$('file-input');
+  preview.onclick=()=>file.click();
+  $('btn-upload').onclick=()=>file.click();
+  file.onchange=()=>{
+    const f=file.files[0]; if(!f) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      img.src=reader.result;
+      preview.classList.add('has-img');
+    };
+    reader.readAsDataURL(f);
+  };
+  $('btn-start').onclick=()=>{
+    const nick=$('setup-nick').value.trim() || 'Ведьма';
+    if(!img.src || !preview.classList.contains('has-img')){
+      toast('Загрузи аватарку!'); Vibro.error(); return;
+    }
+    state=JSON.parse(JSON.stringify(DEFAULT_STATE));
+    state.nick=nick;
+    state.avatarData=img.src;
+    saveGame();
+    AudioSys.ensureCtx();
+    enterMain();
+  };
 }
 
-/* ---------- ЛОББИ ---------- */
-function enterLobby(){
-  $('lobby-nick').textContent=currentUser;
-  const b=BRAWLERS[state.selectedBrawler]||BRAWLERS.mora;
-  $('lobby-avatar').innerHTML=svgBrawler(b.id);
-  $('lobby-troph').textContent='🏆 '+state.trophies+' кубков';
-  $('lobby-lvl').textContent='⭐ Ур. '+(1+Math.floor(state.trophies/10));
-  $('lobby-gold').textContent=state.gold;
-  showScreen('screen-lobby');
-  closeAllPanels();
+/* ---------- ГЛАВНЫЙ ЭКРАН ---------- */
+function enterMain(){
+  $('top-avatar-img').src=state.avatarData;
+  $('top-nick').textContent=state.nick;
+  showScreen('screen-main');
+  renderAll();
   if(state.settings.music) startMysticMusic(); else stopMysticMusic();
-  if(!state.tutorialDone) startTutorial();
-  updateModeUI();
-}
-function updateModeUI(){
-  const m=MODES[state.lastMode]||MODES.gem;
-  $('mode-desc').textContent=m.desc;
-  document.querySelectorAll('.mode-btn').forEach(b=>{
-    b.classList.toggle('active', b.dataset.mode===state.lastMode);
-  });
-}
-function bindLobby(){
-  document.querySelectorAll('.mode-btn').forEach(b=>{
-    b.onclick=()=>{ state.lastMode=b.dataset.mode; saveUserState(); updateModeUI(); Vibro.light(); AudioSys.click(); };
-  });
-  $('btn-play').onclick=()=>{ startMatch(state.lastMode); };
-  document.querySelectorAll('.nav-btn').forEach(b=>{
-    b.onclick=()=>{
-      const p=b.dataset.panel;
-      if(p==='brawlers'){ renderBrawlers(); showPanel('panel-brawlers'); }
-      if(p==='cases'){ renderCases(); showPanel('panel-cases'); }
-      if(p==='shop'){ renderShop(); showPanel('panel-shop'); }
-      if(p==='profile'){ renderProfile(); showPanel('panel-profile'); }
-      Vibro.light(); AudioSys.click();
-    };
-  });
-  document.querySelectorAll('[data-close]').forEach(b=>{
-    b.onclick=()=>{ closeAllPanels(); Vibro.light(); AudioSys.click(); };
-  });
 }
 
-/* ---------- БОЙЦЫ ---------- */
-function renderBrawlers(){
-  const grid=$('brawler-grid'); grid.innerHTML='';
-  Object.values(BRAWLERS).forEach(b=>{
-    const unlocked=state.unlockedBrawlers.includes(b.id);
-    const selected=state.selectedBrawler===b.id;
-    const card=document.createElement('div');
-    card.className='brawler-card'+(selected?' selected':'');
-    card.innerHTML=`
-      <div class="art">${svgBrawler(b.id)}</div>
-      <div class="name">${b.name}</div>
-      <div class="role">${b.role}</div>
-      <div class="stat"><span>HP</span><b>${b.hp}</b></div>
-      <div class="stat"><span>Урон</span><b>${b.damage}</b></div>
-      <div class="stat"><span>Дальн.</span><b>${b.range}</b></div>
-      ${unlocked?'':'<div class="locked"><div class="lock">🔒</div><div>Из кейсов</div></div>'}
+function updateTopUI(){
+  if(!state) return;
+  $('top-nick').textContent=state.nick;
+  $('top-blood').textContent=fmt(state.blood);
+  $('top-shard').textContent=fmt(state.shard);
+  const lvlName=LEVELS[Math.min(LEVELS.length-1, state.level-1)] || 'Ведьма';
+  $('top-lvlname').textContent=lvlName;
+  $('lvl-num').textContent='Ур. '+state.level;
+  const need=tapsForNextLevel(state.level);
+  $('lvl-taps').textContent=state.taps+' / '+need+' тапов';
+  const pct=Math.min(100, (state.taps/need)*100);
+  $('lvl-fill').style.width=pct+'%';
+}
+function tapsForNextLevel(level){
+  // растущая сложность
+  return Math.floor(10 * Math.pow(1.18, level-1));
+}
+function renderWitch(){
+  const lvl=state.level;
+  $('witch-art').innerHTML=svgWitch(lvl);
+}
+function renderAll(){
+  updateTopUI();
+  renderWitch();
+  updateBadge();
+}
+
+/* ---------- ТАП ---------- */
+function handleTap(e){
+  if(!state) return;
+  const power=tapPower();
+  let gained=power;
+  // крит
+  const critChance=(state.boosts.crit||0)*0.02;
+  const isCrit=Math.random()<critChance;
+  if(isCrit) gained*=5;
+  gained=Math.round(gained);
+  state.blood+=gained;
+  state.totalBloodEarned+=gained;
+  state.totalTaps++;
+  state.taps++;
+  // шанс осколка
+  const shardChance=(state.boosts.shardChance||0)*0.005;
+  if(Math.random()<shardChance){
+    state.shard++;
+    toast('💎 Осколок! +1');
+    AudioSys.coin();
+  }
+  // проверка уровня
+  const need=tapsForNextLevel(state.level);
+  if(state.taps>=need && state.level<LEVELS.length){
+    state.taps-=need;
+    state.level++;
+    AudioSys.lvl(); Vibro.lvl();
+    toast('🎉 Уровень '+state.level+': '+LEVELS[state.level-1]);
+    renderWitch();
+  }
+  // анимация
+  spawnFloatText(e, gained, isCrit);
+  AudioSys.tap();
+  if(isCrit){ AudioSys.crit(); Vibro.crit(); toast('💥 КРИТ! x5'); }
+  else Vibro.tap();
+  updateTopUI();
+  checkQuestsAuto();
+  saveGame();
+}
+function spawnFloatText(e, amount, crit){
+  const zone=$('screen-main');
+  const rect=zone.getBoundingClientRect();
+  const x=(e.clientX||rect.width/2)-rect.left;
+  const y=(e.clientY||rect.height/2)-rect.top;
+  const el=document.createElement('div');
+  el.className='float-coin';
+  el.textContent=(crit?'+':'')+amount+(crit?' 💥':'');
+  el.style.left=(x-30)+'px';
+  el.style.top=(y-20)+'px';
+  if(crit){ el.style.color='#fff07a'; el.style.fontSize='20px'; }
+  zone.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+
+/* ---------- КВЕСТЫ UI ---------- */
+function renderQuests(){
+  const list=$('quest-list'); list.innerHTML='';
+  QUESTS.forEach(q=>{
+    const prog=Math.min(questProgress(q), q.target);
+    const done=state.quests[q.id]==='done';
+    const can=prog>=q.target && !done;
+    const el=document.createElement('div');
+    el.className='quest'+(done?' done':'');
+    const pct=Math.min(100,(prog/q.target)*100);
+    el.innerHTML=`
+      <div style="flex:1;">
+        <div class="t">${q.title}</div>
+        <div class="d">${q.desc}</div>
+        <div class="r">Награда: 🩸${fmt(q.reward.blood||0)}${q.reward.shard?' 💎'+q.reward.shard:''}</div>
+        <div class="pb"><div class="pf" style="width:${pct}%"></div></div>
+        <div class="d" style="margin-top:2px;">${fmt(prog)} / ${fmt(q.target)}</div>
+      </div>
+      <button ${done?'disabled':''} class="${can?'gold':''}">${done?'Готово':(can?'Забрать':'Ждём')}</button>
     `;
-    card.onclick=()=>{
-      if(!unlocked){ toast('Боец закрыт. Открой из кейса!'); Vibro.error(); return; }
-      state.selectedBrawler=b.id; saveUserState(); renderBrawlers();
-      $('lobby-avatar').innerHTML=svgBrawler(b.id);
-      Vibro.success(); AudioSys.click(); toast('Выбран '+b.name);
+    el.querySelector('button').onclick=()=>{
+      if(!can||done) return;
+      state.quests[q.id]='done';
+      state.blood+=q.reward.blood||0;
+      state.totalBloodEarned+=q.reward.blood||0;
+      state.shard+=q.reward.shard||0;
+      AudioSys.coin(); Vibro.lvl();
+      saveGame(); renderQuests(); updateTopUI(); checkQuestsAuto();
     };
-    grid.appendChild(card);
+    list.appendChild(el);
   });
 }
-
-/* ---------- КЕЙСЫ ---------- */
-function renderCases(){
-  $('case-count').textContent='Кейсов: '+state.cases;
+function checkQuestsAuto(){
+  // авто-проверка для обновления бейджа
+  const ready=QUESTS.some(q=>{
+    if(state.quests[q.id]==='done') return false;
+    return questProgress(q)>=q.target;
+  });
+  const dot=$('dot-quests');
+  if(dot){ dot.classList.toggle('hidden', !ready); }
 }
-function bindCases(){
-  $('btn-open-case').onclick=()=>{
-    if(state.cases<=0){ toast('Нет кейсов!'); Vibro.error(); return; }
-    state.cases--; saveUserState(); renderCases();
-    openCaseAnimation();
-  };
-  $('btn-buy-case').onclick=()=>{
-    if(state.trophies<500){ toast('Нужно 500 кубков'); Vibro.error(); return; }
-    state.trophies-=500; state.cases++; saveUserState(); renderCases(); renderLobbyInfo();
-    toast('Кейс куплен!'); Vibro.success(); AudioSys.coin();
-  };
-}
-function openCaseAnimation(){
-  const box=$('case-box'); box.classList.add('shake');
-  AudioSys.coin(); Vibro.medium();
-  setTimeout(()=>{
-    box.classList.remove('shake'); box.classList.add('open');
-    setTimeout(()=>{
-      box.classList.remove('open');
-      giveCaseReward();
-    }, 600);
-  }, 1200);
-}
-function giveCaseReward(){
-  // шансы: 70% золото, 20% новый боец, 10% gems
-  const locked=Object.values(BRAWLERS).filter(b=>!state.unlockedBrawlers.includes(b.id));
-  const r=Math.random();
-  let reward;
-  if(r<0.2 && locked.length>0){
-    const b=locked[Math.floor(Math.random()*locked.length)];
-    state.unlockedBrawlers.push(b.id);
-    reward={type:'brawler',id:b.id};
-  } else if(r<0.3){
-    const gems=5+Math.floor(Math.random()*10);
-    state.gems+=gems;
-    reward={type:'gems',amount:gems};
-  } else {
-    const gold=50+Math.floor(Math.random()*100);
-    state.gold+=gold; state.totalGold+=gold;
-    reward={type:'gold',amount:gold};
-  }
-  saveUserState();
-  $('lobby-gold').textContent=state.gold;
-  showReward(reward);
-  Vibro.success(); AudioSys.win();
-}
-function showReward(r){
-  const art=$('reward-art'), title=$('reward-title'), desc=$('reward-desc');
-  if(r.type==='brawler'){
-    const b=BRAWLERS[r.id];
-    art.innerHTML=svgBrawler(b.id);
-    title.textContent='Новый боец!';
-    desc.textContent=b.name+' — '+b.role;
-  } else if(r.type==='gems'){
-    art.innerHTML='<div style="font-size:60px;">💎</div>';
-    title.textContent='Кристаллы!';
-    desc.textContent='+'+r.amount+' кристаллов';
-  } else {
-    art.innerHTML='<div style="font-size:60px;">💰</div>';
-    title.textContent='Золото!';
-    desc.textContent='+'+r.amount+' золота';
-  }
-  $('reward-popup').classList.add('show');
-}
-function bindReward(){
-  $('reward-ok').onclick=()=>{ $('reward-popup').classList.remove('show'); Vibro.light(); AudioSys.click(); };
-}
+function updateBadge(){ checkQuestsAuto(); }
 
 /* ---------- МАГАЗИН ---------- */
-const SHOP_ITEMS=[
-  {key:'case',name:'Кейс',icon:'📦',price:120,currency:'gold',desc:'+1 кейс'},
-  {key:'case3',name:'3 кейса',icon:'📦📦📦',price:320,currency:'gold',desc:'+3 кейса (скидка)'},
-  {key:'gold',name:'Золото',icon:'💰',price:50,currency:'gems',desc:'+500 золота'},
-  {key:'vibro',name:'Вибрация+',icon:'📳',price:100,currency:'gold',desc:'Просто для настроения'}
-];
 function renderShop(){
   const list=$('shop-list'); list.innerHTML='';
-  SHOP_ITEMS.forEach(it=>{
-    const row=document.createElement('div');
-    row.className='shop-item';
-    row.innerHTML=`
-      <div class="ico">${it.icon}</div>
-      <div class="info"><div class="t">${it.name}</div><div class="d">${it.desc}</div></div>
-      <button class="primary">${it.currency==='gold'?'💰':'💎'} ${it.price}</button>
+  // Бусты-улучшения
+  UPGRADES.forEach(up=>{
+    const lvl=state.boosts[up.key]||0;
+    const cost=upgradeCost(up);
+    const maxed=lvl>=up.max;
+    const el=document.createElement('div');
+    el.className='shop-item';
+    el.innerHTML=`
+      <div class="ic">${up.icon}</div>
+      <div class="info">
+        <div class="t">${up.name} <span class="muted">ур. ${lvl}/${up.max}</span></div>
+        <div class="d">${up.desc}</div>
+      </div>
+      <button class="${maxed?'':'primary'}" ${maxed?'disabled':''}>${maxed?'Макс':'🩸 '+fmt(cost)}</button>
     `;
-    row.querySelector('button').onclick=()=>{
-      const bal=it.currency==='gold'?state.gold:state.gems;
-      if(bal<it.price){ toast('Недостаточно средств'); Vibro.error(); return; }
-      if(it.currency==='gold') state.gold-=it.price; else state.gems-=it.price;
-      if(it.key==='case') state.cases+=1;
-      else if(it.key==='case3') state.cases+=3;
-      else if(it.key==='gold'){ state.gold+=500; state.totalGold+=500; }
-      saveUserState(); renderShop(); $('lobby-gold').textContent=state.gold;
-      toast('Куплено: '+it.name); Vibro.success(); AudioSys.coin();
-    };
-    list.appendChild(row);
+    if(!maxed){
+      el.querySelector('button').onclick=()=>{
+        if(state.blood<cost){ toast('Мало крови'); AudioSys.error(); Vibro.error(); return; }
+        state.blood-=cost;
+        state.boosts[up.key]=lvl+1;
+        AudioSys.buy(); Vibro.tap();
+        saveGame(); renderShop(); updateTopUI();
+      };
+    }
+    list.appendChild(el);
+  });
+  // Временные бусты за осколки
+  const tempBoosts=[
+    {key:'x2blood', name:'x2 Крови (5 мин)', cost:5, desc:'Удваивает получаемую кровь'},
+    {key:'x2tap', name:'x2 Тапы (5 мин)', cost:3, desc:'Удваивает силу тапа'}
+  ];
+  tempBoosts.forEach(tb=>{
+    const activeUntil=state.activeBoosts[tb.key]||0;
+    const active=activeUntil>Date.now();
+    const rem=active?Math.ceil((activeUntil-Date.now())/1000):0;
+    const el=document.createElement('div');
+    el.className='shop-item';
+    el.innerHTML=`
+      <div class="ic">⚡</div>
+      <div class="info">
+        <div class="t">${tb.name}</div>
+        <div class="d">${tb.desc}${active?' · активно '+rem+'с':''}</div>
+      </div>
+      <button class="gold" ${active?'disabled':''}>${active?'Активно':'💎 '+tb.cost}</button>
+    `;
+    if(!active){
+      el.querySelector('button').onclick=()=>{
+        if(state.shard<tb.cost){ toast('Мало осколков'); AudioSys.error(); Vibro.error(); return; }
+        state.shard-=tb.cost;
+        state.activeBoosts[tb.key]=Date.now()+5*60*1000;
+        AudioSys.coin(); Vibro.lvl();
+        toast('Буст активирован!'); saveGame(); renderShop(); updateTopUI();
+      };
+    }
+    list.appendChild(el);
   });
 }
 
-/* ---------- ПРОФИЛЬ + НАСТРОЙКИ ---------- */
-function renderProfile(){
-  $('st-troph').textContent=state.trophies;
-  $('st-wins').textContent=state.wins;
-  $('st-battles').textContent=state.battles;
-  $('st-gold').textContent=state.totalGold;
+/* ---------- НАСТРОЙКИ ---------- */
+function renderSettings(){
   $('set-music').textContent=state.settings.music?'Вкл':'Выкл';
   $('set-sfx').textContent=state.settings.sfx?'Вкл':'Выкл';
   $('set-vibro').textContent=state.settings.vibro?'Вкл':'Выкл';
   $('set-vol').value=state.settings.volume;
 }
-function bindSettings(){
-  $('set-music').onclick=()=>{ state.settings.music=!state.settings.music; applySettings(); saveUserState(); renderProfile(); };
-  $('set-sfx').onclick=()=>{ state.settings.sfx=!state.settings.sfx; applySettings(); saveUserState(); renderProfile(); };
-  $('set-vibro').onclick=()=>{ state.settings.vibro=!state.settings.vibro; Vibro.light(); saveUserState(); renderProfile(); };
-  $('set-vol').oninput=(e)=>{
-    state.settings.volume=parseInt(e.target.value,10);
-    applySettings(); saveUserState();
-  };
-  $('set-tut').onclick=()=>startTutorial();
-  $('set-logout').onclick=()=>{
-    saveUserState();
-    try{localStorage.removeItem(SESSION_KEY);}catch(e){}
-    currentUser=null; state=null; stopMysticMusic();
-    showScreen('screen-auth'); $('auth-pass').value='';
-  };
-  $('set-reset').onclick=()=>{
-    if(!confirm('Сбросить прогресс?')) return;
-    const keep=state.settings;
-    state=JSON.parse(JSON.stringify(DEFAULT_STATE)); state.settings=keep;
-    state.tutorialDone=true; saveUserState();
-    renderProfile(); enterLobby(); toast('Прогресс сброшен');
-  };
-}
 function applySettings(){
   if(!state) return;
   AudioSys.setSfx(state.settings.sfx);
-  // громкость: 0-100 -> 0-1
-  const v=Math.max(0,Math.min(1, (state.settings.volume||0)/100));
-  AudioSys.setVol(v);
+  AudioSys.setVol((state.settings.volume||0)/100);
   if(mGain&&mCtx) try{
     const target=0.10*((state.settings.volume||0)/100);
     mGain.gain.linearRampToValueAtTime(target, mCtx.currentTime+0.2);
@@ -930,649 +950,552 @@ function applySettings(){
   if(state.settings.music) startMysticMusic(); else stopMysticMusic();
 }
 
-/* ---------- ТУТОРИАЛ ---------- */
-const TUTORIAL=[
-  {title:'Добро пожаловать',text:'Это Ведьмин Шабаш: CHIPS Brawl. Выбирай режим, жми «ИГРАТЬ» и побеждай!'},
-  {title:'Управление',text:'Слева джойстик — движение. Справа кнопки атаки и супера. В бою стреляй по врагам!'},
-  {title:'Кейсы',text:'В кейсах открываются новые бойцы, золото и кристаллы. Кейсы даются за победы и покупаются.'},
-  {title:'Профиль',text:'В профиле — статистика и настройки (музыка, звук, вибрация, громкость).'}
-];
-let tutIdx=0;
-function bindTutorial(){
-  $('tut-next').onclick=()=>{ AudioSys.click(); tutIdx++; if(tutIdx>=TUTORIAL.length) closeTutorial(true); else renderTutStep(); };
-  $('tut-skip').onclick=()=>closeTutorial(true);
-}
-function startTutorial(){
-  tutIdx=0; $('tutorial-overlay').classList.add('show'); renderTutStep();
-}
-function renderTutStep(){
-  const s=TUTORIAL[tutIdx];
-  $('tut-step').textContent='Шаг '+(tutIdx+1)+' / '+TUTORIAL.length;
-  $('tut-title').textContent=s.title;
-  $('tut-text').textContent=s.text;
-  $('tut-next').textContent=tutIdx===TUTORIAL.length-1?'Готово!':'Далее';
-}
-function closeTutorial(markDone){
-  $('tutorial-overlay').classList.remove('show');
-  if(markDone&&state){ state.tutorialDone=true; saveUserState(); }
-}
-
-/* ============================================================
-   БОЙ — движок на canvas
-   ============================================================ */
-const battle = {
-  canvas:null, ctx:null, W:0, H:0,
-  mode:null, active:false,
-  fighters:[], projectiles:[], gems:[], particles:[],
-  player:null, timer:0, duration:0,
-  teamGems:{blue:0, red:0},
-  teamKills:{blue:0, red:0},
-  joystick:{ active:false, dx:0, dy:0, touchId:null, baseX:0, baseY:0 },
-  lastFrame:0,
-  centerTimer:null
-};
-
-function startMatch(modeKey){
-  const mode=MODES[modeKey];
-  if(!mode){ toast('Режим не найден'); return; }
-  state.battles++; saveUserState();
-  battle.mode=modeKey;
-  battle.duration=mode.duration;
-  battle.timer=mode.duration;
-  battle.teamGems={blue:0, red:0};
-  battle.teamKills={blue:0, red:0};
-  battle.fighters=[]; battle.projectiles=[]; battle.gems=[]; battle.particles=[];
-  showScreen('screen-battle');
-  showPanel(''); // no panels
-  setTimeout(()=>{
-    initBattleCanvas();
-    initBattleActors(modeKey);
-    battle.active=true;
-    battle.lastFrame=performance.now();
-    requestAnimationFrame(battleLoop);
-    showBattleCenter(mode.name, 1500);
-    AudioSys.ensureCtx();
-  }, 50);
-}
-function initBattleCanvas(){
-  const c=$('battle-canvas');
-  battle.canvas=c;
-  const dpr=window.devicePixelRatio||1;
-  const w=window.innerWidth, h=window.innerHeight;
-  c.width=w*dpr; c.height=h*dpr;
-  c.style.width=w+'px'; c.style.height=h+'px';
-  battle.ctx=c.getContext('2d');
-  battle.ctx.setTransform(dpr,0,0,dpr,0,0);
-  battle.W=w; battle.H=h;
-}
-function initBattleActors(modeKey){
-  const mode=MODES[modeKey];
-  const brawlerId=state.selectedBrawler;
-  const b=BRAWLERS[brawlerId]||BRAWLERS.mora;
-  const W=battle.W, H=battle.H;
-  // игрок внизу по центру
-  const player={
-    id:'player', team:'blue', brawler:b,
-    x:W/2, y:H-140, vx:0, vy:0, speed:b.speed*22, hp:b.hp, maxHp:b.hp,
-    angle:-Math.PI/2, ammo:b.ammo, maxAmmo:b.ammo, reloadTimer:0,
-    superCharge:0, alive:true, respawn:0, isPlayer:true, hitFlash:0, radius:26, lastShot:0
-  };
-  battle.player=player;
-  battle.fighters.push(player);
-  // союзники (для командных)
-  if(mode.ally>0){
-    const allyPool=state.unlockedBrawlers.filter(id=>id!==brawlerId);
-    for(let i=0;i<mode.ally;i++){
-      const aid=allyPool[i%Math.max(1,allyPool.length)] || brawlerId;
-      const ab=BRAWLERS[aid]||BRAWLERS.mora;
-      battle.fighters.push({
-        id:'ally'+i, team:'blue', brawler:ab,
-        x:W/2 + (i===0?-80:80), y:H-100, vx:0, vy:0, speed:ab.speed*20,
-        hp:ab.hp, maxHp:ab.hp, angle:-Math.PI/2, ammo:ab.ammo, maxAmmo:ab.ammo,
-        reloadTimer:0, superCharge:0, alive:true, respawn:0, isPlayer:false, isBot:true,
-        radius:26, lastShot:0, aiTimer:0, aiTarget:null, hitFlash:0,
-        botType:'ally'
-      });
-    }
-  }
-  // враги
-  const enemyPool=Object.values(BRAWLERS);
-  for(let i=0;i<mode.enemy;i++){
-    const eb=enemyPool[Math.floor(Math.random()*enemyPool.length)];
-    let x, y;
-    if(modeKey==='survival'){
-      // по кругу
-      const ang=(i/mode.enemy)*Math.PI*2;
-      x=W/2+Math.cos(ang)*Math.min(W,H)*0.3;
-      y=H/2+Math.sin(ang)*Math.min(W,H)*0.3;
-    } else {
-      x=W/2 + (i - mode.enemy/2)*70;
-      y=140;
-    }
-    battle.fighters.push({
-      id:'enemy'+i, team:modeKey==='survival'?'red':(i%2===0?'red':'red'), brawler:eb,
-      x, y, vx:0, vy:0, speed:eb.speed*20, hp:eb.hp, maxHp:eb.hp,
-      angle:Math.PI/2, ammo:eb.ammo, maxAmmo:eb.ammo, reloadTimer:0, superCharge:0,
-      alive:true, respawn:0, isPlayer:false, isBot:true, radius:26, lastShot:0,
-      aiTimer:0, aiTarget:null, botType:'enemy', hitFlash:0
-    });
-  }
-  // кристаллы для gem-режима
-  if(modeKey==='gem'){
-    for(let i=0;i<5;i++) spawnGem();
-  }
-}
-function spawnGem(){
-  const W=battle.W, H=battle.H;
-  battle.gems.push({
-    x:W/2 + (Math.random()-0.5)*W*0.4,
-    y:H/2 + (Math.random()-0.5)*H*0.3,
-    collected:false, respawnTimer:0
-  });
-}
-function showBattleCenter(text, ms){
-  const el=$('battle-center');
-  el.textContent=text; el.classList.add('show');
-  clearTimeout(battle.centerTimer);
-  battle.centerTimer=setTimeout(()=>el.classList.remove('show'), ms||1200);
-}
-
-/* ---------- ИГРОВОЙ ЦИКЛ ---------- */
-function battleLoop(now){
-  if(!battle.active) return;
-  const dt=Math.min(0.05, (now-battle.lastFrame)/1000);
-  battle.lastFrame=now;
-  updateBattle(dt);
-  renderBattle();
-  requestAnimationFrame(battleLoop);
-}
-function updateBattle(dt){
-  // таймер
-  battle.timer-=dt;
-  if(battle.timer<=0){ endMatchByTime(); return; }
-  $('hud-timer').textContent=formatTime(battle.timer);
-  $('hud-ally').textContent = battle.mode==='gem'?'💎 Синие: '+battle.teamGems.blue : '⚔ Синие: '+battle.teamKills.blue;
-  $('hud-enemy').textContent = battle.mode==='gem'?'💎 Враги: '+battle.teamGems.red : '⚔ Враги: '+battle.teamKills.red;
-
-  // игрок управление
-  const p=battle.player;
-  if(p.alive){
-    p.x += battle.joystick.dx * p.speed * dt;
-    p.y += battle.joystick.dy * p.speed * dt;
-    if(battle.joystick.dx||battle.joystick.dy) p.angle=Math.atan2(battle.joystick.dy, battle.joystick.dx);
-  }
-  // бойцы
-  battle.fighters.forEach(f=>{
-    // respawn
-    if(!f.alive){
-      f.respawn-=dt;
-      if(f.respawn<=0 && f.team==='blue' && f.isPlayer){ /* игрок возрождается */
-        f.alive=true; f.hp=f.maxHp; f.x=battle.W/2; f.y=battle.H-140;
-      } else if(f.respawn<=0 && !f.isPlayer){
-        f.alive=true; f.hp=f.maxHp;
-        if(f.team==='blue'){ f.x=battle.W/2; f.y=battle.H-100; }
-        else { f.x=battle.W/2+(Math.random()-0.5)*200; f.y=140; }
-      }
-      return;
-    }
-    // границы
-    f.x=Math.max(30,Math.min(battle.W-30, f.x));
-    f.y=Math.max(30,Math.min(battle.H-30, f.y));
-    // реген
-    f.reloadTimer-=dt;
-    if(f.ammo<f.maxAmmo && f.reloadTimer<=0){
-      f.ammo++; f.reloadTimer=f.brawler.reload;
-    }
-    if(f.superCharge<100) f.superCharge+=dt*4;
-    if(f.hitFlash>0) f.hitFlash-=dt*3;
-
-    if(f.isBot && f.alive) updateBotAI(f, dt);
-  });
-
-  // столкновения бойцов (мягкое расталкивание)
-  for(let i=0;i<battle.fighters.length;i++){
-    for(let j=i+1;j<battle.fighters.length;j++){
-      const a=battle.fighters[i], b=battle.fighters[j];
-      if(!a.alive||!b.alive) continue;
-      const dx=b.x-a.x, dy=b.y-a.y; const dist=Math.hypot(dx,dy);
-      const min=a.radius+b.radius;
-      if(dist>0 && dist<min){
-        const push=(min-dist)/2;
-        const nx=dx/dist, ny=dy/dist;
-        a.x-=nx*push; a.y-=ny*push;
-        b.x+=nx*push; b.y+=ny*push;
-      }
-    }
-  }
-
-  // снаряды
-  for(let i=battle.projectiles.length-1;i>=0;i--){
-    const pr=battle.projectiles[i];
-    pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
-    pr.life-=dt;
-    if(pr.life<=0 || pr.x<0||pr.x>battle.W||pr.y<0||pr.y>battle.H){
-      battle.projectiles.splice(i,1); continue;
-    }
-    // столкновение с врагами
-    for(const f of battle.fighters){
-      if(!f.alive) continue;
-      if(f.team===pr.team) continue;
-      if(f.id===pr.ownerId) continue;
-      const dx=f.x-pr.x, dy=f.y-pr.y;
-      if(Math.hypot(dx,dy)<f.radius){
-        // урон
-        const dmg=pr.damage;
-        f.hp-=dmg; f.hitFlash=1;
-        if(f.hp<=0){ killFighter(f, pr.ownerId); }
-        battle.projectiles.splice(i,1);
-        spawnParticles(pr.x, pr.y, 8, '#ff2b38');
-        AudioSys.hit(); Vibro.light();
-        break;
-      }
-    }
-  }
-
-  // кристаллы
-  if(battle.mode==='gem'){
-    for(const g of battle.gems){
-      if(g.collected){
-        g.respawnTimer-=dt;
-        if(g.respawnTimer<=0){ g.collected=false; g.x=battle.W/2+(Math.random()-0.5)*battle.W*0.4; g.y=battle.H/2+(Math.random()-0.5)*battle.H*0.3; }
-        continue;
-      }
-      // подбор
-      for(const f of battle.fighters){
-        if(!f.alive) continue;
-        if(Math.hypot(f.x-g.x, f.y-g.y)<f.radius+14){
-          g.collected=true; g.respawnTimer=4;
-          battle.teamGems[f.team]=(battle.teamGems[f.team]||0)+1;
-          if(f.team==='blue') battle.player.superCharge=Math.min(100,battle.player.superCharge+30);
-          toast('💎 '+f.team);
-          break;
-        }
-      }
-    }
-    // проверка победы
-    if(battle.teamGems.blue>=10 || battle.teamGems.red>=10){
-      endMatchByGems();
-    }
-  }
-
-  // частицы
-  for(let i=battle.particles.length-1;i>=0;i--){
-    const pt=battle.particles[i];
-    pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.life-=dt;
-    if(pt.life<=0) battle.particles.splice(i,1);
-  }
-
-  // выживание: если остался 1 — победа
-  if(battle.mode==='survival'){
-    const alive=battle.fighters.filter(f=>f.alive);
-    if(alive.length<=1){
-      if(alive.length===1 && alive[0]===battle.player){ endMatch(true, 'Вы выжили!'); }
-      else if(alive.length===1 && alive[0]!==battle.player){ endMatch(false, 'Победил '+alive[0].brawler.name); }
-      else if(alive.length===0){ endMatch(false, 'Ничья'); }
-    }
-  }
-}
-
-function formatTime(s){
-  s=Math.max(0,Math.round(s));
-  const m=Math.floor(s/60); const ss=s%60;
-  return m+':'+ss.toString().padStart(2,'0');
-}
-
-/* ---------- ИИ БОТОВ ---------- */
-function updateBotAI(b, dt){
-  b.aiTimer-=dt;
-  // выбор цели
-  if(b.aiTimer<=0 || !b.aiTarget || !b.aiTarget.alive){
-    b.aiTimer=0.4+Math.random()*0.4;
-    let nearest=null, nd=Infinity;
-    for(const f of battle.fighters){
-      if(!f.alive||f.team===b.team) continue;
-      const d=Math.hypot(f.x-b.x, f.y-b.y);
-      if(d<nd){ nd=d; nearest=f; }
-    }
-    b.aiTarget=nearest;
-  }
-  // движение
-  let mx=0,my=0;
-  const target=b.aiTarget;
-  if(target){
-    const dx=target.x-b.x, dy=target.y-b.y;
-    const dist=Math.hypot(dx,dy)||1;
-    const range=b.brawler.range*0.7;
-    if(dist>range){ mx=dx/dist; my=dy/dist; }
-    else if(dist<range*0.5){ mx=-dx/dist; my=-dy/dist; }
-    b.angle=Math.atan2(dy, dx);
-    // стрельба
-    if(b.ammo>0 && dist < b.brawler.range*1.1){
-      b.lastShot-=dt;
-      if(b.lastShot<=0){
-        shootProjectile(b);
-        b.ammo--; b.reloadTimer=b.brawler.reload;
-        b.lastShot=0.25;
-      }
-    }
-  } else {
-    // случайное блуждание
-    if(Math.random()<0.02){ b.aiTimer=1+Math.random(); }
-    if(b.aiTimer>0 && b.aiTimer<1){ mx=(Math.random()-0.5); my=(Math.random()-0.5); }
-  }
-  // если в gem-режиме — к кристаллу
-  if(battle.mode==='gem'){
-    let nearestGem=null, gd=Infinity;
-    for(const g of battle.gems){
-      if(g.collected) continue;
-      const d=Math.hypot(g.x-b.x, g.y-b.y);
-      if(d<gd){ gd=d; nearestGem=g; }
-    }
-    if(nearestGem && gd < 500 && (!target || gd < Math.hypot(target.x-b.x, target.y-b.y))){
-      mx=(nearestGem.x-b.x)/(gd||1); my=(nearestGem.y-b.y)/(gd||1);
-    }
-  }
-  // движение
-  b.x += mx * b.speed * dt;
-  b.y += my * b.speed * dt;
-  // супер при 100
-  if(b.superCharge>=100 && target){
-    const dx=target.x-b.x, dy=target.y-b.y; const dist=Math.hypot(dx,dy)||1;
-    if(dist<b.brawler.range*1.2){
-      // супер-выстрел
-      const spd=520;
-      battle.projectiles.push({
-        x:b.x+Math.cos(b.angle)*30, y:b.y+Math.sin(b.angle)*30,
-        vx:Math.cos(b.angle)*spd, vy:Math.sin(b.angle)*spd,
-        damage:b.brawler.damage*2, team:b.team, ownerId:b.id,
-        life:1.4, color:'#fff07a', radius:14
-      });
-      b.superCharge=0;
-    }
-  }
-}
-
-/* ---------- СТРЕЛЬБА ---------- */
-function shootProjectile(f){
-  const spd=440;
-  battle.projectiles.push({
-    x:f.x+Math.cos(f.angle)*30, y:f.y+Math.sin(f.angle)*30,
-    vx:Math.cos(f.angle)*spd, vy:Math.sin(f.angle)*spd,
-    damage:f.brawler.damage, team:f.team, ownerId:f.id,
-    life:1.2, color:'#ff6b73', radius:10
-  });
-  AudioSys.shoot();
-}
-function playerAttack(){
-  const p=battle.player;
-  if(!p||!p.alive) return;
-  if(p.ammo<=0) return;
-  p.ammo--; p.reloadTimer=p.brawler.reload;
-  shootProjectile(p);
-  Vibro.light();
-}
-function playerSuper(){
-  const p=battle.player;
-  if(!p||!p.alive) return;
-  if(p.superCharge<100){ toast('Супер не готов'); Vibro.error(); return; }
-  p.superCharge=0;
-  // мощный выстрел
-  const spd=600;
-  battle.projectiles.push({
-    x:p.x+Math.cos(p.angle)*30, y:p.y+Math.sin(p.angle)*30,
-    vx:Math.cos(p.angle)*spd, vy:Math.sin(p.angle)*spd,
-    damage:p.brawler.damage*2.2, team:p.team, ownerId:p.id,
-    life:1.5, color:'#fff07a', radius:16
-  });
-  AudioSys.coin(); Vibro.medium();
-  toast('⚡ СУПЕР!');
-}
-
-/* ---------- СМЕРТЬ / ВОЗРОЖДЕНИЕ ---------- */
-function killFighter(f, killerId){
-  f.alive=false; f.hp=0;
-  f.respawn = f.isPlayer?3 : (f.team==='blue'?3:3);
-  f.superCharge=0;
-  spawnParticles(f.x, f.y, 20, '#ff2b38');
-  AudioSys.hit(); Vibro.heavy();
-  if(f.team==='red'){
-    battle.teamKills.blue++;
-    if(battle.player && battle.player.alive) battle.player.superCharge=Math.min(100,battle.player.superCharge+25);
-  } else {
-    battle.teamKills.red++;
-  }
-  // Конец режима столкновения по киллам?
-  if(battle.mode==='showdown' && battle.timer>30){
-    const target=10;
-    if(battle.teamKills.blue>=target){ endMatch(true, 'Победа по киллам!'); return; }
-    if(battle.teamKills.red>=target){ endMatch(false, 'Поражение по киллам'); return; }
-  }
-}
-
-/* ---------- РЕНДЕР ---------- */
-function renderBattle(){
-  const ctx=battle.ctx; if(!ctx) return;
-  const W=battle.W, H=battle.H;
-  // фон
-  ctx.fillStyle='#0a0a10'; ctx.fillRect(0,0,W,H);
-  // сетка
-  ctx.strokeStyle='rgba(255,255,255,.04)'; ctx.lineWidth=1;
-  for(let x=0;x<W;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-  for(let y=0;y<H;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-  // кристаллы
-  for(const g of battle.gems){
-    if(g.collected) continue;
-    ctx.save();
-    ctx.translate(g.x,g.y);
-    ctx.rotate(performance.now()/1000);
-    ctx.fillStyle='#8a5cff';
-    ctx.shadowColor='#8a5cff'; ctx.shadowBlur=14;
-    ctx.beginPath();
-    ctx.moveTo(0,-14); ctx.lineTo(12,0); ctx.lineTo(0,14); ctx.lineTo(-12,0); ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-  // снаряды
-  for(const pr of battle.projectiles){
-    ctx.beginPath();
-    ctx.fillStyle=pr.color;
-    ctx.shadowColor=pr.color; ctx.shadowBlur=12;
-    ctx.arc(pr.x, pr.y, pr.radius*0.5, 0, Math.PI*2);
-    ctx.fill();
-    ctx.shadowBlur=0;
-  }
-  // бойцы
-  for(const f of battle.fighters){
-    if(!f.alive) continue;
-    drawFighter(ctx, f);
-  }
-  // частицы
-  for(const pt of battle.particles){
-    ctx.globalAlpha=Math.max(0,pt.life);
-    ctx.fillStyle=pt.color;
-    ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.r||3,0,Math.PI*2); ctx.fill();
-  }
-  ctx.globalAlpha=1;
-}
-function drawFighter(ctx, f){
-  const r=f.radius;
-  // тело
-  ctx.save();
-  ctx.translate(f.x, f.y);
-  // тень
-  ctx.fillStyle='rgba(0,0,0,.5)';
-  ctx.beginPath(); ctx.ellipse(0, r*0.9, r*0.9, r*0.4, 0, 0, Math.PI*2); ctx.fill();
-  // круг
-  const colors = f.team==='blue' ? {main:'#3a8aff', dark:'#1a3a6a'} : {main:'#ff3a4a', dark:'#6a1a2a'};
-  ctx.beginPath();
-  ctx.arc(0,0,r,0,Math.PI*2);
-  ctx.fillStyle= f.hitFlash>0 ? '#fff' : colors.dark;
-  ctx.fill();
-  ctx.lineWidth=3; ctx.strokeStyle=colors.main; ctx.stroke();
-  // глаза
-  ctx.fillStyle=colors.main;
-  ctx.beginPath(); ctx.arc(-8,-4,4,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(8,-4,4,0,Math.PI*2); ctx.fill();
-  // направление
-  ctx.strokeStyle=colors.main; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(0,0);
-  ctx.lineTo(Math.cos(f.angle)*r*1.2, Math.sin(f.angle)*r*1.2);
-  ctx.stroke();
-  // имя игрока
-  if(f.isPlayer){
-    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('ТЫ', 0, -r-8);
-  }
-  // hp bar
-  const bw=r*2.2, bh=5;
-  const ratio=Math.max(0, f.hp/f.maxHp);
-  ctx.fillStyle='rgba(0,0,0,.7)';
-  ctx.fillRect(-bw/2, -r-20, bw, bh);
-  ctx.fillStyle = f.team==='blue' ? '#3ddc84' : '#ff2b38';
-  ctx.fillRect(-bw/2, -r-20, bw*ratio, bh);
-  // reload ammo
-  if(f.ammo<f.maxAmmo){
-    const rw=(1 - f.reloadTimer/f.brawler.reload)*bw;
-    ctx.fillStyle='rgba(255,255,255,.4)';
-    ctx.fillRect(-bw/2, -r-14, rw, 2);
-  }
-  ctx.restore();
-}
-function spawnParticles(x,y,n,color){
-  for(let i=0;i<n;i++){
-    battle.particles.push({
-      x, y, vx:(Math.random()-0.5)*200, vy:(Math.random()-0.5)*200,
-      life:0.5+Math.random()*0.3, color, r:2+Math.random()*2
-    });
-  }
-}
-
-/* ---------- КОНЕЦ МАТЧА ---------- */
-function endMatchByGems(){
-  if(battle.teamGems.blue>=10){ endMatch(true, 'Победа! Кристаллы захвачены'); }
-  else { endMatch(false, 'Поражение. Враги захватили кристаллы'); }
-}
-function endMatchByTime(){
-  if(battle.mode==='gem'){
-    if(battle.teamGems.blue>battle.teamGems.red) endMatch(true, 'Победа по кристаллам!');
-    else if(battle.teamGems.red>battle.teamGems.blue) endMatch(false, 'Поражение по кристаллам');
-    else endMatch(false, 'Ничья');
-  } else if(battle.mode==='showdown'){
-    if(battle.teamKills.blue>battle.teamKills.red) endMatch(true, 'Победа по киллам!');
-    else if(battle.teamKills.red>battle.teamKills.blue) endMatch(false, 'Поражение по киллам');
-    else endMatch(false, 'Ничья');
-  } else {
-    const alive=battle.fighters.filter(f=>f.alive);
-    endMatch(alive.includes(battle.player), alive.includes(battle.player)?'Вы выжили!':'Поражение');
-  }
-}
-function endMatch(win, msg){
-  if(!battle.active) return;
-  battle.active=false;
-  battle.fighters=[]; battle.projectiles=[]; battle.gems=[]; battle.particles=[];
-  showBattleCenter(msg||(win?'Победа!':'Поражение'), 1500);
-  // награды
-  if(win){
-    state.wins++;
-    const troph=8+Math.floor(Math.random()*8);
-    state.trophies+=troph;
-    const gold=40+Math.floor(Math.random()*60);
-    state.gold+=gold; state.totalGold+=gold;
-    AudioSys.win(); Vibro.success();
-    setTimeout(()=>{
-      showBattleReward(true, troph, gold);
-    }, 1500);
-  } else {
-    const troph=2+Math.floor(Math.random()*3);
-    state.trophies+=troph;
-    const gold=15+Math.floor(Math.random()*25);
-    state.gold+=gold; state.totalGold+=gold;
-    AudioSys.lose(); Vibro.error();
-    setTimeout(()=>{
-      showBattleReward(false, troph, gold);
-    }, 1500);
-  }
-  saveUserState();
-  $('lobby-gold').textContent=state.gold;
-}
-function showBattleReward(win, troph, gold){
-  const art=$('reward-art'), title=$('reward-title'), desc=$('reward-desc');
-  art.innerHTML = win?'<div style="font-size:70px;">🏆</div>':'<div style="font-size:70px;">💀</div>';
-  title.textContent = win?'ПОБЕДА!':'ПОРАЖЕНИЕ';
-  desc.textContent = (win?'+':'')+troph+' кубков · +'+gold+' золота';
-  $('reward-popup').classList.add('show');
-}
-function bindBattleControls(){
-  $('btn-exit-battle').onclick=()=>{
-    if(confirm('Покинуть бой?')){
-      battle.active=false;
-      showScreen('screen-lobby'); closeAllPanels(); enterLobby();
-      Vibro.light();
-    }
-  };
-  $('btn-attack').addEventListener('touchstart', e=>{ e.preventDefault(); playerAttack(); }, {passive:false});
-  $('btn-attack').addEventListener('mousedown', e=>{ e.preventDefault(); playerAttack(); });
-  $('btn-super').addEventListener('touchstart', e=>{ e.preventDefault(); playerSuper(); }, {passive:false});
-  $('btn-super').addEventListener('mousedown', e=>{ e.preventDefault(); playerSuper(); });
-  // джойстик
-  const base=$('joy-base'), stick=$('joy-stick');
-  let baseRect=null;
-  function joyStart(e){
+/* ---------- ПРИВЯЗКА СОБЫТИЙ ---------- */
+function bindMainUI(){
+  $('witch-btn').addEventListener('click', (e)=>handleTap(e));
+  $('witch-btn').addEventListener('touchstart', (e)=>{
+    // prevent double firing on mobile
     e.preventDefault();
-    const touch = e.touches ? e.touches[0] : e;
-    baseRect=base.getBoundingClientRect();
-    battle.joystick.active=true;
-    updateJoy(touch.clientX, touch.clientY);
-  }
-  function updateJoy(cx, cy){
-    if(!battle.joystick.active) return;
-    const cxBase=baseRect.left+baseRect.width/2;
-    const cyBase=baseRect.top+baseRect.height/2;
-    let dx=cx-cxBase, dy=cy-cyBase;
-    const maxR=baseRect.width/2 - 24;
-    const dist=Math.hypot(dx,dy);
-    if(dist>maxR){ dx=dx/dist*maxR; dy=dy/dist*maxR; }
-    stick.style.transform=`translate(${dx}px, ${dy}px)`;
-    battle.joystick.dx=dx/maxR;
-    battle.joystick.dy=dy/maxR;
-  }
-  function joyEnd(){
-    battle.joystick.active=false;
-    battle.joystick.dx=0; battle.joystick.dy=0;
-    stick.style.transform='translate(0,0)';
-  }
-  base.addEventListener('touchstart', joyStart, {passive:false});
-  base.addEventListener('touchmove', e=>{ e.preventDefault(); updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, {passive:false});
-  base.addEventListener('touchend', joyEnd);
-  base.addEventListener('touchcancel', joyEnd);
-  base.addEventListener('mousedown', joyStart);
-  window.addEventListener('mousemove', e=>{ if(battle.joystick.active) updateJoy(e.clientX, e.clientY); });
-  window.addEventListener('mouseup', joyEnd);
+    handleTap(e.touches[0] || e);
+  }, {passive:false});
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.onclick=()=>{
+      const p=b.dataset.panel;
+      if(p==='quests'){ renderQuests(); showPanel('panel-quests'); }
+      if(p==='shop'){ renderShop(); showPanel('panel-shop'); }
+      if(p==='settings'){ renderSettings(); showPanel('panel-settings'); }
+      Vibro.tap(); AudioSys.tap();
+    };
+  });
+  document.querySelectorAll('[data-close]').forEach(b=>{
+    b.onclick=()=>{ closeAllPanels(); Vibro.tap(); AudioSys.tap(); };
+  });
+  // настройки
+  $('set-music').onclick=()=>{ state.settings.music=!state.settings.music; applySettings(); saveGame(); renderSettings(); };
+  $('set-sfx').onclick=()=>{ state.settings.sfx=!state.settings.sfx; applySettings(); saveGame(); renderSettings(); };
+  $('set-vibro').onclick=()=>{ state.settings.vibro=!state.settings.vibro; saveGame(); renderSettings(); Vibro.tap(); };
+  $('set-vol').oninput=(e)=>{ state.settings.volume=parseInt(e.target.value,10); applySettings(); saveGame(); };
+  $('set-reset').onclick=()=>{
+    if(!confirm('Сбросить весь прогресс?')) return;
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  };
 }
 
-/* ============================================================
-   ИНИЦИАЛИЗАЦИЯ
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', ()=>{
-  try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready&&Telegram.WebApp.ready(); Telegram.WebApp.expand&&Telegram.WebApp.expand(); } }catch(e){}
-  injectLogo($('auth-logo'));
-  // также вставим логотип в лобби в header? Пока оставим только на входе.
-  bindAuth(); bindLobby(); bindCases(); bindReward(); bindSettings();
-  bindTutorial(); bindBattleControls();
+/* ---------- АВТОКЛИК ---------- */
+setInterval(()=>{
+  if(!state) return;
+  const auto=autoPower();
+  if(auto>0){
+    const gained=Math.round(auto);
+    state.blood+=gained;
+    state.totalBloodEarned+=gained;
+    updateTopUI();
+    checkQuestsAuto();
+  }
+}, 1000);
 
-  // авто-вход
-  try{
-    const sess=localStorage.getItem(SESSION_KEY);
-    if(sess){
-      const db=loadDB();
-      if(db[sess]){
-        currentUser=sess; loadUserState(sess); applySettings();
-        enterLobby(); return;
-      }
-    }
-  }catch(e){}
-  showScreen('screen-auth');
+/* ---------- АКТИВНЫЕ БУСТЫ (таймер) ---------- */
+setInterval(()=>{
+  if(!state) return;
+  // обновляем отображение, если панель магазина открыта
+  if($('panel-shop').classList.contains('active')) renderShop();
+}, 1000);
+
+/* ---------- СТАРТ ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  try{ if(window.Telegram && Telegram.WebApp){
+    Telegram.WebApp.ready&&Telegram.WebApp.ready();
+    Telegram.WebApp.expand&&Telegram.WebApp.expand();
+  }}catch(e){}
+  bindSetup();
+  bindMainUI();
+  // проверка сохранения
+  const saved=loadSave();
+  if(saved && saved.nick){
+    state=saved; applyLoadedState();
+    applySettings();
+    enterMain();
+  } else {
+    showScreen('screen-setup');
+  }
 });
+/* ============================================================
+   ПАТЧ: логотип CHIPS везде
+   Вставить в самый конец <script>.
+   ============================================================ */
+(function(){
+  // Источник логотипа: файл logo.png рядом с index.html.
+  // Если файла нет — используется SVG-фолбэк с надписью CHIPS.
+  const SRC = 'logo.png';
+
+  function makeLogo(extraClass){
+    const img = new Image();
+    img.src = SRC;
+    img.alt = 'CHIPS';
+    img.className = 'logo-img ' + (extraClass||'');
+    img.onerror = function(){
+      // фолбэк — SVG (если функция logoSVG уже есть в области видимости)
+      try{
+        if(typeof logoSVG === 'function'){
+          const wrap = document.createElement('div');
+          wrap.innerHTML = logoSVG();
+          const svg = wrap.firstElementChild;
+          if(svg){
+            svg.classList.add(extraClass||'');
+            img.replaceWith(svg);
+          }
+        }
+      }catch(e){}
+    };
+    return img;
+  }
+
+  function injectInto(host, extraClass){
+    if(!host) return;
+    host.innerHTML = '';
+    host.appendChild(makeLogo(extraClass));
+  }
+
+  function injectAll(){
+    // 1) Экран создания профиля
+    injectInto(document.getElementById('setup-logo'), 'logo-small');
+
+    // 2) Шапка главного экрана — добавим мини-логотип в top-bar
+    const topBar = document.querySelector('.top-bar');
+    if(topBar && !topBar.querySelector('.logo-top')){
+      const mini = document.createElement('div');
+      mini.className = 'logo-top';
+      mini.style.cssText = 'width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+      mini.appendChild(makeLogo('logo-mini'));
+      topBar.insertBefore(mini, topBar.firstChild);
+    }
+
+    // 3) Заголовки панелей (Квесты / Магазин / Настройки)
+    document.querySelectorAll('.panel-head').forEach(head=>{
+      if(head.querySelector('.logo-head')) return;
+      const logo = document.createElement('div');
+      logo.className = 'logo-head';
+      logo.style.cssText = 'width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+      logo.appendChild(makeLogo('logo-mini'));
+      const h2 = head.querySelector('h2');
+      if(h2){
+        // оборачиваем заголовок и лого в flex-контейнер слева
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
+        head.insertBefore(wrap, h2);
+        wrap.appendChild(logo);
+        wrap.appendChild(h2);
+      } else {
+        head.insertBefore(logo, head.firstChild);
+      }
+    });
+
+    // 4) Favicon
+    try{
+      let link = document.querySelector("link[rel='icon']");
+      if(!link){
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = SRC;
+    }catch(e){}
+  }
+
+  // Стили для мини-логотипа
+  const st = document.createElement('style');
+  st.textContent = `
+    .logo-small{max-width:55%;width:220px;}
+    .logo-mini{width:100%;height:100%;object-fit:contain;
+      filter:drop-shadow(0 0 8px rgba(255,43,56,.6));}
+    .logo-head svg{width:100%;height:100%;}
+    .logo-top svg{width:100%;height:100%;}
+  `;
+  document.head.appendChild(st);
+
+  // Инжектим после загрузки DOM (и повторно, когда появляются панели)
+  window.addEventListener('DOMContentLoaded', ()=>{
+    setTimeout(injectAll, 50);
+  });
+  // если DOM уже загружен
+  if(document.readyState !== 'loading'){
+    setTimeout(injectAll, 50);
+  }
+})();
 </script>
+<style id="liquid-glass-patch">
+/* ============================================================
+   LIQUID GLASS PATCH — красно-чёрное глянцевое стекло
+   ============================================================ */
+
+/* --- Базовое стекло: глубокое, с бликом сверху и красным отсветом снизу --- */
+.glass,
+.panel,
+.top-bar,
+.level-bar,
+.bottom-nav,
+.quest,
+.shop-item,
+.set-row,
+.panel-screen .glass{
+  background:
+    /* верхний глянцевый блик */
+    linear-gradient(160deg,
+      rgba(255,255,255,.18) 0%,
+      rgba(255,255,255,.06) 18%,
+      rgba(255,255,255,0) 38%),
+    /* красный отсвет снизу */
+    linear-gradient(0deg,
+      rgba(255,43,56,.14) 0%,
+      rgba(255,43,56,0) 40%),
+    /* тёмное стекло */
+    linear-gradient(145deg, rgba(30,30,40,.65), rgba(8,8,12,.78)) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  border-radius:22px !important;
+  box-shadow:
+    0 12px 40px rgba(0,0,0,.7),
+    0 0 0 1px rgba(255,43,56,.10),
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(0,0,0,.7),
+    inset 0 -12px 30px rgba(255,43,56,.06) !important;
+  position:relative;
+  overflow:hidden;
+}
+
+/* --- Анимированный перелив по поверхности стекла --- */
+.glass::after,
+.panel::after,
+.top-bar::after,
+.level-bar::after,
+.bottom-nav::after,
+.panel-screen .glass::after{
+  content:'';
+  position:absolute;
+  inset:-40%;
+  pointer-events:none;
+  background:linear-gradient(115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255,255,255,.14) 45%,
+    rgba(255,255,255,.28) 50%,
+    rgba(255,255,255,.14) 55%,
+    transparent 65%,
+    transparent 100%);
+  transform:translateX(-100%);
+  animation:liquidSweep 6s ease-in-out infinite;
+  mix-blend-mode:screen;
+  z-index:0;
+}
+@keyframes liquidSweep{
+  0%,60%{ transform:translateX(-100%); }
+  100%   { transform:translateX(100%); }
+}
+
+/* --- Кнопки: овальные, глянцевые, с бликом и красным свечением --- */
+button{
+  border-radius:999px !important;
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,.22) 0%,
+      rgba(255,255,255,.05) 22%,
+      rgba(255,255,255,0) 45%),
+    linear-gradient(180deg,
+      rgba(70,70,86,.85) 0%,
+      rgba(16,16,22,.95) 100%) !important;
+  border:1px solid rgba(255,255,255,.20) !important;
+  box-shadow:
+    0 3px 0 rgba(0,0,0,.6),
+    0 8px 22px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -2px 6px rgba(0,0,0,.5) !important;
+  position:relative;
+  overflow:hidden;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  transition: transform .12s ease, box-shadow .15s ease, filter .15s;
+}
+button::before{
+  content:'';
+  position:absolute;
+  top:6%; left:10%; right:10%; height:38%;
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0));
+  pointer-events:none;
+  filter:blur(1px);
+}
+button:active{
+  transform:translateY(2px) scale(.98);
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.6),
+    inset 0 2px 8px rgba(0,0,0,.6) !important;
+}
+
+/* primary — красное стекло */
+button.primary{
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,.35) 0%,
+      rgba(255,255,255,.10) 20%,
+      rgba(255,255,255,0) 45%),
+    linear-gradient(180deg,
+      #ff3b47 0%,
+      #c2171f 45%,
+      #6a0a10 100%) !important;
+  border:1px solid rgba(255,160,168,.7) !important;
+  color:#fff !important;
+  box-shadow:
+    0 0 26px rgba(255,43,56,.6),
+    0 4px 0 rgba(0,0,0,.6),
+    0 10px 30px rgba(255,43,56,.25),
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -3px 10px rgba(0,0,0,.5) !important;
+  text-shadow:0 1px 0 rgba(0,0,0,.5), 0 0 10px rgba(255,255,255,.25);
+}
+
+/* gold — золотое стекло */
+button.gold{
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,.45) 0%,
+      rgba(255,255,255,.12) 20%,
+      rgba(255,255,255,0) 45%),
+    linear-gradient(180deg,
+      #ffe9a6 0%,
+      #f0c95e 45%,
+      #8a6a1f 100%) !important;
+  border:1px solid #fff5c2 !important;
+  color:#1a1206 !important;
+  box-shadow:
+    0 0 24px rgba(240,201,94,.55),
+    0 4px 0 rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,255,255,.8),
+    inset 0 -3px 10px rgba(0,0,0,.25) !important;
+}
+
+/* ghost — прозрачное стекло */
+button.ghost{
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%),
+    rgba(255,255,255,.05) !important;
+  border:1px solid rgba(255,255,255,.2) !important;
+}
+
+/* --- Инпуты: стеклянные овалы --- */
+input[type=text], input[type=password], input:not([type]),
+#setup-nick{
+  border-radius:999px !important;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%),
+    rgba(8,8,12,.75) !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.10),
+    0 0 0 0 rgba(255,43,56,0) !important;
+  backdrop-filter: blur(10px) !important;
+}
+input:focus{
+  border-color:rgba(255,43,56,.85) !important;
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.6),
+    0 0 0 3px rgba(255,43,56,.22),
+    0 0 22px rgba(255,43,56,.35) !important;
+}
+
+/* --- Круглая кнопка-ведьма: красное стекло + аниме-аура --- */
+.witch-btn{
+  background:
+    radial-gradient(circle at 35% 28%,
+      rgba(255,255,255,.30) 0%,
+      rgba(255,255,255,.06) 25%,
+      rgba(255,255,255,0) 50%),
+    radial-gradient(circle at 70% 80%,
+      rgba(255,43,56,.45) 0%,
+      rgba(138,92,255,.18) 40%,
+      transparent 70%),
+    radial-gradient(circle at 50% 50%, #2a1a20 0%, #0a0508 75%) !important;
+  border:2px solid rgba(255,120,130,.65) !important;
+  box-shadow:
+    0 0 70px rgba(255,43,56,.55),
+    0 0 140px rgba(138,92,255,.25),
+    inset 0 3px 0 rgba(255,255,255,.35),
+    inset 0 -14px 40px rgba(0,0,0,.75) !important;
+  overflow:hidden;
+}
+.witch-btn::before{
+  content:'';
+  position:absolute;
+  top:4%; left:14%; right:14%; height:36%;
+  border-radius:50%;
+  background:linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0));
+  filter:blur(2px);
+  pointer-events:none;
+  z-index:2;
+}
+
+/* --- Верхнее табло и прогресс --- */
+.top-bar{
+  border-radius:24px !important;
+}
+.progress{
+  border-radius:999px !important;
+  background:rgba(255,255,255,.07) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.08) !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+}
+.progress-fill{
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,.45) 0%,
+      rgba(255,255,255,.05) 45%,
+      rgba(255,255,255,0) 100%),
+    linear-gradient(90deg,
+      #7a0c12 0%,
+      #ff2b38 60%,
+      #ff8a92 100%) !important;
+  box-shadow:
+    0 0 18px rgba(255,43,56,.75),
+    inset 0 1px 0 rgba(255,255,255,.5) !important;
+  border-radius:999px !important;
+}
+
+/* --- Нижняя навигация: стеклянные овалы --- */
+.bottom-nav{
+  padding:8px !important;
+  gap:8px !important;
+  border-radius:24px !important;
+}
+.nav-btn{
+  border-radius:18px !important;
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,.16) 0%,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,0) 50%),
+    rgba(20,20,28,.65) !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  box-shadow:
+    0 4px 0 rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -3px 8px rgba(0,0,0,.4) !important;
+  backdrop-filter: blur(14px) !important;
+  transition: transform .12s, border-color .15s;
+}
+.nav-btn:active{ transform:translateY(2px); }
+.nav-btn.active{
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,.30) 0%,
+      rgba(255,255,255,.06) 25%,
+      rgba(255,255,255,0) 50%),
+    linear-gradient(180deg,
+      #ff3b47 0%,
+      #a01018 55%,
+      #4a060a 100%) !important;
+  border-color:rgba(255,140,150,.7) !important;
+  box-shadow:
+    0 0 22px rgba(255,43,56,.55),
+    0 4px 0 rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.5) !important;
+  color:#fff !important;
+}
+
+/* --- Панели (Квесты/Магазин/Настройки) --- */
+.panel-screen{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(179,18,27,.35), transparent 45%),
+    radial-gradient(circle at 80% 100%, rgba(138,92,255,.20), transparent 45%),
+    rgba(5,5,7,.82) !important;
+  backdrop-filter: blur(14px) !important;
+}
+.panel-head h2{
+  background:linear-gradient(180deg, #fff, #ff8a92 60%, #b3121b);
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent;
+  text-shadow:0 0 18px rgba(255,43,56,.45);
+}
+
+/* --- Карточки квестов и магазина: стеклянные --- */
+.quest,
+.shop-item,
+.set-row{
+  border-radius:18px !important;
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,.10) 0%,
+      rgba(255,255,255,.02) 25%,
+      rgba(255,255,255,0) 50%),
+    rgba(15,15,20,.7) !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  box-shadow:
+    0 4px 0 rgba(0,0,0,.4),
+    inset 0 1px 0 rgba(255,255,255,.20),
+    inset 0 -3px 8px rgba(0,0,0,.4) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.quest.done{
+  border-color:rgba(61,220,132,.6) !important;
+  box-shadow:
+    0 0 18px rgba(61,220,132,.25),
+    inset 0 1px 0 rgba(255,255,255,.20) !important;
+}
+
+/* --- Бейдж-уведомление: глянцевый красный шар --- */
+.notif-dot{
+  background:
+    linear-gradient(160deg, #fff 0%, rgba(255,255,255,0) 40%),
+    linear-gradient(180deg, #ff5a66, #b3121b) !important;
+  box-shadow:
+    0 0 14px rgba(255,43,56,.95),
+    0 0 0 2px rgba(5,5,7,.95),
+    inset 0 1px 0 rgba(255,255,255,.6) !important;
+  animation:pulseGlass 1.2s ease-in-out infinite;
+}
+@keyframes pulseGlass{
+  0%,100%{ transform:scale(1); }
+  50%{ transform:scale(1.18); }
+}
+
+/* --- Плавающие цифры при тапе: глянцевые --- */
+.float-coin{
+  text-shadow:
+    0 0 10px rgba(255,43,56,.95),
+    0 0 22px rgba(255,43,56,.6),
+    0 2px 0 #000 !important;
+  font-weight:900 !important;
+}
+
+/* --- Логотипы (если патч логотипа уже вставлен) --- */
+.logo-mini, .logo-img, .logo-svg{
+  filter:drop-shadow(0 0 10px rgba(255,43,56,.65)) drop-shadow(0 0 24px rgba(138,92,255,.25)) !important;
+}
+
+/* --- Тост --- */
+#toast{
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,0) 40%),
+    rgba(20,20,28,.92) !important;
+  border:1px solid rgba(255,43,56,.65) !important;
+  box-shadow:
+    0 0 22px rgba(255,43,56,.45),
+    inset 0 1px 0 rgba(255,255,255,.25) !important;
+  backdrop-filter: blur(14px) !important;
+  border-radius:999px !important;
+}
+
+/* --- Скроллбары (тонкие, красные) --- */
+.panel-body::-webkit-scrollbar{ width:8px; }
+.panel-body::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#ff2b38,#6a0a10);
+  border-radius:999px;
+  box-shadow:0 0 10px rgba(255,43,56,.6);
+}
+.panel-body::-webkit-scrollbar-track{ background:rgba(255,255,255,.04); border-radius:999px; }
+</style>
 </body>
 </html>
