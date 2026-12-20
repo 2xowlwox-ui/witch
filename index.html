@@ -8,10 +8,9 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:#050507;
-    --blood:#b3121b; --blood2:#ff2b38; --blood3:#ff8a92;
-    --silver:#e6e9ef; --silver2:#8d93a0;
-    --gold:#f0c95e; --crystal:#7fe6ff; --violet:#8a5cff;
+    --bg:#050507; --blood:#b3121b; --blood2:#ff2b38; --blood3:#ff8a92;
+    --silver:#e6e9ef; --silver2:#8d93a0; --gold:#f0c95e;
+    --crystal:#7fe6ff; --violet:#8a5cff;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--silver);
@@ -48,12 +47,10 @@
       linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 22%, rgba(255,255,255,0) 45%),
       linear-gradient(180deg, rgba(70,70,86,.85) 0%, rgba(16,16,22,.95) 100%);
     border:1px solid rgba(255,255,255,.20);
-    padding:12px 18px;transition:transform .1s ease, box-shadow .15s ease, filter .15s;width:100%;margin:0;
+    padding:12px 18px;transition:transform .1s, box-shadow .15s, filter .15s;width:100%;margin:0;
     box-shadow:
-      0 3px 0 rgba(0,0,0,.6),
-      0 8px 22px rgba(0,0,0,.5),
-      inset 0 1px 0 rgba(255,255,255,.35),
-      inset 0 -2px 6px rgba(0,0,0,.5);
+      0 3px 0 rgba(0,0,0,.6), 0 8px 22px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 6px rgba(0,0,0,.5);
     position:relative;overflow:hidden;
   }
   button::before{
@@ -91,37 +88,53 @@
   }
   button:disabled{opacity:.45;cursor:not-allowed;transform:none;}
 
-  input, textarea{
-    width:100%;padding:12px 16px;border-radius:999px;
+  textarea{
+    width:100%;padding:12px 16px;border-radius:18px;
     border:1px solid rgba(255,255,255,.18);
     background:
       linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%),
       rgba(8,8,12,.75);
-    color:var(--silver);font-size:15px;outline:none;
+    color:var(--silver);font-size:14px;outline:none;
     box-shadow:inset 0 2px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.10);
-    backdrop-filter:blur(10px);font-family:inherit;
+    backdrop-filter:blur(10px);font-family:inherit;resize:none;min-height:52px;
   }
-  input:focus, textarea:focus{border-color:rgba(255,43,56,.85);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(255,43,56,.22),0 0 22px rgba(255,43,56,.35);}
-  textarea{resize:none;min-height:56px;border-radius:18px;}
+  textarea:focus{border-color:rgba(255,43,56,.85);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 3px rgba(255,43,56,.22),0 0 22px rgba(255,43,56,.35);}
 
-  .logo-wrap{display:flex;justify-content:center;margin:8px 0 4px;flex-shrink:0;}
-  .logo-img{max-width:55%;width:240px;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
-  .logo-svg{width:min(55vw,210px);height:auto;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
+  .logo-wrap{display:flex;justify-content:center;margin:6px 0 4px;flex-shrink:0;}
+  .logo-img{max-width:55%;width:230px;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
+  .logo-svg{width:min(55vw,200px);height:auto;filter:drop-shadow(0 0 22px rgba(255,43,56,.5));}
 
   .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:10px;gap:8px;overflow:hidden;z-index:2;}
   .screen.active{display:flex;animation:fade .3s ease;}
   @keyframes fade{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 
-  .header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;flex-shrink:0;}
-  .header h1{font-family:Georgia,serif;font-size:17px;margin:0;color:var(--gold);text-shadow:0 0 12px rgba(240,201,94,.35);}
+  .header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;flex-shrink:0;gap:8px;}
+  .header h1{font-family:Georgia,serif;font-size:16px;margin:0;color:var(--gold);text-shadow:0 0 12px rgba(240,201,94,.35);}
   .header .sub{font-size:11px;color:var(--silver2);}
+  .hdr-btn{width:auto;padding:6px 14px;font-size:12px;}
 
-  .spread-list{flex:1;overflow-y:auto;padding:0 4px 10px;}
+  .home-content{flex:1;overflow-y:auto;padding:0 4px 10px;display:flex;flex-direction:column;gap:8px;}
+
+  .daily-card{
+    padding:12px;display:flex;align-items:center;gap:10px;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 25%, rgba(255,255,255,0) 50%),
+      rgba(15,15,20,.7);
+    border:1px solid rgba(255,255,255,.12);border-radius:18px;
+    box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.20);
+  }
+  .daily-card .ic{font-size:30px;}
+  .daily-card .info{flex:1;min-width:0;}
+  .daily-card .t{font-weight:700;font-size:13px;}
+  .daily-card .d{font-size:11px;color:var(--silver2);}
+  .daily-card button{width:auto;padding:8px 14px;font-size:12px;}
+
+  .spread-list{display:flex;flex-direction:column;gap:8px;}
   .spread-card{
     background:
       linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 25%, rgba(255,255,255,0) 50%),
       rgba(15,15,20,.7);
-    border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-bottom:8px;
+    border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;
     display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;
     box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.20), inset 0 -3px 8px rgba(0,0,0,.4);
     transition:transform .1s, border-color .15s;
@@ -131,10 +144,21 @@
   .spread-card .d{font-size:11px;color:var(--silver2);margin-top:2px;}
   .spread-card .n{font-family:Georgia,serif;font-size:20px;color:var(--blood2);font-weight:900;flex-shrink:0;}
 
-  .question-box{padding:12px;flex-shrink:0;}
-  .question-box label{font-size:12px;color:var(--silver2);display:block;margin-bottom:6px;}
+  .history-list{display:flex;flex-direction:column;gap:8px;}
+  .history-item{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 25%, rgba(255,255,255,0) 50%),
+      rgba(15,15,20,.7);
+    border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px;
+    cursor:pointer;
+  }
+  .history-item .ht{font-weight:700;font-size:13px;}
+  .history-item .hd{font-size:11px;color:var(--silver2);margin-top:2px;}
+  .history-item .hq{font-size:11px;color:var(--gold);margin-top:3px;font-style:italic;}
 
-  /* СЦЕНА РАСКЛАДА */
+  .question-box{padding:10px 12px;flex-shrink:0;}
+  .question-box label{font-size:11px;color:var(--silver2);display:block;margin-bottom:5px;}
+
   .scene{flex:1;position:relative;overflow:hidden;min-height:0;}
   .scene-bg{
     position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -155,23 +179,23 @@
   }
 
   .hands-layer{position:absolute;inset:0;pointer-events:none;z-index:4;}
-  .hand-left,.hand-right{position:absolute;bottom:-40px;width:150px;height:auto;
-    filter:drop-shadow(0 0 20px rgba(255,43,56,.45)) drop-shadow(0 0 40px rgba(0,0,0,.6));
+  .hand-left,.hand-right{position:absolute;bottom:-30px;width:140px;height:auto;
+    filter:drop-shadow(0 0 18px rgba(255,43,56,.45)) drop-shadow(0 0 36px rgba(0,0,0,.6));
     transition:transform .8s cubic-bezier(.34,1.56,.64,1), opacity .4s;opacity:0;}
-  .hand-left{left:-20px;transform:translateY(200px) rotate(-20deg);}
-  .hand-right{right:-20px;transform:translateY(200px) rotate(20deg);}
+  .hand-left{left:-10px;transform:translateY(220px) rotate(-20deg);}
+  .hand-right{right:-10px;transform:translateY(220px) rotate(20deg);}
   .hands-layer.show .hand-left{opacity:1;transform:translateY(0) rotate(6deg);}
   .hands-layer.show .hand-right{opacity:1;transform:translateY(0) rotate(-6deg);}
   .hands-layer.shuffle .hand-left{animation:handShuffleL 1.1s infinite ease-in-out;}
   .hands-layer.shuffle .hand-right{animation:handShuffleR 1.1s infinite ease-in-out;}
-  @keyframes handShuffleL{0%,100%{transform:translate(0,0) rotate(6deg)}50%{transform:translate(26px,-22px) rotate(-10deg)}}
-  @keyframes handShuffleR{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(-26px,-22px) rotate(10deg)}}
+  @keyframes handShuffleL{0%,100%{transform:translate(0,0) rotate(6deg)}50%{transform:translate(24px,-20px) rotate(-10deg)}}
+  @keyframes handShuffleR{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(-24px,-20px) rotate(10deg)}}
   .hands-layer.deal .hand-left{animation:handDealL .9s ease-out;}
   @keyframes handDealL{0%{transform:translate(40px,-30px) rotate(0deg) scale(1.1)}60%{transform:translate(0,0) rotate(6deg) scale(1)}100%{transform:translate(0,0) rotate(6deg) scale(1)}}
 
-  .deck-anchor{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;}
+  .deck-anchor{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;}
   .deck-card{
-    width:66px;height:100px;border-radius:10px;position:absolute;
+    width:62px;height:94px;border-radius:10px;position:relative;
     background:
       radial-gradient(circle at 50% 50%, rgba(255,43,56,.45), rgba(10,10,14,.95) 65%),
       linear-gradient(145deg,#2a1014,#0a0508);
@@ -185,11 +209,10 @@
     width:70%;height:70%;border-radius:50%;
     background:radial-gradient(circle, rgba(255,43,56,.9), rgba(138,92,255,.4) 60%, transparent 100%);
     display:flex;align-items:center;justify-content:center;
-    font-family:Georgia,serif;font-weight:900;color:#fff;font-size:11px;letter-spacing:1px;
+    font-family:Georgia,serif;font-weight:900;color:#fff;font-size:10px;letter-spacing:1px;
     text-shadow:0 0 8px rgba(255,43,56,.9);
   }
-  .deck-card .back-mark span{transform:rotate(0deg)}
-  .deck-card .corner{position:absolute;width:8px;height:8px;border:1px solid rgba(255,43,56,.6);}
+  .deck-card .corner{position:absolute;width:7px;height:7px;border:1px solid rgba(255,43,56,.6);}
   .deck-card .corner.tl{top:4px;left:4px;border-right:0;border-bottom:0;}
   .deck-card .corner.tr{top:4px;right:4px;border-left:0;border-bottom:0;}
   .deck-card .corner.bl{bottom:4px;left:4px;border-right:0;border-top:0;}
@@ -198,16 +221,16 @@
   .spread-cards{
     position:absolute;inset:0;z-index:3;
     display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
-    gap:8px;padding:16px;pointer-events:none;
+    gap:6px;padding:14px 8px;pointer-events:none;
   }
   .spread-cards.active{pointer-events:auto;}
 
   .card-slot{
     position:relative;border-radius:12px;
-    width:clamp(84px, 22vw, 130px);
+    width:clamp(80px, 22vw, 120px);
     aspect-ratio: 2.5 / 4;
     perspective:1000px;
-    transition:transform .3s;
+    transition:transform .3s, opacity .3s;
   }
   .card-inner{
     position:absolute;inset:0;border-radius:12px;
@@ -233,25 +256,25 @@
     width:66%;height:66%;border-radius:50%;
     background:radial-gradient(circle, rgba(255,43,56,.9), rgba(138,92,255,.4) 60%, transparent 100%);
     display:flex;align-items:center;justify-content:center;
-    font-family:Georgia,serif;font-weight:900;color:#fff;font-size:12px;letter-spacing:1px;
+    font-family:Georgia,serif;font-weight:900;color:#fff;font-size:11px;letter-spacing:1px;
     text-shadow:0 0 8px rgba(255,43,56,.9);
   }
   .card-face.front{transform:rotateY(180deg);}
   .card-face.front img{width:100%;height:100%;object-fit:cover;display:block;}
   .card-face.front .fallback{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    text-align:center;padding:8px;font-size:11px;font-weight:700;color:var(--silver);
-    background:linear-gradient(180deg,#2a1a20,#0a0508);
+    flex-direction:column;text-align:center;padding:6px;font-size:10px;font-weight:700;color:var(--silver);
+    background:linear-gradient(180deg,#2a1a20,#0a0508);gap:4px;
   }
   .card-slot .pos-label{
-    position:absolute;bottom:-18px;left:0;right:0;text-align:center;
-    font-size:9px;color:var(--gold);letter-spacing:.4px;font-weight:700;
+    position:absolute;bottom:-17px;left:0;right:0;text-align:center;
+    font-size:8px;color:var(--gold);letter-spacing:.3px;font-weight:700;
     text-transform:uppercase;
   }
   .card-slot .rev-tag{
-    position:absolute;top:6px;right:6px;
-    background:rgba(255,43,56,.95);color:#fff;font-size:8px;font-weight:800;
-    padding:2px 6px;border-radius:999px;z-index:5;
+    position:absolute;top:4px;right:4px;
+    background:rgba(255,43,56,.95);color:#fff;font-size:7px;font-weight:800;
+    padding:2px 5px;border-radius:999px;z-index:5;
     box-shadow:0 0 10px rgba(255,43,56,.7);
     display:none;
   }
@@ -262,9 +285,13 @@
     50%{box-shadow:0 10px 30px rgba(0,0,0,.7), 0 0 60px rgba(255,43,56,1);}
     100%{box-shadow:0 10px 30px rgba(0,0,0,.7), 0 0 24px rgba(255,43,56,.35);}
   }
+  .card-slot .placeholder{
+    width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    font-size:10px;color:var(--silver2);text-align:center;padding:6px;
+  }
 
   .sparkle{
-    position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6;
+    position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:50;
     background:radial-gradient(circle, #fff, rgba(255,43,56,.8) 40%, transparent 70%);
     animation:sparkleUp .9s ease-out forwards;
   }
@@ -276,14 +303,14 @@
   .interpretation{
     position:absolute;inset:0;z-index:8;padding:10px;
     overflow-y:auto;display:none;flex-direction:column;gap:8px;
-    background:rgba(5,5,7,.75);backdrop-filter:blur(8px);
+    background:rgba(5,5,7,.78);backdrop-filter:blur(8px);
   }
   .interpretation.show{display:flex;animation:fade .35s ease;}
   .interp-header{
-    display:flex;align-items:center;justify-content:space-between;padding:6px 4px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:space-between;padding:6px 4px;flex-shrink:0;gap:8px;
   }
-  .interp-header h2{font-family:Georgia,serif;font-size:15px;margin:0;color:var(--gold);}
-  .interp-header .q{font-size:11px;color:var(--silver2);max-width:60%;text-align:right;}
+  .interp-header h2{font-family:Georgia,serif;font-size:14px;margin:0;color:var(--gold);}
+  .interp-header .q{font-size:10px;color:var(--silver2);max-width:58%;text-align:right;font-style:italic;}
   .interp-card{
     background:
       linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 25%, rgba(255,255,255,0) 50%),
@@ -293,7 +320,7 @@
     display:flex;gap:10px;
   }
   .interp-card .thumb{
-    width:56px;height:90px;border-radius:8px;overflow:hidden;flex-shrink:0;
+    width:50px;height:82px;border-radius:8px;overflow:hidden;flex-shrink:0;
     border:1px solid rgba(255,255,255,.2);background:#0a0a10;
   }
   .interp-card .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -318,15 +345,17 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-  /* Логотип-водяной знак в финале */
   .watermark{
-    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
-    width:120px;opacity:.25;pointer-events:none;z-index:7;
+    width:100px;opacity:.28;pointer-events:none;margin:6px auto 4px;
   }
 
-  .interpretation::-webkit-scrollbar{width:6px;}
-  .interpretation::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff2b38,#6a0a10);border-radius:999px;}
-  .interpretation::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:999px;}
+  .interpretation::-webkit-scrollbar,.home-content::-webkit-scrollbar{width:6px;}
+  .interpretation::-webkit-scrollbar-thumb,.home-content::-webkit-scrollbar-thumb{
+    background:linear-gradient(180deg,#ff2b38,#6a0a10);border-radius:999px;}
+  .interpretation::-webkit-scrollbar-track,.home-content::-webkit-scrollbar-track{
+    background:rgba(255,255,255,.04);border-radius:999px;}
+
+  .empty-msg{text-align:center;color:var(--silver2);font-size:12px;padding:20px;}
 </style>
 </head>
 <body>
@@ -340,21 +369,45 @@
         <h1>Ведьмин Шабаш</h1>
         <div class="sub">Гадание на Таро</div>
       </div>
-      <div style="font-size:22px;">🔮</div>
+      <button class="ghost hdr-btn" id="btn-open-history">📜</button>
     </div>
-    <div class="glass question-box" style="margin:0 4px;">
-      <label>Твой вопрос (необязательно)</label>
-      <textarea id="question-input" placeholder="О чём хочешь спросить карты?" rows="2"></textarea>
+    <div class="home-content" id="home-content">
+      <div class="daily-card" id="daily-card">
+        <div class="ic">🌟</div>
+        <div class="info">
+          <div class="t">Карта дня</div>
+          <div class="d" id="daily-desc">Вытяни карту на сегодня</div>
+        </div>
+        <button class="gold" id="btn-daily">Вытянуть</button>
+      </div>
+      <div style="font-family:Georgia,serif;color:var(--gold);font-size:14px;margin:6px 4px;">Выбери расклад</div>
+      <div class="spread-list" id="spread-list"></div>
     </div>
-    <div class="spread-list" id="spread-list"></div>
+  </section>
+
+  <!-- ИСТОРИЯ -->
+  <section id="screen-history" class="screen">
+    <div class="glass header" style="margin:0 4px;border-radius:18px;">
+      <button class="ghost hdr-btn" id="btn-history-back">← Назад</button>
+      <h1 style="font-size:15px;">История раскладов</h1>
+      <button class="ghost hdr-btn" id="btn-history-clear" style="color:#ff6b73;">Очистить</button>
+    </div>
+    <div class="home-content">
+      <div class="history-list" id="history-list"></div>
+    </div>
   </section>
 
   <!-- ЭКРАН РАСКЛАДА -->
   <section id="screen-reading" class="screen">
-    <div class="header glass" style="margin:0 4px;border-radius:18px;">
-      <button class="ghost" id="btn-back-home" style="width:auto;padding:6px 14px;font-size:12px;">← Назад</button>
+    <div class="glass header" style="margin:0 4px;border-radius:18px;">
+      <button class="ghost hdr-btn" id="btn-back-home">← Назад</button>
       <h1 id="reading-title" style="font-size:15px;">Расклад</h1>
-      <div style="width:60px;"></div>
+      <div style="width:70px;"></div>
+    </div>
+
+    <div class="glass question-box" id="question-box" style="margin:0 4px;">
+      <label>Твой вопрос (необязательно)</label>
+      <textarea id="question-input" placeholder="О чём спросить карты?" rows="2"></textarea>
     </div>
 
     <div class="scene glass" id="scene" style="margin:0 4px;border-radius:22px;">
@@ -378,8 +431,9 @@
     </div>
 
     <div class="actions">
-      <button class="primary" id="btn-start-shuffle">🔮 Начать гадание</button>
-      <button class="gold" id="btn-new-reading" style="display:none;">Новое гадание</button>
+      <button class="primary" id="btn-shuffle">🔮 Тасовка</button>
+      <button class="gold" id="btn-reveal" style="display:none;">✨ Открыть карты</button>
+      <button class="gold" id="btn-new-reading" style="display:none;">🔄 Новое гадание</button>
     </div>
   </section>
 
@@ -388,11 +442,12 @@
 
 <script>
 /* ============================================================
-   ВЕДЬМИН ШАБАШ — ТАРО с анимацией
-   Изображения: Rider-Waite-Smith (public domain) via tarostarot.com
+   ВЕДЬМИН ШАБАШ — ТАРО (исправленная версия)
    ============================================================ */
 
 const LOGO_SRC='logo.png';
+const HISTORY_KEY='witch_tarot_history_v1';
+const DAILY_KEY='witch_tarot_daily_v1';
 
 /* ---------- ЛОГОТИП ---------- */
 function logoSVG(){
@@ -422,29 +477,79 @@ function injectLogo(el){
   img.src=LOGO_SRC; el.appendChild(img);
 }
 
-/* ---------- ВЕДЬМИНЫ РУКИ (SVG) ---------- */
+/* ---------- ВЕДЬМИНЫ РУКИ (SVG) — кольца на пальцах ---------- */
 function handSVG(side){
-  // side: 'left' | 'right'
-  const flip = side==='right' ? 'transform="scale(-1,1) translate(-150,0)"' : '';
-  const nails = `
+  const isRight = side==='right';
+  // Одна рука: кисть с 5 пальцами, когти на кончиках, кольца на фалангах
+  const inner = `
+    <!-- рукав -->
+    <path d="M20 260 L20 170 Q26 152 54 150 L104 150 Q132 152 138 170 L138 260 Z"
+      fill="url(#sleeve-${side})" stroke="#000" stroke-width="2"/>
+    <!-- манжета -->
+    <path d="M22 170 Q54 158 136 170 Q132 184 128 190 Q54 178 26 190 Q24 180 22 170 Z"
+      fill="#5a0c12" stroke="#ff2b38" stroke-width="1"/>
+
+    <!-- кисть: широкая ладонь + 5 пальцев -->
+    <path d="M36 190
+             Q30 170 32 150
+             Q34 138 44 138
+             Q50 138 52 148
+             L52 128
+             Q52 110 62 108
+             Q72 108 74 126
+             L74 120
+             Q74 102 84 100
+             Q94 100 96 118
+             L96 124
+             Q98 110 108 108
+             Q118 108 120 124
+             L120 138
+             Q124 128 132 130
+             Q142 132 142 146
+             Q142 168 136 190
+             Q118 200 86 200
+             Q54 200 36 190 Z"
+      fill="url(#skin-${side})" stroke="#000" stroke-width="1.8"/>
+
+    <!-- линии пальцев (стыки) -->
+    <path d="M52 148 L52 128 M74 126 L74 120 M96 118 L96 124 M120 124 L120 138"
+      stroke="#000" stroke-width="0.8" fill="none" opacity=".35"/>
+    <path d="M60 150 Q86 158 112 150" stroke="#000" stroke-width="0.8" fill="none" opacity=".25"/>
+    <path d="M60 172 Q86 178 112 172" stroke="#000" stroke-width="0.8" fill="none" opacity=".25"/>
+
+    <!-- КОГТИ на кончиках пальцев -->
     <g fill="#0a0a0a" stroke="#ff2b38" stroke-width="0.8">
-      <path d="M38 8 Q34 -6 38 -16 Q42 -6 40 8 Z"/>
-      <path d="M52 6 Q49 -8 53 -18 Q57 -8 55 6 Z"/>
-      <path d="M66 8 Q64 -6 68 -15 Q71 -5 69 8 Z"/>
-      <path d="M80 12 Q79 -1 83 -10 Q86 -1 83 12 Z"/>
-      <path d="M94 20 Q94 8 98 0 Q101 8 97 20 Z"/>
-    </g>`;
-  const rings = `
-    <g fill="none" stroke="#f0c95e" stroke-width="3">
-      <ellipse cx="52" cy="40" rx="12" ry="4" transform="rotate(-8 52 40)"/>
-      <circle cx="52" cy="40" r="2.5" fill="#ff2b38" stroke="none"/>
-      <ellipse cx="76" cy="52" rx="11" ry="3.6" transform="rotate(-6 76 52)"/>
-      <circle cx="76" cy="52" r="2.2" fill="#7fe6ff" stroke="none"/>
-      <ellipse cx="96" cy="70" rx="10" ry="3.2" transform="rotate(4 96 70)"/>
-      <circle cx="96" cy="70" r="2" fill="#ff2b38" stroke="none"/>
-    </g>`;
+      <!-- мизинец -->
+      <path d="M44 138 Q40 124 44 112 Q48 124 48 138 Z"/>
+      <!-- безымянный -->
+      <path d="M62 108 Q58 94 62 82 Q66 94 66 108 Z"/>
+      <!-- средний (самый длинный) -->
+      <path d="M84 100 Q80 84 84 70 Q88 84 88 100 Z"/>
+      <!-- указательный -->
+      <path d="M108 108 Q104 94 108 82 Q112 94 112 108 Z"/>
+      <!-- большой -->
+      <path d="M132 130 Q136 118 142 110 Q144 122 138 132 Z"/>
+    </g>
+
+    <!-- КОЛЬЦА — обволакивают фаланги пальцев -->
+    <g fill="none" stroke="#f0c95e" stroke-width="2.6">
+      <!-- кольцо на безымянном -->
+      <path d="M58 116 Q62 108 68 116" />
+      <circle cx="63" cy="112" r="2.4" fill="#ff2b38" stroke="none"/>
+      <!-- кольцо на среднем -->
+      <path d="M79 108 Q84 100 90 108" />
+      <circle cx="84.5" cy="104" r="2.4" fill="#7fe6ff" stroke="none"/>
+      <!-- кольцо на указательном -->
+      <path d="M103 116 Q108 108 114 116" />
+      <circle cx="108.5" cy="112" r="2.4" fill="#ff2b38" stroke="none"/>
+    </g>
+
+    <!-- блик на кисти -->
+    <path d="M44 160 Q86 168 130 160" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>
+  `;
+  const transform = isRight ? 'transform="scale(-1,1) translate(-160,0)"' : '';
   return `
-  <svg viewBox="0 0 150 260" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 160 260" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="sleeve-${side}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#3a1418"/>
@@ -455,43 +560,11 @@ function handSVG(side){
         <stop offset="100%" stop-color="#9a8070"/>
       </linearGradient>
     </defs>
-    <g ${flip}>
-      <!-- рукав -->
-      <path d="M20 260 L20 150 Q30 130 60 128 L110 128 Q130 130 132 150 L132 260 Z"
-        fill="url(#sleeve-${side})" stroke="#000" stroke-width="2"/>
-      <!-- манжета -->
-      <path d="M22 150 Q60 138 130 150 Q126 166 122 172 Q60 160 26 172 Q24 162 22 150 Z"
-        fill="#5a0c12" stroke="#ff2b38" stroke-width="1"/>
-      <!-- кисть -->
-      <path d="M30 172 Q26 130 34 96 Q40 70 52 62 Q58 60 60 70 Q62 90 58 110
-               Q62 96 68 88 Q74 82 76 92 Q76 112 72 128
-               Q80 110 86 102 Q92 96 94 106 Q92 128 88 140
-               Q98 124 104 116 Q110 112 110 122 Q106 144 100 156
-               Q112 150 120 146 Q126 146 124 156 Q118 170 106 178
-               Q98 184 86 186 Q66 190 50 186 Q40 184 30 172 Z"
-        fill="url(#skin-${side})" stroke="#000" stroke-width="1.6"/>
-      <!-- линии пальцев -->
-      <path d="M40 80 Q40 110 44 140 M56 74 Q58 100 54 130 M72 92 Q72 112 70 128 M88 106 Q86 124 84 138 M104 122 Q100 136 96 148"
-        stroke="#000" stroke-width="1" fill="none" opacity=".4"/>
-      <!-- складки -->
-      <path d="M34 166 Q60 174 100 168" stroke="#000" stroke-width="1" fill="none" opacity=".35"/>
-      <!-- когти -->
-      ${nails}
-      <!-- кольца -->
-      ${rings}
-      <!-- свечение -->
-      <path d="M30 172 Q26 130 34 96 Q40 70 52 62 Q58 60 60 70 Q62 90 58 110
-               Q62 96 68 88 Q74 82 76 92 Q76 112 72 128
-               Q80 110 86 102 Q92 96 94 106 Q92 128 88 140
-               Q98 124 104 116 Q110 112 110 122 Q106 144 100 156
-               Q112 150 120 146 Q126 146 124 156 Q118 170 106 178
-               Q98 184 86 186 Q66 190 50 186 Q40 184 30 172 Z"
-        fill="none" stroke="#ff2b38" stroke-width="1" opacity=".5"/>
-    </g>
+    <g ${transform}>${inner}</g>
   </svg>`;
 }
 
-/* ---------- ДАННЫЕ КАРТ ---------- */
+/* ---------- КАРТЫ (22 Старших фолбэк, с изображениями) ---------- */
 const FALLBACK_CARDS=[
   {name:'Шут',name_en:'The Fool',image:'https://cdn.tarostarot.com/cards/00-TheFool.webp',upright:'Начало, спонтанность, чистая вера',reversed:'Безрассудство, страх сделать шаг'},
   {name:'Маг',name_en:'The Magician',image:'https://cdn.tarostarot.com/cards/01-TheMagician.webp',upright:'Мастерство, воля, проявление',reversed:'Манипуляция, неверие в себя'},
@@ -602,53 +675,48 @@ const AudioSys=(()=>{
 })();
 
 /* ---------- СОСТОЯНИЕ ---------- */
-let ALL_CARDS=[]; // все 78 карт
+let ALL_CARDS=[];
 let currentSpread=null;
 let currentQuestion='';
-let currentCards=[]; // {card, reversed, pos}
+let currentCards=[];
 let isAnimating=false;
 
 /* ---------- ЗАГРУЗКА КАРТ ---------- */
 async function loadCards(){
-  // Пытаемся загрузить с CDN, иначе — фолбэк
-  try{
-    const res=await fetch('https://cdn.tarostarot.com/cards.json', {cache:'force-cache'});
-    if(res.ok){
-      const data=await res.json();
-      // Если удалось получить массив 78 карт
-      if(Array.isArray(data) && data.length>0){
-        ALL_CARDS = data.map(c=>({
-          name: c.name_ru || c.name,
-          name_en: c.name_en || c.name,
-          image: c.image || ('https://cdn.tarostarot.com/cards/'+c.image_file),
-          upright: c.upright || 'Значение в прямом положении',
-          reversed: c.reversed || 'Значение в перевёрнутом положении'
-        }));
-        return;
+  const urls=[
+    'https://cdn.tarostarot.com/cards.json',
+    'https://tarostarot.com/tarot-card-data/tarot-cards.json'
+  ];
+  for(const url of urls){
+    try{
+      const res=await fetch(url, {cache:'force-cache'});
+      if(res.ok){
+        const data=await res.json();
+        if(Array.isArray(data) && data.length>0){
+          ALL_CARDS = data.map(c=>({
+            name: c.name_ru || c.name || 'Карта',
+            name_en: c.name_en || c.name || '',
+            image: c.image || (c.image_file ? 'https://cdn.tarostarot.com/cards/'+c.image_file : ''),
+            upright: c.upright || c.meaning_up || 'Значение в прямом положении',
+            reversed: c.reversed || c.meaning_rev || 'Значение в перевёрнутом положении'
+          }));
+          return;
+        }
       }
-    }
-  }catch(e){ /* используем фолбэк */ }
+    }catch(e){}
+  }
   ALL_CARDS = FALLBACK_CARDS.slice();
 }
 
-/* ---------- РЕНДЕР ВЫБОРА РАСКЛАДА ---------- */
+/* ---------- РЕНДЕР ---------- */
 function renderSpreadList(){
   const list=document.getElementById('spread-list');
   list.innerHTML='';
   SPREADS.forEach(sp=>{
     const el=document.createElement('div');
     el.className='spread-card';
-    el.innerHTML=`
-      <div>
-        <div class="t">${sp.name}</div>
-        <div class="d">${sp.desc}</div>
-      </div>
-      <div class="n">${sp.count}</div>
-    `;
-    el.onclick=()=>{
-      Vibro.tap(); AudioSys.click();
-      startReading(sp);
-    };
+    el.innerHTML=`<div><div class="t">${sp.name}</div><div class="d">${sp.desc}</div></div><div class="n">${sp.count}</div>`;
+    el.onclick=()=>{ Vibro.tap(); AudioSys.click(); startReading(sp); };
     list.appendChild(el);
   });
 }
@@ -656,27 +724,31 @@ function renderSpreadList(){
 /* ---------- ПЕРЕХОД К РАСКЛАДУ ---------- */
 function startReading(spread){
   currentSpread=spread;
-  currentQuestion=document.getElementById('question-input').value.trim();
+  currentQuestion='';
   currentCards=[];
   isAnimating=false;
 
-  // сброс сцены
   document.getElementById('spread-cards').innerHTML='';
   document.getElementById('interpretation').classList.remove('show');
   document.getElementById('interpretation').innerHTML='';
   document.getElementById('reading-title').textContent=spread.name;
-  document.getElementById('btn-start-shuffle').style.display='block';
-  document.getElementById('btn-new-reading').style.display='none';
+  document.getElementById('question-input').value='';
+  document.getElementById('question-box').style.display='block';
 
-  // руки
+  const btnShuffle=document.getElementById('btn-shuffle');
+  const btnReveal=document.getElementById('btn-reveal');
+  const btnNew=document.getElementById('btn-new-reading');
+  btnShuffle.style.display='block'; btnShuffle.disabled=false; btnShuffle.textContent='🔮 Тасовка';
+  btnReveal.style.display='none'; btnReveal.disabled=false;
+  btnNew.style.display='none';
+
   document.getElementById('hands-layer').classList.remove('show','shuffle','deal');
-  // колода
   const deck=document.getElementById('deck-card');
   deck.style.transform='translate(0,0) rotate(0deg) scale(1)';
   deck.style.opacity='1';
 
-  // переход на экран
   document.getElementById('screen-home').classList.remove('active');
+  document.getElementById('screen-history').classList.remove('active');
   document.getElementById('screen-reading').classList.add('active');
 }
 
@@ -684,15 +756,17 @@ function startReading(spread){
 async function animateReading(){
   if(isAnimating) return;
   isAnimating=true;
+  currentQuestion=document.getElementById('question-input').value.trim();
+  document.getElementById('question-box').style.display='none';
+
   const spread=currentSpread;
   const cardsGrid=document.getElementById('spread-cards');
   const hands=document.getElementById('hands-layer');
   const deck=document.getElementById('deck-card');
-  const btnShuffle=document.getElementById('btn-start-shuffle');
+  const btnShuffle=document.getElementById('btn-shuffle');
   btnShuffle.disabled=true;
   btnShuffle.textContent='🔮 Колода тасуется...';
 
-  // выбираем карты
   const deckCopy=ALL_CARDS.slice();
   shuffleArray(deckCopy);
   const picked=[];
@@ -703,26 +777,22 @@ async function animateReading(){
   }
   currentCards=picked;
 
-  // 1) Показываем руки
   hands.classList.add('show');
   hands.classList.add('shuffle');
   AudioSys.shuffle();
   Vibro.card();
 
-  // Анимация тасовки: колода "летает"
   for(let i=0;i<4;i++){
-    deck.style.transform='translate('+(i%2?12:-12)+'px,'+(i%2? -10:10)+'px) rotate('+(i%2? 8:-8)+'deg) scale(1.04)';
+    deck.style.transform='translate('+(i%2?12:-12)+'px,'+(i%2?-10:10)+'px) rotate('+(i%2?8:-8)+'deg) scale(1.04)';
     await sleep(120);
     deck.style.transform='translate(0,0) rotate(0deg) scale(1)';
     await sleep(90);
   }
   hands.classList.remove('shuffle');
 
-  // 2) Выкладываем карты по позициям
   hands.classList.add('deal');
   await sleep(300);
 
-  // создаём слоты в сетке
   cardsGrid.innerHTML='';
   cardsGrid.classList.add('active');
   for(let i=0;i<picked.length;i++){
@@ -731,21 +801,20 @@ async function animateReading(){
     slot.className='card-slot';
     slot.style.opacity='0';
     slot.style.transform='translate(0,60px) scale(.8)';
+    const safeName = escapeHtml(item.card.name);
     slot.innerHTML=`
       <div class="rev-tag">${item.reversed?'ПЕРЕВЁРНУТА':'ПРЯМАЯ'}</div>
       <div class="card-inner">
-        <div class="card-face back">
-          <div class="back-mark">CHIPS</div>
-        </div>
-        <div class="card-face front" id="front-${i}">
-          <img src="${item.card.image}" alt="${item.card.name}" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=\\'fallback\\'>${item.card.name}</div>')">
+        <div class="card-face back"><div class="back-mark">CHIPS</div></div>
+        <div class="card-face front">
+          <img src="${item.card.image}" alt="${safeName}"
+            onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=\\'fallback\\'><div>${safeName}</div></div>')">
         </div>
       </div>
       <div class="pos-label">${item.position.label}</div>
     `;
     cardsGrid.appendChild(slot);
     await sleep(120);
-    // карта вылетает из колоды
     slot.style.transition='transform .5s cubic-bezier(.34,1.56,.64,1), opacity .4s';
     slot.style.transform='translate(0,0) scale(1)';
     slot.style.opacity='1';
@@ -757,10 +826,11 @@ async function animateReading(){
   hands.classList.remove('deal');
   await sleep(200);
   hands.classList.remove('show');
-  btnShuffle.textContent='🔮 Открыть карты';
-  btnShuffle.disabled=false;
-  btnShuffle.id='btn-reveal';
-  btnShuffle.onclick=()=>revealAll();
+
+  btnShuffle.style.display='none';
+  const btnReveal=document.getElementById('btn-reveal');
+  btnReveal.style.display='block';
+  btnReveal.disabled=false;
   isAnimating=false;
 }
 
@@ -768,7 +838,7 @@ async function animateReading(){
 async function revealAll(){
   if(isAnimating) return;
   isAnimating=true;
-  const btnReveal=document.getElementById('btn-start-shuffle');
+  const btnReveal=document.getElementById('btn-reveal');
   btnReveal.disabled=true;
   btnReveal.textContent='🔮 Карты открываются...';
 
@@ -776,13 +846,10 @@ async function revealAll(){
   for(let i=0;i<slots.length;i++){
     const slot=slots[i];
     const item=currentCards[i];
-    slot.classList.add('flipped');
-    slot.classList.add('revealing');
+    slot.classList.add('flipped','revealing');
     AudioSys.flip();
     Vibro.reveal();
-    // искры
     spawnSparkles(slot);
-    // если карта перевёрнута — поворачиваем картинку
     if(item.reversed){
       const img=slot.querySelector('.card-face.front img');
       if(img) img.style.transform='rotate(180deg)';
@@ -791,7 +858,6 @@ async function revealAll(){
     slot.classList.remove('revealing');
   }
 
-  // показываем расшифровку
   await sleep(300);
   showInterpretation();
   AudioSys.reveal();
@@ -799,11 +865,10 @@ async function revealAll(){
   btnReveal.style.display='none';
   const btnNew=document.getElementById('btn-new-reading');
   btnNew.style.display='block';
-  btnNew.onclick=()=>{
-    Vibro.tap(); AudioSys.click();
-    startReading(currentSpread);
-  };
   isAnimating=false;
+
+  // сохранение в историю
+  saveHistory();
 }
 
 /* ---------- РАСШИФРОВКА ---------- */
@@ -811,7 +876,6 @@ function showInterpretation(){
   const interp=document.getElementById('interpretation');
   interp.innerHTML='';
 
-  // Заголовок
   const hdr=document.createElement('div');
   hdr.className='interp-header';
   hdr.innerHTML=`
@@ -820,27 +884,26 @@ function showInterpretation(){
   `;
   interp.appendChild(hdr);
 
-  // Карты
-  currentCards.forEach((item, i)=>{
+  currentCards.forEach(item=>{
     const meaning = item.reversed ? item.card.reversed : item.card.upright;
     const text = item.position.meaning + '. ' + meaning + '.';
     const cardEl=document.createElement('div');
     cardEl.className='interp-card';
+    const safeName=escapeHtml(item.card.name);
     cardEl.innerHTML=`
       <div class="thumb">
-        <img src="${item.card.image}" alt="${item.card.name}" style="${item.reversed?'transform:rotate(180deg);':''}"
-          onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'padding:6px;font-size:10px;text-align:center;\\'>${item.card.name}</div>'">
+        <img src="${item.card.image}" alt="${safeName}" style="${item.reversed?'transform:rotate(180deg);':''}"
+          onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'padding:6px;font-size:10px;text-align:center;\\'>${safeName}</div>'">
       </div>
       <div class="body">
         <div class="pos">${item.position.label}</div>
-        <div class="name">${item.card.name}${item.reversed?' <span class="rev">(перевёрнута)</span>':''}</div>
-        <div class="text">${text}</div>
+        <div class="name">${safeName}${item.reversed?' <span class="rev">(перевёрнута)</span>':''}</div>
+        <div class="text">${escapeHtml(text)}</div>
       </div>
     `;
     interp.appendChild(cardEl);
   });
 
-  // Водяной знак логотипа
   const wm=document.createElement('div');
   wm.className='watermark';
   wm.id='watermark-logo';
@@ -849,6 +912,142 @@ function showInterpretation(){
 
   interp.classList.add('show');
   interp.scrollTop=0;
+}
+
+/* ---------- ИСТОРИЯ ---------- */
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(HISTORY_KEY))||[]; }catch(e){ return []; }
+}
+function saveHistory(){
+  if(!currentCards.length) return;
+  const hist=loadHistory();
+  hist.unshift({
+    spread:currentSpread.name,
+    question:currentQuestion,
+    date:Date.now(),
+    cards:currentCards.map(c=>({
+      name:c.card.name,
+      image:c.card.image,
+      reversed:c.reversed,
+      position:c.position.label,
+      meaning:c.position.meaning,
+      cardUpright:c.card.upright,
+      cardReversed:c.card.reversed
+    }))
+  });
+  if(hist.length>30) hist.length=30;
+  try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(hist)); }catch(e){}
+}
+function renderHistory(){
+  const list=document.getElementById('history-list');
+  const hist=loadHistory();
+  if(!hist.length){
+    list.innerHTML='<div class="empty-msg">Пока нет сохранённых раскладов.<br>Сделай первое гадание!</div>';
+    return;
+  }
+  list.innerHTML='';
+  hist.forEach((h, idx)=>{
+    const el=document.createElement('div');
+    el.className='history-item';
+    const d=new Date(h.date);
+    const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    el.innerHTML=`
+      <div class="ht">${escapeHtml(h.spread)} <span style="color:var(--silver2);font-weight:400;font-size:11px;">· ${dateStr}</span></div>
+      ${h.question? `<div class="hq">«${escapeHtml(h.question)}»</div>`:''}
+      <div class="hd">${h.cards.map(c=>escapeHtml(c.name)+(c.reversed?' (пер.)':'')).join(' · ')}</div>
+    `;
+    el.onclick=()=>openHistoryItem(h);
+    list.appendChild(el);
+  });
+}
+function openHistoryItem(h){
+  // показываем расклад из истории
+  currentSpread={name:h.spread, positions:h.cards.map(c=>({label:c.position, meaning:c.meaning})), count:h.cards.length};
+  currentQuestion=h.question||'';
+  currentCards=h.cards.map(c=>({
+    card:{name:c.name, image:c.image, upright:c.cardUpright, reversed:c.cardReversed},
+    reversed:c.reversed,
+    position:{label:c.position, meaning:c.meaning}
+  }));
+  isAnimating=false;
+
+  // переход на экран расклада
+  document.getElementById('spread-cards').innerHTML='';
+  document.getElementById('interpretation').classList.remove('show');
+  document.getElementById('reading-title').textContent=h.spread;
+  document.getElementById('question-box').style.display='none';
+  document.getElementById('hands-layer').classList.remove('show','shuffle','deal');
+
+  // создаём карты сразу перевёрнутыми
+  const cardsGrid=document.getElementById('spread-cards');
+  cardsGrid.classList.add('active');
+  currentCards.forEach((item,i)=>{
+    const safeName=escapeHtml(item.card.name);
+    const slot=document.createElement('div');
+    slot.className='card-slot flipped';
+    slot.innerHTML=`
+      <div class="rev-tag">${item.reversed?'ПЕРЕВЁРНУТА':'ПРЯМАЯ'}</div>
+      <div class="card-inner">
+        <div class="card-face back"><div class="back-mark">CHIPS</div></div>
+        <div class="card-face front">
+          <img src="${item.card.image}" alt="${safeName}" style="${item.reversed?'transform:rotate(180deg);':''}"
+            onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div class=\\'fallback\\'><div>${safeName}</div></div>')">
+        </div>
+      </div>
+      <div class="pos-label">${item.position.label}</div>
+    `;
+    cardsGrid.appendChild(slot);
+  });
+
+  const btnShuffle=document.getElementById('btn-shuffle');
+  const btnReveal=document.getElementById('btn-reveal');
+  const btnNew=document.getElementById('btn-new-reading');
+  btnShuffle.style.display='none';
+  btnReveal.style.display='none';
+  btnNew.style.display='block';
+
+  document.getElementById('screen-home').classList.remove('active');
+  document.getElementById('screen-history').classList.remove('active');
+  document.getElementById('screen-reading').classList.add('active');
+
+  showInterpretation();
+}
+
+/* ---------- КАРТА ДНЯ ---------- */
+function getToday(){
+  const d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function loadDaily(){
+  try{ return JSON.parse(localStorage.getItem(DAILY_KEY))||null; }catch(e){ return null; }
+}
+function drawDaily(){
+  const today=getToday();
+  const saved=loadDaily();
+  if(saved && saved.date===today){ toast('Карта дня уже вытянута'); return; }
+  const card=ALL_CARDS[Math.floor(Math.random()*ALL_CARDS.length)];
+  const reversed=Math.random()<0.5;
+  const data={date:today, name:card.name, image:card.image, reversed, upright:card.upright, reversedMeaning:card.reversed};
+  try{ localStorage.setItem(DAILY_KEY, JSON.stringify(data)); }catch(e){}
+  renderDaily();
+  AudioSys.reveal(); Vibro.big();
+  toast('🌟 Карта дня: '+card.name);
+}
+function renderDaily(){
+  const today=getToday();
+  const saved=loadDaily();
+  const desc=document.getElementById('daily-desc');
+  const btn=document.getElementById('btn-daily');
+  if(saved && saved.date===today){
+    desc.innerHTML=`<b>${escapeHtml(saved.name)}</b>${saved.reversed?' (перевёрнута)':''}<br><span style="font-size:10px;">${escapeHtml(saved.reversed? saved.reversedMeaning : saved.upright)}</span>`;
+    desc.style.fontSize='11px';
+    btn.textContent='Готово';
+    btn.disabled=true;
+  } else {
+    desc.textContent='Вытяни карту на сегодня';
+    btn.textContent='Вытянуть';
+    btn.disabled=false;
+  }
 }
 
 /* ---------- УТИЛИТЫ ---------- */
@@ -860,7 +1059,8 @@ function shuffleArray(a){
 }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 function escapeHtml(s){
-  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  if(s===undefined||s===null) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function spawnSparkles(el){
   const rect=el.getBoundingClientRect();
@@ -895,28 +1095,40 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   }}catch(e){}
 
   injectLogo(document.getElementById('home-logo'));
-
-  // Руки
   document.getElementById('hand-left').innerHTML=handSVG('left');
   document.getElementById('hand-right').innerHTML=handSVG('right');
 
-  // Загрузка карт
   await loadCards();
   renderSpreadList();
+  renderDaily();
 
-  // Назад
+  // кнопки
+  document.getElementById('btn-shuffle').onclick=()=>{ if(!isAnimating) animateReading(); };
+  document.getElementById('btn-reveal').onclick=()=>{ if(!isAnimating) revealAll(); };
+  document.getElementById('btn-new-reading').onclick=()=>{ Vibro.tap(); AudioSys.click(); startReading(currentSpread); };
   document.getElementById('btn-back-home').onclick=()=>{
     Vibro.tap(); AudioSys.click();
     document.getElementById('screen-reading').classList.remove('active');
     document.getElementById('screen-home').classList.add('active');
+    renderDaily();
   };
-
-  // Старт тасовки
-  const btn=document.getElementById('btn-start-shuffle');
-  btn.onclick=()=>{
-    // если это уже кнопка "Открыть карты" — не запускаем тасовку
-    if(btn.textContent.includes('Открыть')){ revealAll(); return; }
-    animateReading();
+  document.getElementById('btn-daily').onclick=drawDaily;
+  document.getElementById('btn-open-history').onclick=()=>{
+    Vibro.tap(); AudioSys.click();
+    renderHistory();
+    document.getElementById('screen-home').classList.remove('active');
+    document.getElementById('screen-history').classList.add('active');
+  };
+  document.getElementById('btn-history-back').onclick=()=>{
+    Vibro.tap(); AudioSys.click();
+    document.getElementById('screen-history').classList.remove('active');
+    document.getElementById('screen-home').classList.add('active');
+  };
+  document.getElementById('btn-history-clear').onclick=()=>{
+    if(!confirm('Очистить историю?')) return;
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+    toast('История очищена');
   };
 });
 </script>
