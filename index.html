@@ -1243,6 +1243,416 @@ function spawnHitFX(){
     });
   }
 }
+/* ============================================================
+   ПАТЧ: блокировка атак во время хода врага (анти-спам)
+   Вставить в самый конец <script>, после всего кода.
+   ============================================================ */
+(function(){
+  // Флаг: true — сейчас ход врага/анимация, игрок атаковать не может
+  window.__turnLocked = false;
+
+  // Сохраняем оригинальную функцию (если вдруг понадобится)
+  const _origUseSkill = window.useSkill;
+
+  // Хелпер: заблокировать/разблокировать кнопки способностей
+  function setSkillsDisabled(disabled){
+    document.querySelectorAll('#tab-battle .skills button').forEach(b=>{
+      b.disabled = disabled;
+    });
+  }
+
+  // Переопределяем useSkill: если заблокировано — выходим
+  window.useSkill = function(i){
+    if(window.__turnLocked) return;
+    if(!battle || battle.over) return;
+
+    // Блокируем кнопки сразу после нажатия
+    window.__turnLocked = true;
+    setSkillsDisabled(true);
+
+    // Вызываем оригинальную логику
+    _origUseSkill(i);
+
+    // Если после хода игрока враг мёртв или бой окончен — разблокируем
+    // (иначе разблокировка произойдёт после хода врага — см. патч enemyTurn ниже)
+    if(!battle || battle.over){
+      window.__turnLocked = false;
+      // кнопки оставим как есть — их отрисует endBattle/startBattle
+    }
+  };
+
+  // Оборачиваем enemyTurn: разблокируем кнопки после ответа врага
+  const _origEnemyTurn = window.enemyTurn;
+  window.enemyTurn = function(){
+    if(!battle || battle.over){
+      window.__turnLocked = false;
+      return;
+    }
+    // Выполняем ход врага
+    _origEnemyTurn();
+    // После хода врага (если бой не окончен) — разблокируем игрока
+    if(battle && !battle.over){
+      window.__turnLocked = false;
+      setSkillsDisabled(false);
+    } else {
+      window.__turnLocked = false;
+    }
+  };
+
+  // Оборачиваем startBattle: при старте боя сбрасываем флаг и включаем кнопки
+  const _origStartBattle = window.startBattle;
+  window.startBattle = function(){
+    window.__turnLocked = false;
+    _origStartBattle();
+    // Кнопки уже включены оригиналом; на всякий случай
+    setSkillsDisabled(false);
+  };
+
+  // Оборачиваем renderBattleIdle: при возврате в idle — сброс флага
+  const _origRenderBattleIdle = window.renderBattleIdle;
+  window.renderBattleIdle = function(){
+    window.__turnLocked = false;
+    _origRenderBattleIdle();
+  };
+
+  // Оборачиваем endBattle: сброс флага
+  const _origEndBattle = window.endBattle;
+  window.endBattle = function(won){
+    window.__turnLocked = false;
+    _origEndBattle(won);
+  };
+})();
+/* ============================================================
+   ПАТЧ: уведомления (красные бейджи) на вкладках и кнопках
+   Вставить в самый конец <script>, после всего кода.
+   ============================================================ */
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+    .notif-badge{
+      position:absolute; top:-6px; right:-6px;
+      min-width:18px; height:18px; padding:0 5px;
+      background:linear-gradient(180deg,#ff2b38,#b3121b);
+      color:#fff; font-size:11px; font-weight:bold;
+      border-radius:999px; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 0 10px rgba(255,43,56,.8), 0 0 0 2px #000;
+      pointer-events:none; z-index:5;
+      animation:pulseBadge 1.2s ease-in-out infinite;
+    }
+    @keyframes pulseBadge{
+      0%,100%{transform:scale(1);}
+      50%{transform:scale(1.15);}
+    }
+    .notif-host{position:relative !important; overflow:visible !important;}
+  `;
+  document.head.appendChild(style);
+
+  function setBadge(el, show, text){
+    if(!el) return;
+    el.classList.add('notif-host');
+    let b = el.querySelector(':scope > .notif-badge');
+    if(!show){ if(b) b.remove(); return; }
+    if(!b){
+      b = document.createElement('span');
+      b.className = 'notif-badge';
+      el.appendChild(b);
+    }
+    b.textContent = text || '!';
+  }
+
+  function questReadyList(){
+    if(!state || typeof QUESTS === 'undefined') return [];
+    return QUESTS.filter(q=>{
+      if(state.quests[q.id]==='done') return false;
+      let prog = 0;
+      if(q.type==='kill') prog = state.defeatedCount || 0;
+      else if(q.type==='herb') prog = state.inventory.herb || 0;
+      else if(q.type==='seal') prog = state.inventory.seal || 0;
+      return prog >= q.target;
+    });
+  }
+  function hasUnreadStory(){
+    if(!state || typeof STORY === 'undefined') return false;
+    return state.storyChapter < STORY.length - 1;
+  }
+  function hasNewChar(){
+    if(!state) return false;
+    const unlocked = state.unlockedChars || [];
+    return unlocked.some(id => id !== state.charId && !(state.seenChars && state.seenChars.includes(id)));
+  }
+  function canBuySomething(){
+    if(!state || typeof SHOP_ITEMS === 'undefined') return false;
+    return SHOP_ITEMS.some(it => state.gold >= it.price);
+  }
+  function hasUsableItem(){
+    if(!state) return false;
+    return (state.inventory.potion||0) > 0 || (state.inventory.herb||0) > 0;
+  }
+
+  function updateBadges(){
+    if(!state) return;
+    document.querySelectorAll('.tabs button').forEach(btn=>{
+      const tab = btn.dataset.tab;
+      if(tab==='quests'){
+        const cnt = questReadyList().length;
+        setBadge(btn, cnt>0, cnt>1 ? String(cnt) : '!');
+      } else if(tab==='story'){
+        setBadge(btn, hasUnreadStory(), '!');
+      } else if(tab==='inventory'){
+        setBadge(btn, hasUsableItem(), '!');
+      } else if(tab==='shop'){
+        setBadge(btn, canBuySomething(), '!');
+      } else if(tab==='battle'){
+        setBadge(btn, false);
+      }
+    });
+    const btnChars = document.getElementById('btn-chars');
+    setBadge(btnChars, hasNewChar(), '!');
+  }
+  window.updateBadges = updateBadges;
+
+  const _origWinBattle = window.winBattle;
+  window.winBattle = function(){ _origWinBattle(); setTimeout(updateBadges, 50); };
+
+  const _origRenderQuests = window.renderQuests;
+  window.renderQuests = function(){ _origRenderQuests(); updateBadges(); };
+
+  const _origRenderShop = window.renderShop;
+  window.renderShop = function(){ _origRenderShop(); updateBadges(); };
+
+  const _origRenderGame = window.renderGame;
+  window.renderGame = function(){ _origRenderGame(); updateBadges(); };
+
+  const _origRenderChars = window.renderChars;
+  window.renderChars = function(){
+    if(state){
+      state.seenChars = state.seenChars || [];
+      (state.unlockedChars||[]).forEach(id=>{
+        if(!state.seenChars.includes(id)) state.seenChars.push(id);
+      });
+      saveUserState();
+    }
+    _origRenderChars();
+    updateBadges();
+  };
+
+  const _origRenderStory = window.renderStory;
+  window.renderStory = function(){ _origRenderStory(); updateBadges(); };
+
+  const _origEndBattle = window.endBattle;
+  window.endBattle = function(won){ _origEndBattle(won); setTimeout(updateBadges, 50); };
+
+  const _origUpdateMenuUI = window.updateMenuUI;
+  window.updateMenuUI = function(){ _origUpdateMenuUI(); updateBadges(); };
+
+  document.querySelectorAll('.tabs button').forEach(b=>{
+    b.addEventListener('click', ()=> setTimeout(updateBadges, 10));
+  });
+
+  setInterval(()=>{ try{ updateBadges(); }catch(e){} }, 1500);
+  window.addEventListener('load', ()=> setTimeout(updateBadges, 300));
+})();
+/* ============================================================
+   ПАТЧ: мистическая музыка (гарантированный запуск) + свой логотип
+   Вставить в самый конец <script>.
+   ============================================================ */
+(function(){
+
+  /* ---------- 1. ЛОГОТИП ---------- */
+  // Вариант A: файл logo.png лежит рядом с index.html
+  // Вариант B: вставь data:image/...;base64,... (см. ниже как получить)
+  const CUSTOM_LOGO_SRC = 'logo.png'; // ← сюда свой путь или base64
+
+  function renderCustomLogo(){
+    ['launcher-logo','auth-logo','menu-logo'].forEach(id=>{
+      const host = document.getElementById(id);
+      if(!host) return;
+      host.innerHTML = '';
+      const img = new Image();
+      img.className = 'logo-img';
+      img.alt = 'CHIPS';
+      img.onerror = ()=>{
+        // Если файла нет — вернуть SVG-фолбэк
+        try{
+          if(typeof logoSVG === 'function') host.innerHTML = logoSVG();
+        }catch(e){}
+      };
+      img.src = CUSTOM_LOGO_SRC;
+      host.appendChild(img);
+    });
+    // favicon
+    try{
+      let link = document.querySelector("link[rel='icon']");
+      if(!link){
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = CUSTOM_LOGO_SRC;
+    }catch(e){}
+  }
+  renderCustomLogo();
+
+  /* ---------- 2. МУЗЫКА ---------- */
+  // Надёжный запуск: создаём отдельный AudioContext именно для музыки,
+  // запускаем только после первого жеста пользователя (click/touch).
+  let mCtx = null, mGain = null, mNodes = [], mPlaying = false;
+
+  function buildMusic(){
+    if(mCtx) return mCtx;
+    try{
+      mCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }catch(e){ mCtx = null; return null; }
+    mGain = mCtx.createGain();
+    mGain.gain.value = 0.0;
+    mGain.connect(mCtx.destination);
+    return mCtx;
+  }
+
+  function startMysticMusic(){
+    if(!state || !state.settings || !state.settings.music) return;
+    const c = buildMusic();
+    if(!c) return;
+    if(c.state === 'suspended') c.resume().catch(()=>{});
+    if(mPlaying) {
+      // просто поднимаем громкость, если уже играет
+      if(mGain) mGain.gain.linearRampToValueAtTime(
+        0.12 * (state.settings.volume/100 || 0.7), c.currentTime + 0.6
+      );
+      return;
+    }
+    mPlaying = true;
+    const vol = 0.12 * ((state.settings && state.settings.volume ? state.settings.volume : 70)/100);
+
+    // --- низкий дрон (основа) ---
+    const drone = c.createOscillator();
+    drone.type = 'sine'; drone.frequency.value = 49; // G1, зловеще
+    const droneGain = c.createGain(); droneGain.gain.value = 0.5;
+    drone.connect(droneGain); droneGain.connect(mGain);
+
+    // --- квинта ---
+    const drone2 = c.createOscillator();
+    drone2.type = 'sine'; drone2.frequency.value = 73.5;
+    const drone2Gain = c.createGain(); drone2Gain.gain.value = 0.28;
+    drone2.connect(drone2Gain); drone2Gain.connect(mGain);
+
+    // --- «дыхание» (LFO на громкость) ---
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.09;
+    const lfoGain = c.createGain(); lfoGain.gain.value = 0.4;
+    lfo.connect(lfoGain); lfoGain.connect(mGain.gain);
+
+    // --- мистические колокольчики (случайные высокие ноты) ---
+    let bellTimer = null;
+    function pingBell(){
+      if(!mPlaying || !mCtx) return;
+      try{
+        const now = mCtx.currentTime;
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.00];
+        const f = notes[Math.floor(Math.random()*notes.length)];
+        const o = mCtx.createOscillator();
+        o.type = 'triangle'; o.frequency.value = f;
+        const g = mCtx.createGain();
+        g.gain.setValueAtTime(0, now);
+        g.gain.linearRampToValueAtTime(0.06 * ((state && state.settings ? state.settings.volume : 70)/100), now+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+        o.connect(g); g.connect(mGain);
+        o.start(now); o.stop(now + 2.3);
+      }catch(e){}
+      bellTimer = setTimeout(pingBell, 2500 + Math.random()*3500);
+    }
+    setTimeout(pingBell, 1500);
+
+    // --- «ветер» (шум через фильтр) ---
+    let wind = null, windGain = null;
+    try{
+      const bufferSize = mCtx.sampleRate * 2;
+      const buffer = mCtx.createBuffer(1, bufferSize, mCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * 0.4;
+      wind = mCtx.createBufferSource();
+      wind.buffer = buffer; wind.loop = true;
+      const filter = mCtx.createBiquadFilter();
+      filter.type = 'lowpass'; filter.frequency.value = 420; filter.Q.value = 1.2;
+      windGain = mCtx.createGain(); windGain.gain.value = 0.09;
+      // медленное «качание» ветра
+      const windLfo = mCtx.createOscillator(); windLfo.frequency.value = 0.06;
+      const windLfoGain = mCtx.createGain(); windLfoGain.gain.value = 0.06;
+      windLfo.connect(windLfoGain); windLfoGain.connect(windGain.gain);
+      wind.connect(filter); filter.connect(windGain); windGain.connect(mGain);
+      wind.start(); windLfo.start();
+      mNodes.push(wind, windLfo);
+    }catch(e){}
+
+    drone.start(); drone2.start(); lfo.start();
+    mNodes.push(drone, drone2, lfo, droneGain, drone2Gain, lfoGain);
+
+    // плавно поднимаем громкость
+    mGain.gain.setValueAtTime(0, c.currentTime);
+    mGain.gain.linearRampToValueAtTime(vol, c.currentTime + 1.5);
+  }
+
+  function stopMysticMusic(){
+    mPlaying = false;
+    try{
+      if(mGain && mCtx){
+        mGain.gain.linearRampToValueAtTime(0, mCtx.currentTime + 0.4);
+      }
+    }catch(e){}
+    mNodes.forEach(n=>{ try{ if(n.stop) n.stop(); if(n.disconnect) n.disconnect(); }catch(e){} });
+    mNodes = [];
+  }
+
+  // Перехватываем управление музыкой у старого AudioSys
+  try{
+    AudioSys.stopMusic = function(){
+      try{ AudioSys.__origStopMusic && AudioSys.__origStopMusic(); }catch(e){}
+      stopMysticMusic();
+    };
+  }catch(e){}
+
+  // Любой клик/тап — разблокируем звук и запускаем музыку, если она включена
+  function userGestureUnlock(){
+    try{
+      const c = buildMusic();
+      if(c && c.state === 'suspended') c.resume().catch(()=>{});
+      if(state && state.settings && state.settings.music) startMysticMusic();
+    }catch(e){}
+  }
+  ['click','touchstart','keydown'].forEach(evt=>{
+    window.addEventListener(evt, userGestureUnlock, {once:false, passive:true});
+  });
+
+  // Когда попадаем в меню/игру — пробуем запустить (если жест уже был)
+  const _origUpdateMenuUI = window.updateMenuUI;
+  window.updateMenuUI = function(){
+    _origUpdateMenuUI();
+    if(state && state.settings && state.settings.music){
+      setTimeout(()=>{ try{ startMysticMusic(); }catch(e){} }, 150);
+    } else {
+      stopMysticMusic();
+    }
+  };
+
+  // При переключении тумблера музыки в настройках — сразу реагируем
+  const _origApplySettings = window.applySettings;
+  window.applySettings = function(){
+    _origApplySettings();
+    if(state && state.settings && state.settings.music) startMysticMusic();
+    else stopMysticMusic();
+    if(mGain && mCtx && state){
+      const v = 0.12 * ((state.settings.volume||70)/100);
+      try{ mGain.gain.linearRampToValueAtTime(v, mCtx.currentTime + 0.3); }catch(e){}
+    }
+  };
+
+  // Пробуем запустить сразу при загрузке (сработает, если браузер разрешил)
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>{
+      if(state && state.settings && state.settings.music) startMysticMusic();
+    }, 800);
+  });
+
+})();
 </script>
 </body>
 </html>
